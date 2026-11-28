@@ -16,6 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
     env:
       DOTNET_NOLOGO: "1"
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
@@ -67,6 +68,7 @@ jobs:
     # Use the Intel macOS runner to avoid GitHub's macOS arm64 queue starvation
     # while cross-compiling and packaging both osx-arm64 and osx-x64 in one job.
     runs-on: macos-15-intel
+    timeout-minutes: 30
     env:
       DOTNET_NOLOGO: "1"
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
@@ -92,6 +94,16 @@ jobs:
         run: |
           rid=$([ "$(uname -m)" = "arm64" ] && echo osx-arm64 || echo osx-x64)
           ./artifacts/tools/$rid/ipatool --version
+
+      # The runner's login keychain can block security(1) on a GUI prompt; a dedicated
+      # unlocked keychain lets the MacAppTests keychain checks run headless.
+      - name: Prepare headless keychain for tests
+        run: |
+          security create-keychain -p ci perenos-ci.keychain-db
+          security set-keychain-settings perenos-ci.keychain-db
+          security unlock-keychain -p ci perenos-ci.keychain-db
+          security default-keychain -s perenos-ci.keychain-db
+          security list-keychains -d user -s perenos-ci.keychain-db login.keychain-db
 
       - name: Test cross-platform core
         run: dotnet test tests/Perenos.Core.Tests/Perenos.Core.Tests.csproj -c Release --logger "console;verbosity=normal"

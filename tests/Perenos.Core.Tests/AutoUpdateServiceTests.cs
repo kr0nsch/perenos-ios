@@ -1,4 +1,5 @@
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using Perenos.Core;
@@ -9,6 +10,12 @@ public class AutoUpdateServiceTests
 {
     private static readonly byte[] Payload = Encoding.UTF8.GetBytes("installer-payload");
     private static readonly string PayloadSha = Convert.ToHexString(SHA256.HashData(Payload)).ToLowerInvariant();
+    private const string WindowsAsset = "Perenos-1.11.0-setup-x64.exe";
+    private const string MacArm64Asset = "Perenos-1.11.0-macos-arm64.dmg";
+    private const string MacX64Asset = "Perenos-1.11.0-macos-x64.dmg";
+    private static readonly string ExpectedAsset = OperatingSystem.IsWindows()
+        ? WindowsAsset
+        : RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? MacArm64Asset : MacX64Asset;
 
     [Fact]
     public async Task DownloadsVerifiesAndAppliesWhenIdle()
@@ -21,7 +28,7 @@ public class AutoUpdateServiceTests
         Assert.Equal(UpdateOutcome.RestartRequested, outcome);
         Assert.NotNull(applier.Applied);
         Assert.Equal(Payload, await File.ReadAllBytesAsync(applier.Applied!.Value.Path));
-        Assert.Equal(PayloadSha, UpdateChecker.Sha256For(await File.ReadAllTextAsync(applier.Applied.Value.SumsPath), "Perenos-1.11.0-setup-x64.exe"));
+        Assert.Equal(PayloadSha, UpdateChecker.Sha256For(await File.ReadAllTextAsync(applier.Applied.Value.SumsPath), ExpectedAsset));
     }
 
     [Fact]
@@ -114,14 +121,16 @@ public class AutoUpdateServiceTests
             if (url.Contains("releases/latest"))
             {
                 var assets = $$"""
-                    [{"name":"Perenos-1.11.0-setup-x64.exe","browser_download_url":"https://example/setup.exe","size":{{Payload.Length}}}
-                    {{(sums ? ",{\"name\":\"SHA256SUMS.txt\",\"browser_download_url\":\"https://example/sums.txt\",\"size\":100}" : "")}}]
+                    [{"name":"{{WindowsAsset}}","browser_download_url":"https://example/setup.exe","size":{{Payload.Length}}},
+                     {"name":"{{MacArm64Asset}}","browser_download_url":"https://example/mac-arm64.dmg","size":{{Payload.Length}}},
+                     {"name":"{{MacX64Asset}}","browser_download_url":"https://example/mac-x64.dmg","size":{{Payload.Length}}}
+                     {{(sums ? ",{\"name\":\"SHA256SUMS.txt\",\"browser_download_url\":\"https://example/sums.txt\",\"size\":100}" : "")}}]
                     """;
                 response = Json($$"""{"tag_name":"{{tag}}","assets":{{assets}}}""");
             }
             else if (url.Contains("sums.txt"))
             {
-                response = Text($"{PayloadSha}  Perenos-1.11.0-setup-x64.exe\n");
+                response = Text($"{PayloadSha}  {WindowsAsset}\n{PayloadSha}  {MacArm64Asset}\n{PayloadSha}  {MacX64Asset}\n");
             }
             else
             {

@@ -6,7 +6,7 @@ namespace Perenos.Core.Tests;
 [SupportedOSPlatform("macos")]
 public sealed class MacAppTests
 {
-    [MacFact]
+    [MacKeychainFact]
     public void KeychainPassphraseIsStableAndReadableWithoutPrompts()
     {
         var dir = TestPaths.TempDirectory();
@@ -25,7 +25,7 @@ public sealed class MacAppTests
         }
     }
 
-    [MacFact]
+    [MacKeychainFact]
     public void PassphraseRewriteKeepsUserLevelAccess()
     {
         try

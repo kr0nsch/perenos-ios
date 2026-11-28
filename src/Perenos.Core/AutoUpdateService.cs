@@ -152,7 +152,7 @@ public sealed class WindowsUpdateApplier(AppPaths paths) : IUpdateApplier
         goto wait
         :install
         start "" /wait "{stagedPath}" /SILENT /SUPPRESSMSGBOXES /NORESTART
-        start "" "{Path.Combine(appDirectory, "Perenos.exe")}"
+        start "" "{appDirectory.TrimEnd('\\')}\Perenos.exe"
         rd /s /q "{staging}" 2>nul
         del "%~f0"
         """;

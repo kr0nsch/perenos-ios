@@ -62,6 +62,7 @@
   <data name="Account_Verify" xml:space="preserve"><value>Verify</value></data>
   <data name="Account_Error_Code" xml:space="preserve"><value>That code didn't work. Enter the newest code and try again.</value></data>
   <data name="Account_Error_Network" xml:space="preserve"><value>Couldn't reach Apple. Check your internet connection.</value></data>
+  <data name="Account_Error_Keychain" xml:space="preserve"><value>macOS denied keychain access. Open Keychain Access, unlock the “login” keychain and sign in again; click “Allow” in the system access dialog.</value></data>
   <data name="Account_Error_SignOut" xml:space="preserve"><value>Couldn't sign out. Your Apple Account is still signed in on this PC. Check your connection and try signing out again.</value></data>
   <data name="Account_SignOutRetry" xml:space="preserve"><value>Try Sign Out Again</value></data>
   <data name="Account_Error_Generic" xml:space="preserve"><value>Sign-in failed. Please try again.</value></data>
@@ -271,6 +272,7 @@ Details were saved to the diagnostic log.</value></data>
   <data name="Restore_Empty" xml:space="preserve"><value>No purchases were found for this account.</value></data>
   <data name="Restore_HistoryFailed" xml:space="preserve"><value>Apple couldn’t provide your purchase history. Try again later. Installed apps won’t be used as a substitute.</value></data>
   <data name="Restore_Network" xml:space="preserve"><value>Couldn’t load your purchases. Check the internet connection and try again.</value></data>
+  <data name="Restore_Keychain" xml:space="preserve"><value>macOS denied keychain access. Unlock the “login” keychain in Keychain Access and retry; click “Allow” in the system dialog.</value></data>
   <data name="Restore_Update" xml:space="preserve"><value>Update to the latest version Apple offers</value></data>
   <data name="Restore_Reinstall" xml:space="preserve"><value>Not on this iPhone — reinstall from purchases</value></data>
   <data name="Restore_InstallFootnote" xml:space="preserve"><value>Only your own purchases are downloaded from Apple, at the latest versions available to your account. No new apps are purchased.</value></data>
@@ -291,6 +293,10 @@ Details were saved to the diagnostic log.</value></data>
   <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Checks GitHub for a newer app and ipatool.</value></data>
   <data name="Settings_Checking" xml:space="preserve"><value>Checking for updates…</value></data>
   <data name="Settings_UpToDate" xml:space="preserve"><value>Everything is up to date.</value></data>
+  <data name="Settings_AutoUpdate" xml:space="preserve"><value>Automatic updates</value></data>
+  <data name="Update_Status_Deferred" xml:space="preserve"><value>Update downloaded; it will install once current operations finish.</value></data>
+  <data name="Update_Status_Applying" xml:space="preserve"><value>Installing the update and restarting…</value></data>
+  <data name="Update_Status_Fallback" xml:space="preserve"><value>Automatic update failed; the package was opened for manual install.</value></data>
   <data name="Settings_UpdateAvailable" xml:space="preserve"><value>{0}: {1} available</value></data>
   <data name="Settings_UpdateFailed" xml:space="preserve"><value>Could not check for updates.</value></data>
   <data name="Settings_OpenUpdate" xml:space="preserve"><value>Open</value></data>

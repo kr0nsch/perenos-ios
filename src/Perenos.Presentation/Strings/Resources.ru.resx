@@ -62,6 +62,7 @@
   <data name="Account_Verify" xml:space="preserve"><value>Подтвердить</value></data>
   <data name="Account_Error_Code" xml:space="preserve"><value>Код не подошёл. Введите последний полученный код и попробуйте снова.</value></data>
   <data name="Account_Error_Network" xml:space="preserve"><value>Не удалось связаться с Apple. Проверьте подключение к интернету.</value></data>
+  <data name="Account_Error_Keychain" xml:space="preserve"><value>macOS не дала доступ к связке ключей. Откройте «Связку ключей», разблокируйте связку «Вход» и повторите вход; в системном диалоге доступа нажмите «Разрешить».</value></data>
   <data name="Account_Error_SignOut" xml:space="preserve"><value>Не удалось выйти. Вход в Apple Account на этом компьютере сохранён. Проверьте подключение и повторите выход.</value></data>
   <data name="Account_SignOutRetry" xml:space="preserve"><value>Повторить выход</value></data>
   <data name="Account_Error_Generic" xml:space="preserve"><value>Не удалось войти. Попробуйте ещё раз.</value></data>
@@ -271,6 +272,7 @@
   <data name="Restore_Empty" xml:space="preserve"><value>Покупки текущего аккаунта не найдены.</value></data>
   <data name="Restore_HistoryFailed" xml:space="preserve"><value>Apple не выдала историю покупок. Попробуйте позже. Список установленных приложений не используется вместо полной истории.</value></data>
   <data name="Restore_Network" xml:space="preserve"><value>Не удалось загрузить покупки. Проверьте подключение к интернету и повторите попытку.</value></data>
+  <data name="Restore_Keychain" xml:space="preserve"><value>macOS не дала доступ к связке ключей. Разблокируйте связку «Вход» в приложении «Связка ключей» и повторите; в системном диалоге нажмите «Разрешить».</value></data>
   <data name="Restore_Update" xml:space="preserve"><value>Обновить до последней версии, доступной у Apple</value></data>
   <data name="Restore_Reinstall" xml:space="preserve"><value>Нет на этом iPhone — установить из покупок</value></data>
   <data name="Restore_InstallFootnote" xml:space="preserve"><value>Скачиваются только ваши покупки с серверов Apple, в последних доступных аккаунту версиях. Новые приложения не приобретаются.</value></data>
@@ -291,6 +293,10 @@
   <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Проверяем GitHub на новую версию приложения и ipatool.</value></data>
   <data name="Settings_Checking" xml:space="preserve"><value>Проверяем обновления…</value></data>
   <data name="Settings_UpToDate" xml:space="preserve"><value>Всё актуально.</value></data>
+  <data name="Settings_AutoUpdate" xml:space="preserve"><value>Автообновление</value></data>
+  <data name="Update_Status_Deferred" xml:space="preserve"><value>Обновление загружено и установится, когда завершатся текущие операции.</value></data>
+  <data name="Update_Status_Applying" xml:space="preserve"><value>Устанавливаю обновление и перезапущу приложение…</value></data>
+  <data name="Update_Status_Fallback" xml:space="preserve"><value>Автоматически обновить не удалось — пакет открыт для установки вручную.</value></data>
   <data name="Settings_UpdateAvailable" xml:space="preserve"><value>{0}: доступна {1}</value></data>
   <data name="Settings_UpdateFailed" xml:space="preserve"><value>Не удалось проверить обновления.</value></data>
   <data name="Settings_OpenUpdate" xml:space="preserve"><value>Открыть</value></data>

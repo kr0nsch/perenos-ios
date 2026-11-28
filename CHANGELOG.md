@@ -6,6 +6,22 @@ All notable changes to Perenos are listed here. The format follows
 
 ## [Unreleased]
 
+### Добавлено
+- Бесшовное автообновление: приложение фоном проверяет GitHub (при старте и каждые 6 часов), скачивает пакет своей платформы, сверяет SHA-256 с SHA256SUMS.txt релиза и устанавливает его в простое, затем перезапускается — установщик Windows тихо (per-user, без UAC), portable через staged-замену с бэкапом прежней папки и откатом при сбое, macOS через монтирование DMG и замену бандла с откатом. Тумблер «Автообновление» в настройках управляет циклом; если тихая установка невозможна, пакет открывается для ручной установки с объяснением. Тестовые ad-hoc DMG не ставятся тихо: приоритет у нотаризованного пакета, тестовый открывается вручную.
+
+### Исправлено
+- Ошибка входа на macOS «Keychain Error (-60006)»: системная связка ключей привязывала элементы к ad-hoc подписи приложения, и каждое обновление вызывало диалог доступа. Сессия ipatool на macOS теперь хранится в зашифрованном файловом keyring (закреплённый патч движка), а пароль-ключ — в связке «Вход» с ACL уровня пользователя, как Windows DPAPI; сессия переживает обновления без диалогов.
+- Ошибки доступа к связке ключей показывают понятное сообщение с инструкцией (разблокировать связку «Вход», нажать «Разрешить») вместо голого кода OSStatus; устаревший элемент пароля автоматически заменяется.
+- После обновления потребуется однократный повторный вход: сессия переезжает из системной связки ключей в файловый keyring.
+
+### Added
+- Seamless auto-update: the app checks GitHub in the background (at startup and every 6 hours), downloads the package for its platform, verifies SHA-256 against the release SHA256SUMS.txt and installs it while idle, then relaunches — Windows installer silently (per-user, no UAC), portable via a staged swap with a backup of the previous folder and rollback on failure, macOS via DMG mount and bundle swap with rollback. A settings toggle ("Automatic updates") controls it; when silent install is impossible the package opens for manual install with an explanation. Ad-hoc test DMGs are never applied silently: notarized packages are preferred and test builds open manually.
+
+### Fixed
+- macOS sign-in "Keychain Error (-60006)": the system keychain bound items to the ad-hoc app signature, so every update raised an access dialog. The ipatool session on macOS now lives in an encrypted file keyring (pinned engine patch), and the passphrase key lives in the login keychain with a user-level ACL, like Windows DPAPI; sessions survive updates without dialogs.
+- Keychain access errors show an actionable message (unlock the login keychain, click Allow) instead of a raw OSStatus; a stale passphrase item is replaced automatically.
+- After updating, a one-time sign-in is required: the session moves from the system keychain to the file keyring.
+
 ## [1.10.2] - 2026-11-24
 
 ### Исправлено

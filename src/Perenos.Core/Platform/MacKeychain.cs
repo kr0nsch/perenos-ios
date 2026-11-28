@@ -1,75 +1,67 @@
-using System.Runtime.InteropServices;
+using System.Diagnostics;
 using System.Text;
 
 namespace Perenos.Core.Ipatool;
 
 /// <summary>Stores the ipatool passphrase in the current user's macOS login keychain.</summary>
-internal static partial class MacKeychain
+/// <remarks>
+/// The item is created with a user-level ACL (<c>security -A</c>), the macOS analogue of
+/// Windows DPAPI CurrentUser: processes of the same user read it without per-application
+/// prompts. An app-bound ACL would stop trusting the binary after every ad-hoc re-signed
+/// update and raise authorization dialogs (OSStatus -60006). The passphrase is passed as
+/// a short-lived argument of the Apple-signed <c>security</c> tool and can briefly appear
+/// in the process list; the exposure window and threat model are documented in SECURITY.md.
+/// </remarks>
+internal static class MacKeychain
 {
-    private const int Success = 0;
-    private const int ItemNotFound = -25300;
     private const string Service = "Perenos.ipatool.session";
     private const string Account = "ipatool-keychain-passphrase";
+    private const int ItemNotFound = 44;
 
     public static string? Read()
     {
-        var service = Encoding.UTF8.GetBytes(Service);
-        var account = Encoding.UTF8.GetBytes(Account);
-        var status = SecKeychainFindGenericPassword(IntPtr.Zero, (uint)service.Length, service, (uint)account.Length, account, out var length, out var data, out _);
+        var (status, output) = Run("find-generic-password", "-s", Service, "-a", Account, "-w");
         if (status == ItemNotFound)
             return null;
-        try
-        {
-            ThrowIfFailed(status, "read the login keychain");
-            return Marshal.PtrToStringUTF8(data, checked((int)length))
-                ?? throw new InvalidOperationException("The keychain returned no data.");
-        }
-        finally
-        {
-            if (data != IntPtr.Zero)
-                SecKeychainItemFreeContent(IntPtr.Zero, data);
-        }
+        if (status != 0)
+            throw KeychainError("read the login keychain", status, output);
+        return output.Trim();
     }
 
     public static void Write(string passphrase)
     {
-        var service = Encoding.UTF8.GetBytes(Service);
-        var account = Encoding.UTF8.GetBytes(Account);
-        var secret = Encoding.UTF8.GetBytes(passphrase);
-        var status = SecKeychainFindGenericPassword(IntPtr.Zero, (uint)service.Length, service, (uint)account.Length, account, out _, out _, out var item);
-        try
+        var (status, output) = Run("add-generic-password", "-U", "-A", "-s", Service, "-a", Account, "-w", passphrase);
+        if (status != 0)
         {
-            if (status == Success)
-                status = SecKeychainItemModifyAttributesAndData(item, IntPtr.Zero, (uint)secret.Length, secret);
-            else if (status == ItemNotFound)
-                status = SecKeychainAddGenericPassword(IntPtr.Zero, (uint)service.Length, service, (uint)account.Length, account, (uint)secret.Length, secret, IntPtr.Zero);
-            ThrowIfFailed(status, "save to the login keychain");
+            // An item left by an older build can carry an app-bound ACL; replace it once.
+            Run("delete-generic-password", "-s", Service, "-a", Account);
+            (status, output) = Run("add-generic-password", "-A", "-s", Service, "-a", Account, "-w", passphrase);
         }
-        finally
-        {
-            if (item != IntPtr.Zero)
-                CFRelease(item);
-        }
+        if (status != 0)
+            throw KeychainError("save to the login keychain", status, output);
     }
 
-    private static void ThrowIfFailed(int status, string operation)
+    private static IpatoolException KeychainError(string operation, int status, string output) =>
+        new(IpatoolErrorKind.KeychainAccess, $"Could not {operation} (security exit {status}): {output.Trim()}");
+
+    private static (int Status, string Output) Run(params string[] args)
     {
-        if (status != Success)
-            throw new InvalidOperationException($"Could not {operation} (OSStatus {status}).");
+        var psi = new ProcessStartInfo
+        {
+            FileName = "/usr/bin/security",
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        foreach (var arg in args)
+            psi.ArgumentList.Add(arg);
+        using var process = Process.Start(psi)!;
+        var stdout = process.StandardOutput.ReadToEnd();
+        var stderr = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+        return (process.ExitCode, stderr.Length > 0 ? stderr : stdout);
     }
-
-    [DllImport("/System/Library/Frameworks/Security.framework/Security")]
-    private static extern int SecKeychainFindGenericPassword(IntPtr keychain, uint serviceLength, byte[] service, uint accountLength, byte[] account, out uint passwordLength, out IntPtr passwordData, out IntPtr item);
-
-    [DllImport("/System/Library/Frameworks/Security.framework/Security")]
-    private static extern int SecKeychainAddGenericPassword(IntPtr keychain, uint serviceLength, byte[] service, uint accountLength, byte[] account, uint passwordLength, byte[] password, IntPtr item);
-
-    [DllImport("/System/Library/Frameworks/Security.framework/Security")]
-    private static extern int SecKeychainItemModifyAttributesAndData(IntPtr item, IntPtr attributes, uint length, byte[] data);
-
-    [DllImport("/System/Library/Frameworks/Security.framework/Security")]
-    private static extern int SecKeychainItemFreeContent(IntPtr attributes, IntPtr data);
-
-    [DllImport("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")]
-    private static extern void CFRelease(IntPtr value);
 }

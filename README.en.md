@@ -32,7 +32,7 @@ Perenos (Russian: «Перенос», “transfer”) is a free, open-source pro
 | Price | Free, no ads or subscriptions |
 | License | [MIT](LICENSE), open source |
 | Interface languages | Russian and English |
-| Current version | 1.10.0 (23 November 2026) — [changelog](CHANGELOG.md) |
+| Current version | 1.10.2 (24 November 2026) — [changelog](CHANGELOG.md) |
 | Developer | [kr0nsch](https://github.com/kr0nsch) |
 | Website | [kr0nsch.github.io/perenos-ios](https://kr0nsch.github.io/perenos-ios/en/) |
 | Telegram | [Official channel @perenos_ios](https://t.me/perenos_ios) — releases, changelogs and feedback |
@@ -94,7 +94,7 @@ A **catalog** badge marks a candidate, not proof of ownership: Apple checks the 
 
 The [`russian-app-catalog.json`](catalog/russian-app-catalog.json) catalog lists 726 entries, including clones and republished versions of Russian services — Sber, Alfa-Bank, VTB, VK, T-Bank and others; 464 of them were not found in the Russian storefront at the recorded check date (19 November 2026). It is not an official Apple registry or a guarantee of restoration.
 
-## What's new in 1.10.0
+## What's new in 1.10
 
 - **Pick a build version.** A "Version" button on each app row opens the available builds with version number, release date and minimum iOS — before downloading. The chosen build is used for the download.
 - **"Requires iOS N".** If the connected iPhone runs an older iOS than the app requires, the row shows a warning.
@@ -103,6 +103,8 @@ The [`russian-app-catalog.json`](catalog/russian-app-catalog.json) catalog lists
 - **Hotkeys and quick click.** Ctrl+F search, F5 rescan, Enter continue; double-click a row to install just that app.
 - **Update check.** Settings check for new Perenos and ipatool versions; an update downloads only after a SHA-256 check.
 - **Wi-Fi and multiple accounts.** A Wi-Fi-synced iPhone is discovered alongside USB; several Apple Accounts are kept in isolated sessions with quick switching in Settings.
+
+Fixed in 1.10.1–1.10.2: Apple Account sign-in no longer fails with a TLS handshake timeout (the ipatool engine is built with Go 1.26.5 again; release 1.10.0 was withdrawn), and the version list load can be cancelled — the row's Version button unblocks immediately.
 
 ## IPA library: save apps and install them later
 
@@ -176,7 +178,7 @@ Perenos is a free, open-source program focused on transferring apps between iPho
 | What to verify | Where to look |
 |---|---|
 | Source code and license | [Repository](https://github.com/kr0nsch/perenos-ios) and [MIT](LICENSE) |
-| Tests and builds | [217 tests and Windows/macOS packages in CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
+| Tests and builds | [236 tests and Windows/macOS packages in CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
 | Package provenance | `SHA256SUMS.txt` and Sigstore attestations in [releases](https://github.com/kr0nsch/perenos-ios/releases) |
 | Demo authenticity | [Real window captures and verifiable source frames](docs/MEDIA.md), not edited mock-ups |
 
@@ -184,8 +186,9 @@ Perenos is a free, open-source program focused on transferring apps between iPho
 
 - No Perenos server, ads, subscription or hidden telemetry.
 - The open-source **ipatool**, built from a pinned checksum-verified snapshot, handles sign-in and Apple downloads.
-- Perenos does not store your password. The session key is protected by **Windows DPAPI** or stored in the **macOS Keychain**.
+- Perenos does not store your password. The session is protected by **Windows DPAPI**; on macOS by an encrypted file whose key lives in the login Keychain.
 - The first sign-in can take several minutes while ipatool prepares Apple's local authentication components.
+- Automatic updates check GitHub in the background and install new versions seamlessly: the package is verified against the release SHA256SUMS.txt, applied while idle and relaunched; the "Automatic updates" toggle lives in Settings.
 - IPAs can contain the purchaser's email — **do not publish your IPAs**.
 
 Releases include `SHA256SUMS.txt` and Sigstore build provenance. Verify a download with:
@@ -211,7 +214,7 @@ cd perenos-ios
 dotnet run --project src/Perenos -- --demo
 ```
 
-On macOS 15+, you also need Xcode Command Line Tools and PowerShell 7. CGO is enabled natively for Apple Keychain; macOS ipatool is not built from Windows.
+On macOS 15+, you also need Xcode Command Line Tools and PowerShell 7. The engine is built with native CGO; macOS ipatool is not built from Windows.
 
 ```bash
 brew install dotnet go

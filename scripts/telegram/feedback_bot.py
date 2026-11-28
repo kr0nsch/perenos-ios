@@ -66,7 +66,7 @@ def load_state() -> dict:
         state = json.loads(STATE.read_text(encoding="utf-8"))
     else:
         state = {"offset": 0, "owner": None, "users": {}, "pending": []}
-    state.setdefault("owner_code", secrets.token_hex(4))
+    state.setdefault("owner_code", secrets.token_hex(8))
     return state
 
 

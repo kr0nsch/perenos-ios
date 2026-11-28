@@ -34,3 +34,6 @@ reports/
 Текстовый документ.txt
 scripts/telegram/*state*.json
 scripts/telegram/*.log
+
+# Qwen Code: служебные данные сессий и worktrees
+.qwen/

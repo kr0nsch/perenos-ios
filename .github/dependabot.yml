@@ -8,6 +8,16 @@ updates:
       dotnet-dependencies:
         patterns:
           - "*"
+    ignore:
+      # .NET 11 packages do not target net10.0; xunit v4 is a major runner upgrade.
+      - dependency-name: "Microsoft.Extensions.Logging.Abstractions"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.Security.Cryptography.ProtectedData"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "xunit.runner.visualstudio"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "xunit.v3"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "npm"
     directory: "/"

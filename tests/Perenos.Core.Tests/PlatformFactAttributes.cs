@@ -17,3 +17,14 @@ internal sealed class MacFactAttribute : FactAttribute
             Skip = "This test exercises the macOS platform adapter.";
     }
 }
+
+internal sealed class MacKeychainFactAttribute : FactAttribute
+{
+    public MacKeychainFactAttribute()
+    {
+        if (!OperatingSystem.IsMacOS())
+            Skip = "This test exercises the macOS platform adapter.";
+        else if (Environment.GetEnvironmentVariable("CI") == "true")
+            Skip = "Keychain writes block security(1) on headless CI runners; run this test locally on a Mac.";
+    }
+}

@@ -1,0 +1,35 @@
+--- a/cmd/common.go
++++ b/cmd/common.go
+@@ -6,6 +6,7 @@
+ 	"io"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"strings"
+ 
+ 	"github.com/byteness/keyring"
+@@ -60,12 +61,19 @@
+ 
+ // newKeychain returns a new keychain instance.
+ func newKeychain(stateDirectory string, interactive bool) keychain.Keychain {
++	backends := []keyring.BackendType{
++		keyring.KeychainBackend,
++		keyring.SecretServiceBackend,
++		keyring.FileBackend,
++	}
++	// Ad-hoc signed macOS builds change code signature on every release; keychain
++	// ACLs bound to the old signature raise authorization prompts (OSStatus -60006).
++	// The encrypted file backend keeps sessions usable across updates, as on Windows.
++	if runtime.GOOS == "darwin" {
++		backends = []keyring.BackendType{keyring.FileBackend}
++	}
+ 	ring := util.Must(openKeyring(keyring.Config{
+-		AllowedBackends: []keyring.BackendType{
+-			keyring.KeychainBackend,
+-			keyring.SecretServiceBackend,
+-			keyring.FileBackend,
+-		},
++		AllowedBackends: backends,
+ 		ServiceName:              KeychainServiceName,
+ 		KeychainTrustApplication: true,
+ 		FileDir:                  stateDirectory,

@@ -19,13 +19,25 @@ reproduce it. You should get a reply within a week.
 - ipatool's session file is encrypted with a random passphrase. On Windows it is protected
   with current-user DPAPI in `%LOCALAPPDATA%\Perenos\ipatool\keychain.key` (or portable
   `Data`). On macOS the passphrase is stored in the current user's login Keychain as
-  `Perenos.ipatool.session`, not as a plaintext file.
+  `Perenos.ipatool.session` with a user-level ACL (`security -A`), the analogue of DPAPI
+  CurrentUser: same-user processes read it without per-application prompts, and ad-hoc
+  re-signed updates keep working. The passphrase travels as a short-lived argument of the
+  Apple-signed `security` tool and can briefly appear in the process list to other local
+  users; the exposure window is short and the item is ACL-protected at rest.
+- On macOS the encrypted ipatool session itself lives in a file keyring inside the ipatool
+  state directory (pinned engine patch `build/patches/ipatool-macos-file-keyring.patch`),
+  not in the system keychain: system-keychain ACLs are bound to the app code signature and
+  break ad-hoc re-signed updates with authorization dialogs (OSStatus -60006).
 - Diagnostic logs never intentionally contain passwords, verification codes or passphrases;
   device identifiers are shortened. Review any log before sharing it.
 - The bundled ipatool binary is built from an upstream snapshot pinned by full commit and
-  SHA-256 (`build/ipatool.json`) with a fixed Go toolchain. macOS requires native CGO.
+  SHA-256 (`build/ipatool.json`) with a fixed Go toolchain. Local patches listed in the same
+  manifest are checksum-verified and applied before building. macOS requires native CGO.
 - Release files are built by GitHub Actions from the tagged commit and carry Sigstore build
   provenance: `gh attestation verify <file> -R kr0nsch/perenos-ios`.
+- The built-in auto-updater only installs packages whose SHA-256 matches the release
+  `SHA256SUMS.txt` fetched over HTTPS from the same GitHub release; a mismatch aborts the
+  update. It never runs while a transfer is in progress and can be disabled in Settings.
 - Windows Authenticode signing turns on when `WINDOWS_SIGNING_CERT` (base64 .pfx) and
   `WINDOWS_SIGNING_CERT_PASSWORD` are configured. Provenance is not an Authenticode
   publisher signature.

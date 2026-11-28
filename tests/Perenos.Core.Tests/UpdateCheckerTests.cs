@@ -84,6 +84,42 @@ public class UpdateCheckerTests
         }
     }
 
+    [Fact]
+    public void SelectsPackageForPlatformAndInstallKind()
+    {
+        var release = new AppRelease("1.11.0",
+        [
+            new ReleaseAsset("Perenos-1.11.0-setup-x64.exe", "https://example/setup", 1),
+            new ReleaseAsset("Perenos-1.11.0-portable-x64.zip", "https://example/portable", 2),
+            new ReleaseAsset("Perenos-1.11.0-macos-arm64-test.dmg", "https://example/dmg", 3),
+            new ReleaseAsset("SHA256SUMS.txt", "https://example/sums", 4),
+        ]);
+
+        Assert.Equal("Perenos-1.11.0-setup-x64.exe", UpdateChecker.SelectAsset(release, true, false, "X64")!.Name);
+        Assert.Equal("Perenos-1.11.0-portable-x64.zip", UpdateChecker.SelectAsset(release, true, true, "X64")!.Name);
+        Assert.Equal("Perenos-1.11.0-macos-arm64-test.dmg", UpdateChecker.SelectAsset(release, false, false, "Arm64")!.Name);
+        Assert.Null(UpdateChecker.SelectAsset(release, false, false, "X64"));
+
+        var withStable = new AppRelease("1.11.0",
+        [
+            new ReleaseAsset("Perenos-1.11.0-macos-arm64-test.dmg", "https://example/test", 1),
+            new ReleaseAsset("Perenos-1.11.0-macos-arm64.dmg", "https://example/stable", 2),
+        ]);
+        Assert.Equal("Perenos-1.11.0-macos-arm64.dmg", UpdateChecker.SelectAsset(withStable, false, false, "Arm64")!.Name);
+    }
+
+    [Fact]
+    public void ParsesChecksumsForNamedAsset()
+    {
+        var hashA = new string('a', 64);
+        var hashB = new string('b', 64);
+        var sums = $"{hashA}  Perenos-1.11.0-setup-x64.exe\n{hashB} *Perenos-1.11.0-portable-x64.zip\n";
+        Assert.Equal(hashA, UpdateChecker.Sha256For(sums, "Perenos-1.11.0-setup-x64.exe"));
+        Assert.Equal(hashB, UpdateChecker.Sha256For(sums, "Perenos-1.11.0-portable-x64.zip"));
+        Assert.Null(UpdateChecker.Sha256For(sums, "missing.exe"));
+        Assert.Null(UpdateChecker.Sha256For("short  Perenos-1.11.0-setup-x64.exe\n", "Perenos-1.11.0-setup-x64.exe"));
+    }
+
     private sealed class FakeHandler(string body, string contentType = "application/json") : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>

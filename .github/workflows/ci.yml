@@ -88,6 +88,11 @@ jobs:
           ./build/Get-Ipatool.ps1 -RuntimeIdentifier osx-arm64
           ./build/Get-Ipatool.ps1 -RuntimeIdentifier osx-x64
 
+      - name: Sanity-check built engine binary
+        run: |
+          rid=$([ "$(uname -m)" = "arm64" ] && echo osx-arm64 || echo osx-x64)
+          ./artifacts/tools/$rid/ipatool --version
+
       - name: Test cross-platform core
         run: dotnet test tests/Perenos.Core.Tests/Perenos.Core.Tests.csproj -c Release --logger "console;verbosity=normal"
 

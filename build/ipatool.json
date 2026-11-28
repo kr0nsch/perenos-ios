@@ -8,5 +8,12 @@
     "file": "ipatool-3b02b4c.tar.gz",
     "url": "https://codeload.github.com/majd/ipatool/tar.gz/3b02b4c55576562f2a55284cda9db9a4411d3067",
     "sha256": "f681621e9e4cf2f5625e6c21aada3cdff8a189ae28c2dcfdbca50a44906637f0"
-  }
+  },
+  "patches": [
+    {
+      "file": "patches/ipatool-macos-file-keyring.patch",
+      "sha256": "609ee4cb8cf98429eb8f487336f74f63cd69781839fdda2db4e9fa2482525486",
+      "reason": "macOS: encrypted file keyring instead of the system keychain, whose app-bound ACLs break ad-hoc re-signed updates (OSStatus -60006)"
+    }
+  ]
 }

@@ -1,6 +1,6 @@
 {
   "name": "perenos-site",
-  "version": "1.9.0",
+  "version": "1.10.2",
   "private": true,
   "description": "Local preview and browser checks for the Perenos project website",
   "scripts": {

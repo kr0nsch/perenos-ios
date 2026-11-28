@@ -59,9 +59,24 @@ internal static class MacKeychain
         foreach (var arg in args)
             psi.ArgumentList.Add(arg);
         using var process = Process.Start(psi)!;
-        var stdout = process.StandardOutput.ReadToEnd();
-        var stderr = process.StandardError.ReadToEnd();
-        process.WaitForExit();
+        var stdoutTask = process.StandardOutput.ReadToEndAsync();
+        var stderrTask = process.StandardError.ReadToEndAsync();
+        // A locked keychain can leave security waiting for a GUI prompt forever; bound the wait.
+        if (!process.WaitForExit(30000))
+        {
+            try
+            {
+                process.Kill(entireProcessTree: true);
+            }
+            catch (InvalidOperationException)
+            {
+            }
+
+            throw new IpatoolException(IpatoolErrorKind.KeychainAccess,
+                "The macOS security tool did not respond within 30 s. Unlock the login keychain and try again.");
+        }
+        var stdout = stdoutTask.GetAwaiter().GetResult();
+        var stderr = stderrTask.GetAwaiter().GetResult();
         return (process.ExitCode, stderr.Length > 0 ? stderr : stdout);
     }
 }

@@ -52,8 +52,10 @@
           <StackPanel Spacing="14">
             <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{s:Text Settings_Version}" Classes="body"/><TextBlock Grid.Column="1" Text="{Binding Services.AppVersion}" Classes="body muted"/></Grid>
             <Border Classes="separator"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"><TextBlock Text="{s:Text Settings_AutoUpdate}" Classes="body" VerticalAlignment="Center"/><ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUpdateEnabled}" AutomationProperties.Name="{s:Text Settings_AutoUpdate}"/></Grid>
+            <Border Classes="separator"/>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <TextBlock x:Name="UpdateStatus" Text="{s:Text Settings_CheckUpdatesHint}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"/>
+              <TextBlock x:Name="UpdateStatus" Text="{Binding UpdateStatusText}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"/>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Button x:Name="UpdateLink" Classes="link" Content="{s:Text Settings_OpenUpdate}" Click="OpenUpdate" IsVisible="False"/>
                 <Button Content="{s:Text Settings_CheckUpdates}" Click="CheckUpdates"/>

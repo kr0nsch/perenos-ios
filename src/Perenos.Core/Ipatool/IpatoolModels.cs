@@ -35,6 +35,7 @@ public enum IpatoolErrorKind
     TemporarilyUnavailable,
     AppNotFound,
     Network,
+    KeychainAccess,
 }
 
 public sealed class IpatoolException(IpatoolErrorKind kind, string message) : Exception(message)

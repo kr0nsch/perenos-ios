@@ -93,7 +93,7 @@ public sealed partial class SettingsWindow : Window
 
     private async void CheckUpdates(object? sender, RoutedEventArgs e)
     {
-        UpdateStatus.Text = Loc.Get("Settings_Checking");
+        _viewModel.UpdateStatusText = Loc.Get("Settings_Checking");
         UpdateLink.IsVisible = false;
         try
         {
@@ -102,7 +102,7 @@ public sealed partial class SettingsWindow : Window
             var ipatool = await checker.CheckIpatoolAsync(ReadIpatoolCommit());
             if (app is null && ipatool is null)
             {
-                UpdateStatus.Text = Loc.Get("Settings_UpToDate");
+                _viewModel.UpdateStatusText = Loc.Get("Settings_UpToDate");
                 _updateUrl = null;
                 return;
             }
@@ -112,14 +112,14 @@ public sealed partial class SettingsWindow : Window
                 parts.Add(Loc.Format("Settings_UpdateAvailable", app.Component, app.Latest));
             if (ipatool is not null)
                 parts.Add(Loc.Format("Settings_UpdateAvailable", ipatool.Component, ipatool.Latest));
-            UpdateStatus.Text = string.Join("; ", parts);
+            _viewModel.UpdateStatusText = string.Join("; ", parts);
             _updateUrl = app?.Url ?? ipatool?.Url;
             UpdateLink.IsVisible = _updateUrl is not null;
         }
         catch (Exception ex)
         {
             AppLog.Warn($"Update check failed: {ex.Message}");
-            UpdateStatus.Text = Loc.Get("Settings_UpdateFailed");
+            _viewModel.UpdateStatusText = Loc.Get("Settings_UpdateFailed");
         }
     }
 

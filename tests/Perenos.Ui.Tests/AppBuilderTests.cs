@@ -380,8 +380,11 @@ public sealed class AppBuilderTests : IDisposable
         Assert.Contains("Выберите", vm.NowSubtitle);
         var settings = new SettingsWindow(vm);
         settings.Show();
-        var keepDownloads = settings.GetVisualDescendants().OfType<ToggleSwitch>().Single();
+        var keepDownloads = settings.GetVisualDescendants().OfType<ToggleSwitch>()
+            .Single(toggle => AutomationProperties.GetName(toggle) == Loc.Get("Options_Keep"));
         Assert.Equal(Loc.Get("Options_Keep"), AutomationProperties.GetName(keepDownloads));
+        Assert.Contains(settings.GetVisualDescendants().OfType<ToggleSwitch>(),
+            toggle => AutomationProperties.GetName(toggle) == Loc.Get("Settings_AutoUpdate"));
         settings.FindControl<ComboBox>("ThemeBox")!.SelectedIndex = (int)ThemePreference.Dark;
         settings.FindControl<ComboBox>("LanguageBox")!.SelectedIndex = 1;
         await Until(() => vm.NowSubtitle.StartsWith("Choose apps", StringComparison.Ordinal));

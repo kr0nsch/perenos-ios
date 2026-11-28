@@ -157,6 +157,10 @@ internal sealed partial class IpatoolOutput
             return IpatoolErrorKind.HistoryUnavailable;
         if (e.Contains("failed to get account") || e.Contains("keychain passphrase") || e.Contains("integrity check failed"))
             return IpatoolErrorKind.NotSignedIn;
+        if (e.Contains("keychain error") || e.Contains("authorization canceled") || e.Contains("authorization denied")
+            || e.Contains("interaction is not allowed") || e.Contains("could not read the login keychain")
+            || e.Contains("could not save to the login keychain"))
+            return IpatoolErrorKind.KeychainAccess;
         if (e.Contains("password token is expired") || e.Contains("auth code is required"))
             return IpatoolErrorKind.SessionExpired;
         if (e.Contains("license is required"))

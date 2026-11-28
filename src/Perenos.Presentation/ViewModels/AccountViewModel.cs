@@ -170,7 +170,12 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
         }
         catch (IpatoolException ex)
         {
-            Error = ex.Kind == IpatoolErrorKind.Network ? Loc.Get("Account_Error_Network") : FriendlyError(ex.Message);
+            Error = ex.Kind switch
+            {
+                IpatoolErrorKind.Network => Loc.Get("Account_Error_Network"),
+                IpatoolErrorKind.KeychainAccess => Loc.Get("Account_Error_Keychain"),
+                _ => FriendlyError(ex.Message),
+            };
         }
         catch (Exception ex)
         {

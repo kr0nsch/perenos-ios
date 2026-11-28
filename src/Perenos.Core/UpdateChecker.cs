@@ -6,6 +6,12 @@ namespace Perenos.Core;
 /// <summary>An available update for the app or the bundled ipatool engine.</summary>
 public sealed record AppUpdateInfo(string Component, string Latest, string Url);
 
+/// <summary>A downloadable file of a GitHub release.</summary>
+public sealed record ReleaseAsset(string Name, string Url, long Size);
+
+/// <summary>A newer Perenos release with its downloadable packages.</summary>
+public sealed record AppRelease(string Version, IReadOnlyList<ReleaseAsset> Assets);
+
 /// <summary>
 /// Checks GitHub for a newer Perenos release or ipatool commit, and downloads artifacts
 /// only after verifying their SHA-256, so an update can never install a tampered package.
@@ -21,6 +27,67 @@ public sealed class UpdateChecker(HttpClient http)
             return null;
         var latest = tag.TrimStart('v', 'V');
         return IsNewer(currentVersion, latest) ? new AppUpdateInfo("Perenos", latest, url ?? "") : null;
+    }
+
+    /// <summary>The newest release with its assets, or null when the current version is up to date.</summary>
+    public async Task<AppRelease?> CheckAppReleaseAsync(string currentVersion, CancellationToken cancellationToken = default)
+    {
+        var json = await GetJsonAsync("https://api.github.com/repos/kr0nsch/perenos-ios/releases/latest", cancellationToken).ConfigureAwait(false);
+        var tag = json.TryGetProperty("tag_name", out var t) ? t.GetString() : null;
+        if (string.IsNullOrWhiteSpace(tag))
+            return null;
+        var latest = tag.TrimStart('v', 'V');
+        if (!IsNewer(currentVersion, latest))
+            return null;
+        var assets = new List<ReleaseAsset>();
+        if (json.TryGetProperty("assets", out var array) && array.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var asset in array.EnumerateArray())
+            {
+                var name = asset.TryGetProperty("name", out var n) ? n.GetString() : null;
+                var url = asset.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
+                if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(url))
+                    continue;
+                assets.Add(new ReleaseAsset(name, url, asset.TryGetProperty("size", out var s) ? s.GetInt64() : 0));
+            }
+        }
+        return new AppRelease(latest, assets);
+    }
+
+    /// <summary>Picks the package for this platform and install kind; null when the release has none.</summary>
+    public static ReleaseAsset? SelectAsset(AppRelease release, bool windows, bool portable, string architecture)
+    {
+        var arch = architecture.Equals("Arm64", StringComparison.OrdinalIgnoreCase) ? "arm64" : "x64";
+        if (windows)
+        {
+            var suffix = portable ? $"portable-{arch}.zip" : $"setup-{arch}.exe";
+            return release.Assets.FirstOrDefault(a => a.Name == $"Perenos-{release.Version}-{suffix}")
+                ?? release.Assets.FirstOrDefault(a => a.Name == $"Perenos-{release.Version}-{(portable ? "portable-x64.zip" : "setup-x64.exe")}");
+        }
+        var mac = release.Assets.Where(a => a.Name.StartsWith($"Perenos-{release.Version}-macos-{arch}", StringComparison.OrdinalIgnoreCase)
+            && a.Name.EndsWith(".dmg", StringComparison.OrdinalIgnoreCase)).ToList();
+        // Prefer a notarized package; ad-hoc test DMGs are handed to the user manually.
+        return mac.FirstOrDefault(a => !a.Name.Contains("-test", StringComparison.OrdinalIgnoreCase)) ?? mac.FirstOrDefault();
+    }
+
+    /// <summary>The SHA-256 recorded for <paramref name="assetName"/> in a SHA256SUMS.txt body.</summary>
+    public static string? Sha256For(string sumsText, string assetName)
+    {
+        foreach (var line in sumsText.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2 && parts[^1].TrimStart('*') == assetName && parts[0].Length == 64)
+                return parts[0];
+        }
+        return null;
+    }
+
+    /// <summary>Downloads a small text artifact (checksums) over HTTPS.</summary>
+    public async Task<string> DownloadTextAsync(string url, CancellationToken cancellationToken = default)
+    {
+        using var response = await http.GetAsync(url, cancellationToken).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<AppUpdateInfo?> CheckIpatoolAsync(string currentCommit, CancellationToken cancellationToken = default)
@@ -52,15 +119,37 @@ public sealed class UpdateChecker(HttpClient http)
         return string.Join('.', parts);
     }
 
-    /// <summary>Downloads <paramref name="url"/> and writes it only if its SHA-256 matches.</summary>
+    /// <summary>Streams <paramref name="url"/> to disk and keeps it only if its SHA-256 matches.</summary>
     public async Task DownloadVerifiedAsync(string url, string expectedSha256, string destination, CancellationToken cancellationToken = default)
     {
-        var bytes = await http.GetByteArrayAsync(url, cancellationToken).ConfigureAwait(false);
-        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
-        if (!string.Equals(hash, expectedSha256.Trim(), StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("The downloaded file failed its SHA-256 check.");
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(destination))!);
-        await File.WriteAllBytesAsync(destination, bytes, cancellationToken).ConfigureAwait(false);
+        var fullPath = Path.GetFullPath(destination);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+        var temp = fullPath + ".download";
+        try
+        {
+            using (var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false))
+            {
+                response.EnsureSuccessStatusCode();
+                using var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+                using var target = File.Create(temp);
+                using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                var buffer = new byte[81920];
+                int read;
+                while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+                {
+                    sha.AppendData(buffer, 0, read);
+                    await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                }
+                var hash = Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
+                if (!string.Equals(hash, expectedSha256.Trim(), StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("The downloaded file failed its SHA-256 check.");
+            }
+            File.Move(temp, fullPath, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
     }
 
     private async Task<JsonElement> GetJsonAsync(string url, CancellationToken cancellationToken)

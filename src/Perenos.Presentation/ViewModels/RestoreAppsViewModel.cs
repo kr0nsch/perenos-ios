@@ -77,7 +77,12 @@ public sealed partial class RestoreAppsViewModel(
         {
             AppLog.Warn($"Could not load purchase history: {ex.Kind} {ex.Message}");
             NeedsSignIn = ex.Kind is IpatoolErrorKind.NotSignedIn or IpatoolErrorKind.SessionExpired;
-            Error = Loc.Get(ex.Kind == IpatoolErrorKind.Network ? "Restore_Network" : "Restore_HistoryFailed");
+            Error = Loc.Get(ex.Kind switch
+            {
+                IpatoolErrorKind.Network => "Restore_Network",
+                IpatoolErrorKind.KeychainAccess => "Restore_Keychain",
+                _ => "Restore_HistoryFailed",
+            });
         }
         catch (DeviceOperationException ex) when (!token.IsCancellationRequested && ReferenceEquals(_loading, loading))
         {

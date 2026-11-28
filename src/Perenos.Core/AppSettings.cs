@@ -26,6 +26,9 @@ public sealed class AppSettings
 
     public bool KeepDownloads { get; set; } = true;
 
+    /// <summary>Check GitHub in the background and install verified updates seamlessly.</summary>
+    public bool AutoUpdate { get; set; } = true;
+
     public VersionPolicy VersionPolicy { get; set; } = VersionPolicy.Latest;
 
     /// <summary>Let ipatool add free apps to the signed-in account when they are not in its purchases yet.</summary>

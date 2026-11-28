@@ -20,7 +20,8 @@ $fileName = if ($windows) { 'ipatool.exe' } else { 'ipatool' }
 $targetDir = Join-Path $root "artifacts/tools/$RuntimeIdentifier"
 $target = Join-Path $targetDir $fileName
 $stamp = Join-Path $targetDir 'ipatool.sha256'
-$stampValue = "$($asset.sha256);$($manifest.go_version);$RuntimeIdentifier"
+$patchHashes = (@($manifest.patches) | ForEach-Object { $_.sha256 }) -join ','
+$stampValue = "$($asset.sha256);$($manifest.go_version);$RuntimeIdentifier;$patchHashes"
 
 if ((Test-Path $target) -and (Test-Path $stamp) -and ((Get-Content $stamp -Raw).Trim() -eq $stampValue)) {
     Write-Host "ipatool $($manifest.version) ($RuntimeIdentifier) is already present."
@@ -61,6 +62,17 @@ try {
         Where-Object { Test-Path (Join-Path $_.FullName 'go.mod') } |
         Select-Object -First 1
     if (-not $sourceDir) { throw "No Go module found in $($asset.file)." }
+
+    foreach ($patch in @($manifest.patches)) {
+        $patchPath = Join-Path $PSScriptRoot $patch.file
+        $patchHash = (Get-FileHash -Algorithm SHA256 $patchPath).Hash.ToLowerInvariant()
+        if ($patchHash -ne $patch.sha256) {
+            throw "Checksum mismatch for $($patch.file): expected $($patch.sha256), got $patchHash"
+        }
+        & git -C $sourceDir.FullName apply --whitespace=nowarn $patchPath
+        if ($LASTEXITCODE -ne 0) { throw "git apply failed for $($patch.file) with exit code $LASTEXITCODE" }
+        Write-Host "Applied $($patch.file)"
+    }
 
     $built = Join-Path $work $fileName
     if (-not $windows) {

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Perenos.Core;
 using Perenos.Core.Library;
 using Perenos.Core.Transfer;
 using Perenos.Services;
@@ -75,8 +76,69 @@ public sealed partial class MainViewModel : ObservableObject
         Account.PropertyChanged += OnChildChanged;
         Install.PropertyChanged += OnChildChanged;
         Install.Items.CollectionChanged += (_, _) => RefreshAll();
+        AutoUpdate = new AutoUpdateService(
+            new UpdateChecker(new HttpClient()),
+            services.Paths,
+            services.AppVersion,
+            () => Install.IsRunning || Apps.IsLoading || Restore.IsLoading,
+            OperatingSystem.IsWindows() ? new WindowsUpdateApplier(services.Paths) : new MacUpdateApplier());
+        if (!services.IsDemo)
+            _ = RunUpdateLoopAsync(dispatcher);
         _ = Library.RefreshAsync();
         RefreshPending();
+    }
+
+    public AutoUpdateService AutoUpdate { get; }
+
+    [ObservableProperty]
+    public partial string UpdateStatusText { get; set; } = Loc.Get("Settings_CheckUpdatesHint");
+
+    public bool AutoUpdateEnabled
+    {
+        get => Services.Settings.Current.AutoUpdate;
+        set
+        {
+            if (Services.Settings.Current.AutoUpdate == value)
+                return;
+            Services.Settings.Current.AutoUpdate = value;
+            Services.Settings.Save();
+            OnPropertyChanged();
+        }
+    }
+
+    private async Task RunUpdateLoopAsync(IUiDispatcher dispatcher)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(20)).ConfigureAwait(false);
+        while (true)
+        {
+            if (AutoUpdateEnabled)
+            {
+                try
+                {
+                    var outcome = await AutoUpdate.RunOnceAsync().ConfigureAwait(false);
+                    var key = outcome switch
+                    {
+                        UpdateOutcome.UpToDate or UpdateOutcome.NoAsset => "Settings_UpToDate",
+                        UpdateOutcome.Deferred => "Update_Status_Deferred",
+                        UpdateOutcome.RestartRequested => "Update_Status_Applying",
+                        UpdateOutcome.FallbackOpened => "Update_Status_Fallback",
+                        _ => "Settings_UpdateFailed",
+                    };
+                    dispatcher.TryEnqueue(() => UpdateStatusText = Loc.Get(key));
+                    if (outcome == UpdateOutcome.RestartRequested)
+                    {
+                        Services.Settings.Save();
+                        Environment.Exit(0);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Warn($"Update check failed: {ex.Message}");
+                    dispatcher.TryEnqueue(() => UpdateStatusText = Loc.Get("Settings_UpdateFailed"));
+                }
+            }
+            await Task.Delay(TimeSpan.FromHours(6)).ConfigureAwait(false);
+        }
     }
 
     public AppServices Services { get; }

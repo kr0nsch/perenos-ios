@@ -62,6 +62,21 @@ public class AutoUpdateServiceTests
     }
 
     [Fact]
+    public async Task BusyAppKeepsStagedPackageWithoutRedownload()
+    {
+        var applier = new RecordingApplier();
+        var handler = new RouteHandler();
+        var service = Create(applier, () => true, handler: handler);
+
+        Assert.Equal(UpdateOutcome.Deferred, await service.RunOnceAsync());
+        var requestsAfterDownload = handler.Requests;
+
+        Assert.Equal(UpdateOutcome.Deferred, await service.RunOnceAsync());
+        Assert.Equal(requestsAfterDownload, handler.Requests);
+        Assert.Null(applier.Applied);
+    }
+
+    [Fact]
     public async Task ReleaseWithoutChecksumsIsRejected()
     {
         var applier = new RecordingApplier();

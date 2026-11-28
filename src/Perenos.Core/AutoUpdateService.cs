@@ -43,8 +43,12 @@ public sealed class AutoUpdateService(
     {
         try
         {
-            if (_stagedPath is not null && File.Exists(_stagedPath) && !isBusy())
+            if (_stagedPath is not null && File.Exists(_stagedPath))
+            {
+                if (isBusy())
+                    return Finish(UpdateOutcome.Deferred);
                 return Finish(await applier.ApplyAsync(_stagedAsset!, _stagedPath, cancellationToken).ConfigureAwait(false));
+            }
 
             var release = await checker.CheckAppReleaseAsync(currentVersion, cancellationToken).ConfigureAwait(false);
             if (release is null)

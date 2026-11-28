@@ -32,7 +32,7 @@ Perenos (Russian: «Перенос», “transfer”) is a free, open-source pro
 | Price | Free, no ads or subscriptions |
 | License | [MIT](LICENSE), open source |
 | Interface languages | Russian and English |
-| Current version | 1.10.2 (24 November 2026) — [changelog](CHANGELOG.md) |
+| Current version | 1.11.0 (28 November 2026) — [changelog](CHANGELOG.md) |
 | Developer | [kr0nsch](https://github.com/kr0nsch) |
 | Website | [kr0nsch.github.io/perenos-ios](https://kr0nsch.github.io/perenos-ios/en/) |
 | Telegram | [Official channel @perenos_ios](https://t.me/perenos_ios) — releases, changelogs and feedback |
@@ -93,6 +93,11 @@ To download or update apps, sign in to the purchaser's Apple Account **on the co
 A **catalog** badge marks a candidate, not proof of ownership: Apple checks the license when downloading. History may be incomplete after a region change, and Apple may stop serving an app or a specific version.
 
 The [`russian-app-catalog.json`](catalog/russian-app-catalog.json) catalog lists 726 entries, including clones and republished versions of Russian services — Sber, Alfa-Bank, VTB, VK, T-Bank and others; 464 of them were not found in the Russian storefront at the recorded check date (19 November 2026). It is not an official Apple registry or a guarantee of restoration.
+
+## What's new in 1.11
+
+- **Seamless auto-update.** Perenos checks GitHub in the background at startup and every 6 hours, downloads the package for its platform, verifies its SHA-256 against the release `SHA256SUMS.txt` and installs it while idle, then relaunches: the Windows installer runs silently without UAC, the portable version swaps its folder with rollback on failure. The "Automatic updates" toggle is in Settings; test macOS builds open for manual install.
+- **macOS sign-in without keychain dialogs.** The ipatool session lives in an encrypted file keyring and survives updates; the "Keychain Error (-60006)" is fixed. Updating from 1.10.x requires a one-time sign-in again.
 
 ## What's new in 1.10
 
@@ -178,7 +183,7 @@ Perenos is a free, open-source program focused on transferring apps between iPho
 | What to verify | Where to look |
 |---|---|
 | Source code and license | [Repository](https://github.com/kr0nsch/perenos-ios) and [MIT](LICENSE) |
-| Tests and builds | [236 tests and Windows/macOS packages in CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
+| Tests and builds | [237 tests and Windows/macOS packages in CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
 | Package provenance | `SHA256SUMS.txt` and Sigstore attestations in [releases](https://github.com/kr0nsch/perenos-ios/releases) |
 | Demo authenticity | [Real window captures and verifiable source frames](docs/MEDIA.md), not edited mock-ups |
 
@@ -221,7 +226,7 @@ brew install dotnet go
 brew install --cask powershell
 pwsh build/Get-Ipatool.ps1 -RuntimeIdentifier osx-arm64
 dotnet run --project src/Perenos -- --demo
-bash build/build-macos.sh 1.10.2 osx-arm64
+bash build/build-macos.sh 1.11.0 osx-arm64
 ```
 
 For Intel, replace `osx-arm64` with `osx-x64`. Without `MACOS_SIGN_IDENTITY`, the package is ad-hoc signed for development. Set a Developer ID and `MACOS_NOTARY_PROFILE` to enable notarization for public distribution.

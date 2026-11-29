@@ -79,14 +79,15 @@ def main() -> None:
 
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     version = args.version or re.search(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M).group(1)
+    if args.dry_run:
+        print(build_post(text, version))
+        return
+
     marker = json.loads(MARKER.read_text(encoding="utf-8")) if MARKER.exists() else []
     if f"v{version}" in marker:
         print(f"v{version}: Telegram post already published, skipped")
         return
     post = build_post(text, version)
-    if args.dry_run:
-        print(post)
-        return
     try:
         from tglib import token
         token()

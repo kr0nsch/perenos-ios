@@ -1,10 +1,8 @@
 """Бот обратной связи @perenos_ios_bot для официального канала «Перенос».
 
-Запуск: python feedback_bot.py          (long polling, работает постоянно)
-На GitHub Actions бот живёт окнами опроса: python feedback_bot.py --window 270
-(workflow bot.yml, cron */5); состояние между запусками хранится в кэше Actions,
-начальное состояние передаётся секретом FEEDBACK_STATE_SEED.
-Проверка логики без сети: python feedback_bot.py --selftest
+Запуск: python feedback_bot.py (постоянный long polling).
+На сервере процесс запускает systemd, см. docs/TELEGRAM.md.
+Проверка логики без сети: python feedback_bot.py --selftest.
 
 Как устроено:
 • Все действия — инлайн-кнопки под одним «экранным» сообщением; экран редактируется
@@ -23,6 +21,7 @@ import re
 import secrets
 import signal
 import sys
+import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
@@ -71,7 +70,19 @@ def load_state() -> dict:
 
 
 def save_state(state: dict) -> None:
-    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    # На сервере STATE — ссылка на файл в каталоге StateDirectory.
+    target = STATE.resolve()
+    stream = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
+                                         prefix=".feedback-state-", delete=False)
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            json.dump(state, stream, ensure_ascii=False, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def user(state: dict, chat_id: int) -> dict:
@@ -282,15 +293,11 @@ def process_update(state: dict, upd: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--window", type=int, default=0,
-                        help="окно опроса в секундах (0 = бесконечно, локальный режим)")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
     if args.selftest:
         selftest()
         return
-    if not STATE.exists() and os.environ.get("FEEDBACK_STATE_SEED"):
-        STATE.write_text(os.environ["FEEDBACK_STATE_SEED"], encoding="utf-8")
     state = load_state()
     state.setdefault("seen", [])
     if state.get("owner") and state.get("pending"):
@@ -298,7 +305,7 @@ def main() -> None:
         log(f"pending flushed to owner {state['owner']} on startup")
     save_state(state)
     log("polling started")
-    if state.get("owner") is None and not args.window:
+    if state.get("owner") is None:
         log(f"owner link: {BOT_URL}?start=owner_{state['owner_code']}")
 
     def shutdown(signum, frame):
@@ -307,16 +314,10 @@ def main() -> None:
         sys.exit(0)
 
     signal.signal(signal.SIGTERM, shutdown)
-    deadline = time.monotonic() + args.window if args.window else None
     while True:
-        if deadline and time.monotonic() >= deadline:
-            save_state(state)
-            log("polling window finished; state saved")
-            return
         try:
-            remaining = int(deadline - time.monotonic()) if deadline else 30
             updates = api("getUpdates", offset=state["offset"] or None,
-                          timeout=max(1, min(30, remaining)),
+                          timeout=30,
                           allowed_updates=["message", "callback_query"])
             for upd in updates:
                 uid = upd["update_id"]
@@ -348,6 +349,31 @@ def main() -> None:
 
 
 def selftest() -> None:
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        target = root / "state.json"
+        state_file = target
+        if os.name != "nt":
+            state_file = root / "feedback_state.json"
+            state_file.symlink_to(target)
+        with patch(f"{__name__}.STATE", state_file):
+            state = load_state()
+            state["owner"] = 100
+            save_state(state)
+            assert load_state() == state
+            assert state_file == target or state_file.is_symlink()
+            with patch("os.fsync", side_effect=OSError("test write failure")):
+                try:
+                    save_state({**state, "owner": 200})
+                except OSError:
+                    pass
+                else:
+                    raise AssertionError("write failure was ignored")
+            assert load_state() == state, "failed save must preserve the previous state"
+            assert not list(root.glob(".feedback-state-*"))
+
     calls = []
     counter = {"n": 100}
 
@@ -405,7 +431,7 @@ def selftest() -> None:
     process_update(state, callback(100, f"ack:{fwd_id}", fwd_id))
     process_update(state, callback(200, "ver", state["users"]["200"]["screen"]))
     process_update(state, message(200, "/version"))
-    print("SELFTEST PASS: меню, категории, очередь до владельца, пересылка, ответ, версия")
+    print("SELFTEST PASS: состояние, меню, категории, очередь до владельца, пересылка, ответ, версия")
 
 
 if __name__ == "__main__":

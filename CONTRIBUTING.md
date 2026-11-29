@@ -21,7 +21,7 @@ Use macOS 15 or newer with Xcode Command Line Tools, .NET 10 SDK, Go 1.26.5 and 
 ```bash
 brew install dotnet go
 brew install --cask powershell
-bash build/Get-Ipatool.ps1 -RuntimeIdentifier osx-arm64
+pwsh -File build/Get-Ipatool.ps1 -RuntimeIdentifier osx-arm64
 dotnet run --project src/Perenos -- --demo
 ```
 
@@ -59,14 +59,15 @@ A public release additionally requires a valid iPhone check on a physical Mac.
 
 ## Screenshots, demos and website
 
-Use [docs/MEDIA.md](MEDIA.md) for media requirements. All screenshots must come from
+Use [docs/MEDIA.md](docs/MEDIA.md) for media requirements. All screenshots must come from
 the current Avalonia demo, without real account information or device identifiers.
 Keep the same fictional data and both themes where possible.
 
 The [project website](site/README.md) has Russian and English pages. It is built with
 `python site/build.py`; the Pages workflow validates pull requests and deploys `main`.
-Run `npm ci && npm run test:site` for browser, responsive-layout, keyboard, theme,
-localization and download-link checks. Website-only changes do not need a new app release.
+With Node.js 24 and Python 3.12+ on `PATH`, run `npm ci` and `npm run test:site` for
+browser, responsive-layout, keyboard, theme, localization and download-link checks.
+Website-only changes do not need a new app release.
 
 ## Releasing
 

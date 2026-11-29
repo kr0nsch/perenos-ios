@@ -1,0 +1,23 @@
+[Unit]
+Description=Perenos Telegram feedback bot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=perenos-feedback
+Group=perenos-feedback
+WorkingDirectory=/opt/perenos-feedback
+EnvironmentFile=/etc/perenos-feedback/bot.env
+ExecStart=/usr/bin/python3 -B /opt/perenos-feedback/scripts/telegram/feedback_bot.py
+Restart=always
+RestartSec=5s
+StateDirectory=perenos-feedback
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

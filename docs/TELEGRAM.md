@@ -79,35 +79,55 @@ python scripts/telegram/publish_posts.py             # публикует тол
 
 ### Как работает бот
 
-Бот хостится на GitHub Actions (workflow `bot.yml`): cron `*/5 * * * *` запускает
-окно опроса Telegram на ~4,5 минуты (`--window 270`). Состояние между окнами
-хранится в кэше Actions (`feedback-state-*`), начальный сид состояния — секрет
-`FEEDBACK_STATE_SEED`. Доставка сообщений и ответов занимает минуты (окна cron),
-а не секунды. Ручной запуск окна: Actions → Feedback bot → Run workflow.
-Пересечение окон безопасно: второй поллер получает 409 и уступает первому.
-
-Локальный запасной режим (мгновенные ответы, но только пока ПК включён):
+Бот круглосуточно опрашивает Telegram на VPS. Служба
+[`perenos-feedback.service`](../scripts/telegram/perenos-feedback.service) запускается
+при загрузке сервера и перезапускает процесс при сбое. GitHub Actions проверяет
+скрипты без сети и публикует посты о новых релизах через workflow **Release**.
 
 ```powershell
-python scripts/telegram/feedback_bot.py            # long polling до остановки
-python scripts/telegram/feedback_bot.py --selftest # проверка логики без сети
+python scripts/telegram/feedback_bot.py --selftest
+python scripts/telegram/publish_release_post.py --selftest
 ```
 
-Не держите локальный бот запущенным постоянно вместе с Actions: поллеры будут
-уступать друг другу по 409, и ответы начнут задерживаться до окон CI.
+Для локальной проверки с реальным Telegram используйте отдельного тестового
+бота и его токен в `TELEGRAM_BOT_TOKEN`. Один токен допускает один процесс опроса.
 
-• Владелец подключается один раз по секретной ссылке `?start=owner_<код>` —
-  она печатается в лог `scripts/telegram/feedback_bot.log` при первом запуске,
-  пока владелец не зарегистрирован. Обычный `/start` владельцем не делает.
-• Сообщения пользователей пересылаются владельцу с кнопками «✍️ Ответить»
-  и «✅ Принято». Ответ следующим сообщением уходит пользователю в тот же чат.
-• Если владелец ещё не подключён, сообщения сохраняются в очередь и доставляются
-  после регистрации или при следующем старте бота. Владелец зарегистрирован
-  2026-11-23; его обычный `/start` открывает экран владельца.
-• Состояние — `scripts/telegram/feedback_state.json` (в `.gitignore`), в CI —
-  кэш Actions. Сброс владельца и очереди: удалить локальный файл или кэш
-  `feedback-state-*` и передать новый сид секретом `FEEDBACK_STATE_SEED`.
-• Перезагрузка ПК больше не останавливает бота: он живёт в Actions.
+- При первом запуске без сохранённой регистрации бот выводит секретную ссылку
+  `?start=owner_<код>` в журнал службы. После регистрации обычный `/start`
+  открывает меню владельца.
+- Бот пересылает владельцу обращения с кнопками «Ответить» и «Принято». Ответ
+  владельца приходит пользователю в личный чат. Пока владелец не подключён,
+  обращения сохраняются в очереди.
+
+### Обслуживание VPS
+
+- Код и `CHANGELOG.md` установлены в `/opt/perenos-feedback` с той же структурой,
+  что и в репозитории. Служба работает от пользователя `perenos-feedback` и
+  требует Python 3.12+.
+- Токен хранится в `/etc/perenos-feedback/bot.env` в переменной
+  `TELEGRAM_BOT_TOKEN`. Файл принадлежит `root`, права — `0600`.
+- В `scripts/telegram/` на сервере находятся ссылки на `feedback_state.json` и
+  `feedback_bot.log` в `/var/lib/perenos-feedback/`. При переносе или обновлении
+  сохраняйте закрытую резервную копию файла состояния. В нём хранятся привязка
+  владельца, очередь обращений и позиция опроса Telegram.
+
+```bash
+sudo systemctl status perenos-feedback.service
+sudo journalctl -u perenos-feedback.service -n 50
+```
+
+Чтобы обновить бот, выполните команды из рабочего дерева нужного коммита
+GitHub на сервере.
+
+```bash
+python3 -B scripts/telegram/feedback_bot.py --selftest
+sudo install -m 0644 scripts/telegram/feedback_bot.py scripts/telegram/tglib.py /opt/perenos-feedback/scripts/telegram/
+sudo install -m 0644 CHANGELOG.md /opt/perenos-feedback/
+sudo install -m 0644 scripts/telegram/perenos-feedback.service /etc/systemd/system/perenos-feedback.service
+sudo systemctl daemon-reload
+sudo systemctl restart perenos-feedback.service
+sudo systemctl is-active perenos-feedback.service
+```
 
 ## Продвижение
 

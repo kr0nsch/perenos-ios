@@ -10,13 +10,15 @@ on:
         required: true
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 
 jobs:
   release-windows:
     runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     outputs:
       version: ${{ steps.version.outputs.value }}
     env:
@@ -25,6 +27,8 @@ jobs:
       HAS_SIGNING_CERT: ${{ secrets.WINDOWS_SIGNING_CERT != '' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
@@ -36,9 +40,11 @@ jobs:
       - name: Determine version
         id: version
         shell: pwsh
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
-          $version = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.version }}" } else { "${{ github.ref_name }}".TrimStart("v") }
-          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid version '$version'" }
+          $version = if ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch") { $env:REQUESTED_VERSION } else { $env:GITHUB_REF_NAME -creplace '^v', '' }
+          if ($version -cnotmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z') { throw "Invalid version" }
           "value=$version" >> $env:GITHUB_OUTPUT
 
       - name: Ensure Inno Setup
@@ -80,12 +86,18 @@ jobs:
     # credentials produce the regular signed and notarized release filenames.
     # Use the Intel macOS runner to avoid GitHub's macOS arm64 queue starvation.
     runs-on: macos-15-intel
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     strategy:
       fail-fast: false
       matrix:
         rid: [osx-arm64, osx-x64]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
@@ -98,11 +110,13 @@ jobs:
 
       - name: Determine version
         id: version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            VERSION="${{ inputs.version }}"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            VERSION="$REQUESTED_VERSION"
           else
-            VERSION="${{ github.ref_name }}"
+            VERSION="$GITHUB_REF_NAME"
             VERSION="${VERSION#v}"
           fi
           if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "Invalid version" >&2; exit 1; fi
@@ -170,6 +184,8 @@ jobs:
     # Both Windows and the signed or explicitly marked test Mac packages must succeed.
     if: ${{ always() && needs.release-windows.result == 'success' && needs.release-macos.result != 'failure' && needs.release-macos.result != 'cancelled' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

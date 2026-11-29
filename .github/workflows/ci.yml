@@ -14,6 +14,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  telegram:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Test Telegram scripts without network access
+        run: |
+          python3 scripts/telegram/feedback_bot.py --selftest
+          python3 scripts/telegram/publish_release_post.py --selftest
+
   build:
     runs-on: windows-latest
     timeout-minutes: 30

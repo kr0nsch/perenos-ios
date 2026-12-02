@@ -30,7 +30,7 @@ Perenos (Russian: «Перенос», “transfer”) is a free, open-source pro
 | Price | Free, no ads or subscriptions |
 | License | [MIT](LICENSE), open source |
 | Interface languages | Russian and English |
-| Current version | 1.11.0 (28 November 2026) — [changelog](CHANGELOG.md) |
+| Current version | 1.12.0 (2 December 2026) — [changelog](CHANGELOG.md) |
 | Developer | [kr0nsch](https://github.com/kr0nsch) |
 | Website | [kr0nsch.github.io/perenos-ios](https://kr0nsch.github.io/perenos-ios/en/) |
 
@@ -90,6 +90,12 @@ To download or update apps, sign in to the purchaser's Apple Account **on the co
 A **catalog** badge marks a candidate, not proof of ownership: Apple checks the license when downloading. History may be incomplete after a region change, and Apple may stop serving an app or a specific version.
 
 The [downloadable JSON catalog](https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.json) includes app metadata and availability checks limited to the Russian App Store. Perenos updates the catalog automatically and includes a [bundled copy](catalog/russian-app-catalog.json) for offline use.
+
+## What's new in 1.12
+
+- **Current catalog.** The Russian App Store catalog is refreshed daily. Save a selected IPA to the library directly from the restoration list.
+- **Apple Account session.** The first sign-in persists across app restarts.
+- **Downloads and updates.** Resuming a download keeps the selected build and shows progress. Auto-update waits for sign-in to finish and rechecks the checksum before installing a deferred package.
 
 ## What's new in 1.11
 
@@ -223,7 +229,7 @@ brew install dotnet go
 brew install --cask powershell
 pwsh build/Get-Ipatool.ps1 -RuntimeIdentifier osx-arm64
 dotnet run --project src/Perenos -- --demo
-bash build/build-macos.sh 1.11.0 osx-arm64
+bash build/build-macos.sh 1.12.0 osx-arm64
 ```
 
 For Intel, replace `osx-arm64` with `osx-x64`. Without `MACOS_SIGN_IDENTITY`, the package is ad-hoc signed for development. Set a Developer ID and `MACOS_NOTARY_PROFILE` to enable notarization for public distribution.

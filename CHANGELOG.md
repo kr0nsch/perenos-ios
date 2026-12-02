@@ -6,14 +6,19 @@ All notable changes to Perenos are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-02
+
 ### Добавлено
 
 - Ежедневное обновление каталога по российской витрине App Store. Восстановление показывает недоступные в РФ приложения и позволяет сохранить выбранные IPA в библиотеку.
 
 ### Исправлено
 
+- Вход в Apple Account сохраняется после перезапуска приложения.
 - Возобновление прерванной загрузки сохраняет выбранную сборку и открывает экран прогресса.
 - Сгруженные приложения остаются доступными для установки из библиотеки, даже если на iPhone видны их иконки.
+- Автообновление дожидается завершения входа, повторно сверяет SHA-256 перед применением отложенного пакета и открывает тестовые DMG для ручной установки.
+- Тесты сайта запускаются в Microsoft Edge или Chromium.
 
 ### Added
 
@@ -21,8 +26,13 @@ All notable changes to Perenos are listed here. The format follows
 
 ### Fixed
 
+- Apple Account sign-in persists after restarting the app.
 - Resuming an interrupted download keeps the selected build and opens the progress screen.
 - Offloaded apps can be reinstalled from the library when their icons are still on the iPhone.
+- Auto-update waits for sign-in to finish, rechecks SHA-256 before applying a deferred package, and opens test DMGs for manual installation.
+- Website tests can run in Microsoft Edge or Chromium.
+
+[1.12.0]: https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0
 
 ## [1.11.0] - 2026-11-28
 

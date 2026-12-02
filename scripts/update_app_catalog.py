@@ -1,8 +1,6 @@
 """Refresh the downloadable App Store candidate catalog without Apple Account access."""
 
 import argparse
-import csv
-import io
 import json
 import sys
 import tempfile
@@ -16,7 +14,6 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "catalog" / "russian-app-catalog.json"
 PUBLISHED_URL = "https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.json"
-CANDIDATES_URL = "https://raw.githubusercontent.com/ToXiTy13/RestoreIPA/main/removed_ru_appstore_app_ids.csv"
 LOOKUP_URL = "https://itunes.apple.com/lookup"
 BATCH_SIZE = 100
 # Apple documents an approximate limit of 20 calls per minute.
@@ -57,8 +54,7 @@ def positive_integer(value: object) -> int | None:
 def read_catalog(body: bytes) -> dict:
     catalog = json.loads(body)
     if (not isinstance(catalog, dict) or type(catalog.get("schemaVersion")) is not int
-            or catalog["schemaVersion"] != 1 or not isinstance(catalog.get("lastChecked"), str)
-            or not isinstance(catalog.get("source"), dict)):
+            or catalog["schemaVersion"] != 1 or not isinstance(catalog.get("lastChecked"), str)):
         raise ValueError("Invalid catalog header")
     if date.fromisoformat(catalog["lastChecked"]).isoformat() != catalog["lastChecked"]:
         raise ValueError("Invalid catalog check date")
@@ -79,8 +75,11 @@ def read_catalog(body: bytes) -> dict:
             raise ValueError(f"Invalid or duplicate catalog entry: {app_id}")
         ids.add(app_id)
         app["storefronts"] = {"ru": storefronts["ru"]}
+        app.pop("evidence", None)
         if app.pop("metadataStorefront", "ru") != "ru":
             app.pop("metadataChecked", None)
+    catalog.pop("source", None)
+    catalog["summary"] = summarize(apps)
     return catalog
 
 
@@ -93,50 +92,26 @@ def read_published_catalog() -> dict | None:
         return None
 
 
-def read_candidates(body: bytes) -> dict[int, dict]:
-    rows = csv.DictReader(io.StringIO(body.decode("utf-8-sig"), newline=""), strict=True)
-    if rows.fieldnames is None or not {"app_id", "name", "category", "src"}.issubset(rows.fieldnames):
-        raise ValueError("Unexpected candidate CSV columns")
-
+def merge_candidates(seed: dict, previous: dict | None) -> dict[int, dict]:
     apps = {}
-    for row in rows:
-        if None in row or any(value is None for value in row.values()):
-            raise ValueError(f"Invalid candidate CSV row: {rows.line_num}")
-        app_id = positive_integer(row["app_id"].strip())
-        name = row["name"].strip()
-        if app_id is None or not name:
-            raise ValueError(f"Invalid candidate CSV row: {rows.line_num}")
-        apps.setdefault(app_id, {
-            "appId": app_id,
-            "name": name,
-            "family": name,
-            "category": row["category"].strip() or "other",
-            "appStoreUrl": f"https://apps.apple.com/app/id{app_id}",
-            "evidence": row["src"].strip(),
-        })
-    if not 1 <= len(apps) <= MAX_APPS:
-        raise ValueError("Invalid upstream candidate count")
-    return apps
-
-
-def merge_candidates(seed: dict, previous: dict | None, candidates: dict[int, dict]) -> dict[int, dict]:
-    apps = {app_id: dict(app) for app_id, app in candidates.items()}
     prefer_previous_metadata = previous is not None and previous["lastChecked"] >= seed["lastChecked"]
-    if previous is not None:
-        apps.update((app["appId"], dict(app)) for app in previous["apps"])
+    previous_apps = {app["appId"]: app for app in previous["apps"]} if previous is not None else {}
 
     for curated in seed["apps"]:
         app_id = curated["appId"]
-        historical = apps.get(app_id, {})
-        app = {**historical, **curated}
+        historical = previous_apps.get(app_id, {})
+        app = dict(curated)
         for key in REFRESHED_FIELDS:
             value = historical.get(key)
             if value is not None and (app.get(key) is None or prefer_previous_metadata):
                 app[key] = value
         apps[app_id] = app
-    if len(apps) > MAX_APPS:
-        raise ValueError("Merged catalog exceeds the app limit")
     return apps
+
+
+def summarize(apps: list[dict]) -> dict:
+    listed = sum(app["storefronts"]["ru"] for app in apps)
+    return {"candidates": len(apps), "currentlyListedInRussia": listed, "notListedInRussia": len(apps) - listed}
 
 
 def lookup_batch(app_ids: list[int]) -> dict[int, dict]:
@@ -156,8 +131,8 @@ def lookup_batch(app_ids: list[int]) -> dict[int, dict]:
     return matches
 
 
-def refresh(seed: dict, previous: dict | None, candidates: dict[int, dict], checked: str) -> dict:
-    apps = merge_candidates(seed, previous, candidates)
+def refresh(seed: dict, previous: dict | None, checked: str) -> dict:
+    apps = merge_candidates(seed, previous)
     ids = sorted(apps)
     matches = {}
     for start in range(0, len(ids), BATCH_SIZE):
@@ -179,17 +154,12 @@ def refresh(seed: dict, previous: dict | None, candidates: dict[int, dict], chec
             app["sizeBytes"] = size
         app["metadataChecked"] = checked
 
-    listed = len(matches)
+    refreshed = list(apps.values())
     return {
         **seed,
         "lastChecked": checked,
-        "source": {
-            **seed["source"],
-            "upstreamCandidates": len(candidates),
-            "currentlyListedInRussia": listed,
-            "notListedInRussia": len(apps) - listed,
-        },
-        "apps": [apps[app_id] for app_id in ids],
+        "summary": summarize(refreshed),
+        "apps": refreshed,
     }
 
 
@@ -215,17 +185,23 @@ def update(output: Path) -> int:
             raise ValueError("Choose a separate output path for the refreshed catalog")
         seed = read_catalog(SEED.read_bytes())
         previous = read_published_catalog()
-        write_catalog(output, previous if previous is not None else seed)
+        same_candidates = previous is not None and (
+            {app["appId"] for app in previous["apps"]} == {app["appId"] for app in seed["apps"]}
+        )
+        fallback = seed
+        if same_candidates and previous["lastChecked"] >= seed["lastChecked"]:
+            apps = list(merge_candidates(seed, previous).values())
+            fallback = {**seed, "lastChecked": previous["lastChecked"], "apps": apps, "summary": summarize(apps)}
+        write_catalog(output, fallback)
     except (OSError, ValueError) as exc:
         print(f"Cannot establish a catalog snapshot: {exc}", file=sys.stderr)
         return 2
 
     try:
-        candidates = read_candidates(get(CANDIDATES_URL))
         checked = datetime.now(timezone.utc).date().isoformat()
-        catalog = refresh(seed, previous, candidates, checked)
+        catalog = refresh(seed, previous, checked)
         write_catalog(output, catalog)
-    except (OSError, ValueError, csv.Error) as exc:
+    except (OSError, ValueError) as exc:
         print(f"Catalog refresh failed; publishing the saved snapshot: {exc}", file=sys.stderr)
         return 1
 

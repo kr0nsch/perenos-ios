@@ -10,7 +10,7 @@ public sealed class RussianServiceCatalogTests
     {
         var apps = RussianServiceCatalog.LoadDefault();
 
-        Assert.Equal(726, apps.Count);
+        Assert.Equal(731, apps.Count);
         Assert.Equal(apps.Count, apps.Select(app => app.AppId).Distinct().Count());
         Assert.All(apps, app =>
         {
@@ -49,6 +49,11 @@ public sealed class RussianServiceCatalogTests
         Assert.Contains(apps, app => app.AppId == 1621707689 && app.Alias == "Прайм баланс Юником");
         Assert.Contains(apps, app => app.AppId == 6755773033 && app.Alias == "Алтай");
         Assert.Contains(apps, app => app.AppId == 6760753007 && app.Family == "ДомКлик");
+        Assert.Contains(apps, app => app.AppId == 6812868768 && app.Family == "ВКонтакте" && !app.ListedInRussia);
+        Assert.Contains(apps, app => app.AppId == 6801574428 && app.Family == "Во дворе" && !app.ListedInRussia);
+        Assert.Contains(apps, app => app.AppId == 1612939275 && !app.ListedInRussia);
+        Assert.Contains(apps, app => app.AppId == 1513171161 && !app.ListedInRussia);
+        Assert.Contains(apps, app => app.AppId == 833449999 && !app.ListedInRussia);
     }
 
     [Fact]

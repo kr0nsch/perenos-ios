@@ -37,11 +37,19 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
     [RelayCommand]
     private async Task SwitchAccountAsync(string email)
     {
-        if (services is null || string.IsNullOrWhiteSpace(email))
+        if (services is null || IsBusy || string.IsNullOrWhiteSpace(email))
             return;
-        services.SwitchAccount(email);
-        await RefreshAsync();
-        RefreshKnown();
+        IsBusy = true;
+        try
+        {
+            services.SwitchAccount(email);
+            await RefreshAsync();
+            RefreshKnown();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSignedIn), nameof(IsSignedOut), nameof(IsChecking), nameof(TitleBarText), nameof(IsUnavailable), nameof(HasSignOutError))]
@@ -102,6 +110,12 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
 
     public string SignInButtonText => IsCodeRequired ? Loc.Get("Account_Verify") : Loc.Get("Account_SignIn");
 
+    partial void OnInputEmailChanged(string oldValue, string newValue)
+    {
+        if (IsCodeRequired && !oldValue.Trim().Equals(newValue.Trim(), StringComparison.OrdinalIgnoreCase))
+            CancelCode();
+    }
+
     public async Task RefreshAsync()
     {
         if (!ipatool.IsAvailable)
@@ -113,7 +127,7 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
         State = AccountState.Checking;
         try
         {
-            var account = await ipatool.GetAccountAsync();
+            var account = services is null ? await ipatool.GetAccountAsync() : await services.GetAccountAsync();
             if (account is null)
             {
                 State = AccountState.SignedOut;
@@ -145,14 +159,16 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
         Error = null;
         try
         {
-            var result = await ipatool.LoginAsync(InputEmail.Trim(), InputPassword, IsCodeRequired ? InputCode : null);
+            var email = InputEmail.Trim();
+            services?.PrepareAccountSignIn(email);
+            var result = await ipatool.LoginAsync(email, InputPassword, IsCodeRequired ? InputCode : null);
             switch (result.Status)
             {
                 case LoginStatus.SignedIn:
-                    Email = result.Account?.Email ?? InputEmail.Trim();
+                    Email = result.Account?.Email is { Length: > 0 } signedInEmail ? signedInEmail : email;
                     Name = result.Account?.Name ?? "";
-                    State = AccountState.SignedIn;
                     services?.RememberAccount(Email);
+                    State = AccountState.SignedIn;
                     RefreshKnown();
                     ResetForm();
                     break;

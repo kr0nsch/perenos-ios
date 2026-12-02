@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Perenos.Core.Devices;
 
 namespace Perenos.Core.Transfer;
 
@@ -14,7 +15,10 @@ public sealed record PendingDownload(
     string Name,
     string Version,
     string? ExternalVersionId,
-    string TargetPath);
+    string TargetPath)
+{
+    public InstalledApp ToInstalledApp() => new(BundleId, Name, Version, null, AppId, ExternalVersionId, null, null, null);
+}
 
 /// <summary>
 /// Persists in-flight downloads next to the download folder so a restart can resume them
@@ -55,9 +59,9 @@ public static class DownloadJournal
             Save(downloadDirectory, list);
     }
 
-    /// <summary>Journaled downloads whose finished package is still missing.</summary>
+    /// <summary>Journaled downloads with data still in staging.</summary>
     public static List<PendingDownload> Pending(string downloadDirectory) =>
-        Load(downloadDirectory).Where(e => !File.Exists(e.TargetPath)).ToList();
+        Load(downloadDirectory).Where(e => File.Exists(e.TargetPath) || File.Exists(e.TargetPath + ".tmp")).ToList();
 
     private static void Save(string downloadDirectory, List<PendingDownload> list)
     {

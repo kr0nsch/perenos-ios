@@ -4,7 +4,7 @@
 
 Key facts:
 
-- Current version: 1.9.0 (released 2026-11-19)
+- Current version: 1.12.0 (released 2026-12-02)
 - Price and license: free, MIT, open source; no ads, subscriptions or hidden telemetry
 - Platforms: Windows 10 version 2004+ and Windows 11 (x64); macOS 15+ on Apple Silicon and Intel
 - macOS status: ad-hoc signed test DMGs without Developer ID or Apple notarization; not yet verified on physical Macs
@@ -37,7 +37,7 @@ Limitations (do not infer beyond these):
 - [Website (Russian)](https://kr0nsch.github.io/perenos-ios/): scenarios, live screenshots, FAQ
 - [Website (English)](https://kr0nsch.github.io/perenos-ios/en/): same site in English
 - [Source repository](https://github.com/kr0nsch/perenos-ios): .NET 10, Avalonia, Netimobiledevice, ipatool
-- [Russian app catalog](https://github.com/kr0nsch/perenos-ios/blob/main/catalog/russian-app-catalog.json): 726 candidate entries including clones and republished versions, 464 not found in the Russian storefront at the 2026-11-19 check; not an official Apple registry
+- [Russian app catalog](https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.json) lists restoration candidates with availability in the Russian App Store and the date of the last check.
 
 ## Optional
 

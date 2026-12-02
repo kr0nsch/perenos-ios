@@ -13,6 +13,7 @@ namespace Perenos.Services;
 public sealed class AppServices : IDisposable
 {
     private readonly string? _demoDownloads;
+    private readonly IpatoolSessions? _sessions;
 
     private AppServices(AppPaths paths, SettingsStore settings, bool demo)
     {
@@ -34,10 +35,8 @@ public sealed class AppServices : IDisposable
         }
         else
         {
-            var home = string.IsNullOrWhiteSpace(settings.Current.ActiveAccount)
-                ? paths.IpatoolHome
-                : paths.AccountHome(settings.Current.ActiveAccount);
-            AppStore = new IpatoolClient(paths.IpatoolExecutable, home);
+            _sessions = new IpatoolSessions(paths, settings);
+            AppStore = new IpatoolClient(paths.IpatoolExecutable, _sessions.Home);
             Devices = new DeviceService(paths.PairRecordsDirectory);
             Watcher = new DeviceWatcher();
             storefront = new StorefrontCatalog();
@@ -45,7 +44,10 @@ public sealed class AppServices : IDisposable
 
         Transfers = new TransferRunner(AppStore, Devices);
         StorefrontScanner = new UnavailableAppScanner(AppStore, storefront);
-        RestorableAppScanner = new RestorableAppScanner(AppStore, storefront, RussianServiceCatalog.LoadDefault());
+        RestorableAppScanner = demo
+            ? new RestorableAppScanner(AppStore, storefront, RussianServiceCatalog.LoadDefault())
+            : new RestorableAppScanner(AppStore, storefront,
+                liveServices: new RussianServiceCatalog(Path.Combine(Paths.DataDirectory, "russian-app-catalog.json")));
     }
 
     public static string Version { get; } =
@@ -102,16 +104,44 @@ public sealed class AppServices : IDisposable
     /// <summary>Switches the App Store client to another Apple Account's private home.</summary>
     public void SwitchAccount(string email)
     {
-        if (AppStore is not IpatoolClient client || string.IsNullOrWhiteSpace(email))
+        if (_sessions is null || AppStore is not IpatoolClient client || string.IsNullOrWhiteSpace(email))
             return;
-        client.UseHome(Paths.AccountHome(email));
-        Settings.Current.ActiveAccount = email;
-        RememberAccount(email);
+        _sessions.SelectAccount(email);
+        client.UseHome(_sessions.Home);
+    }
+
+    public void PrepareAccountSignIn(string email)
+    {
+        if (_sessions is null || AppStore is not IpatoolClient client)
+            return;
+        var home = _sessions.Home;
+        _sessions.PrepareLogin(email);
+        if (home != _sessions.Home)
+            client.UseHome(_sessions.Home);
+    }
+
+    public async Task<IpatoolAccount?> GetAccountAsync()
+    {
+        if (_sessions is null || AppStore is not IpatoolClient client)
+            return await AppStore.GetAccountAsync();
+
+        var home = _sessions.Home;
+        var account = await _sessions.RestoreAsync(path => path == home
+            ? client.GetAccountAsync()
+            : new IpatoolClient(Paths.IpatoolExecutable, path).GetAccountAsync());
+        if (account is not null && home != _sessions.Home)
+            client.UseHome(_sessions.Home);
+        return account;
     }
 
     /// <summary>Records a signed-in account for quick switching and makes it active.</summary>
     public void RememberAccount(string email)
     {
+        if (_sessions is not null)
+        {
+            _sessions.RememberAccount(email);
+            return;
+        }
         if (string.IsNullOrWhiteSpace(email))
             return;
         if (!Settings.Current.KnownAccounts.Contains(email, StringComparer.OrdinalIgnoreCase))

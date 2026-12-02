@@ -39,11 +39,14 @@ public sealed class AppSettings
     /// <summary>Empty for the system display language, otherwise a BCP-47 tag such as "ru-RU".</summary>
     public string Language { get; set; } = "";
 
-    /// <summary>Email of the secondary Apple Account currently in use; empty means the primary home.</summary>
+    /// <summary>Email of the Apple Account currently in use; empty means no explicit selection.</summary>
     public string ActiveAccount { get; set; } = "";
 
     /// <summary>Apple Accounts signed in on this copy, for quick switching.</summary>
     public List<string> KnownAccounts { get; set; } = [];
+
+    /// <summary>Directory keys for successful sign-ins, indexed by normalized account email.</summary>
+    public Dictionary<string, string> AccountHomeKeys { get; set; } = [];
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]

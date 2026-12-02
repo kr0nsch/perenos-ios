@@ -9,7 +9,7 @@ using Perenos.Services;
 
 namespace Perenos.ViewModels;
 
-/// <summary>All owned apps and catalog candidates in one searchable list, without filters.</summary>
+/// <summary>Restores purchased apps and catalog candidates missing from the Russian storefront.</summary>
 public sealed partial class RestoreAppsViewModel(
     IDeviceService devices,
     RestorableAppScanner scanner,
@@ -51,7 +51,8 @@ public sealed partial class RestoreAppsViewModel(
             if (!ReferenceEquals(_loading, loading))
                 return;
 
-            var items = apps.Select(app =>
+            var unavailable = apps.Where(app => app.IsUnavailableInRussia).ToList();
+            var items = unavailable.Select(app =>
             {
                 var installed = app.ToInstalledApp();
                 return new AppItemViewModel(installed)
@@ -68,7 +69,7 @@ public sealed partial class RestoreAppsViewModel(
             }).ToList();
             SetItems(items);
             LoadedFromUdid = target.Udid;
-            _ = LoadIconsAsync(target.Udid, apps.Where(app => app.Installed is not null).Select(app => app.Owned.BundleId).ToList(), token);
+            _ = LoadIconsAsync(target.Udid, unavailable.Where(app => app.Installed is not null).Select(app => app.Owned.BundleId).ToList(), token);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {

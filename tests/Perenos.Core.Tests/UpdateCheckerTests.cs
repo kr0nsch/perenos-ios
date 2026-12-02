@@ -20,12 +20,14 @@ public class UpdateCheckerTests
     [Fact]
     public async Task DetectsNewerAppRelease()
     {
-        var checker = new UpdateChecker(new HttpClient(new FakeHandler("""{"tag_name":"v1.10.0","html_url":"https://github.com/kr0nsch/perenos-ios/releases/tag/v1.10.0"}""")));
+        var handler = new FakeHandler("""{"tag_name":"v1.10.0","html_url":"https://github.com/kr0nsch/perenos-ios/releases/tag/v1.10.0"}""");
+        var checker = new UpdateChecker(new HttpClient(handler));
 
         var update = await checker.CheckAppAsync("1.9.0");
 
         Assert.NotNull(update);
         Assert.Equal("1.10.0", update!.Latest);
+        Assert.Equal("Perenos", handler.UserAgent);
     }
 
     [Fact]
@@ -91,6 +93,7 @@ public class UpdateCheckerTests
         [
             new ReleaseAsset("Perenos-1.11.0-setup-x64.exe", "https://example/setup", 1),
             new ReleaseAsset("Perenos-1.11.0-portable-x64.zip", "https://example/portable", 2),
+            new ReleaseAsset("Perenos-1.11.0-macos-arm64-preview.dmg", "https://example/preview", 3),
             new ReleaseAsset("Perenos-1.11.0-macos-arm64-test.dmg", "https://example/dmg", 3),
             new ReleaseAsset("SHA256SUMS.txt", "https://example/sums", 4),
         ]);
@@ -122,10 +125,15 @@ public class UpdateCheckerTests
 
     private sealed class FakeHandler(string body, string contentType = "application/json") : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        public string? UserAgent { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            UserAgent = request.Headers.UserAgent.ToString();
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(body, Encoding.UTF8, contentType),
             });
+        }
     }
 }

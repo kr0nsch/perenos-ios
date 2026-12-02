@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 
 namespace Perenos.Core;
 
@@ -25,7 +26,7 @@ public interface IUpdateApplier
 /// <summary>
 /// Seamless update loop: check GitHub, download the package for this platform, verify its
 /// SHA-256 against the release SHA256SUMS.txt, then apply it while the app is idle and
-/// relaunch. Never installs an unverified or tampered package.
+/// relaunch.
 /// </summary>
 public sealed class AutoUpdateService(
     UpdateChecker checker,
@@ -34,20 +35,32 @@ public sealed class AutoUpdateService(
     Func<bool> isBusy,
     IUpdateApplier applier)
 {
-    private string? _stagedPath;
-    private ReleaseAsset? _stagedAsset;
+    private sealed record StagedUpdate(ReleaseAsset Asset, string Path, string Sha256);
+
+    private StagedUpdate? _stagedUpdate;
+    private ReleaseAsset? _openedAsset;
 
     public UpdateOutcome LastOutcome { get; private set; } = UpdateOutcome.UpToDate;
 
     public async Task<UpdateOutcome> RunOnceAsync(CancellationToken cancellationToken = default)
     {
+        string? incompleteStaging = null;
         try
         {
-            if (_stagedPath is not null && File.Exists(_stagedPath))
+            if (_stagedUpdate is { } staged)
             {
-                if (isBusy())
-                    return Finish(UpdateOutcome.Deferred);
-                return Finish(await applier.ApplyAsync(_stagedAsset!, _stagedPath, cancellationToken).ConfigureAwait(false));
+                if (File.Exists(staged.Path))
+                {
+                    if (isBusy())
+                        return Finish(UpdateOutcome.Deferred);
+                    if (!await HasExpectedChecksumAsync(staged, cancellationToken).ConfigureAwait(false))
+                    {
+                        ClearStagedUpdate();
+                        return Finish(UpdateOutcome.VerifyFailed);
+                    }
+                    return await ApplyWhenIdleAsync(staged, cancellationToken).ConfigureAwait(false);
+                }
+                ClearStagedUpdate();
             }
 
             var release = await checker.CheckAppReleaseAsync(currentVersion, cancellationToken).ConfigureAwait(false);
@@ -57,6 +70,8 @@ public sealed class AutoUpdateService(
             var asset = UpdateChecker.SelectAsset(release, OperatingSystem.IsWindows(), paths.IsPortable, RuntimeInformation.ProcessArchitecture.ToString());
             if (asset is null)
                 return Finish(UpdateOutcome.NoAsset);
+            if (asset == _openedAsset)
+                return Finish(UpdateOutcome.FallbackOpened);
 
             var sums = release.Assets.FirstOrDefault(a => a.Name == "SHA256SUMS.txt");
             var sumsText = sums is null ? null : await checker.DownloadTextAsync(sums.Url, cancellationToken).ConfigureAwait(false);
@@ -64,28 +79,62 @@ public sealed class AutoUpdateService(
             if (expected is null)
                 return Finish(UpdateOutcome.VerifyFailed);
 
-            var staging = Path.Combine(Path.GetTempPath(), "PerenosUpdate", release.Version);
-            var destination = Path.Combine(staging, asset.Name);
+            incompleteStaging = Directory.CreateTempSubdirectory("PerenosUpdate-").FullName;
+            var destination = Path.Combine(incompleteStaging, asset.Name);
             await checker.DownloadVerifiedAsync(asset.Url, expected, destination, cancellationToken).ConfigureAwait(false);
-            await File.WriteAllTextAsync(Path.Combine(staging, "SHA256SUMS.txt"), sumsText, cancellationToken).ConfigureAwait(false);
-            _stagedPath = destination;
-            _stagedAsset = asset;
-
-            if (isBusy())
-                return Finish(UpdateOutcome.Deferred);
-            // Ad-hoc test DMGs would raise Gatekeeper dialogs on relaunch; hand them to the
-            // user instead of swapping silently. Stable (notarized) packages apply seamlessly.
-            if (!OperatingSystem.IsWindows() && asset.Name.Contains("-test", StringComparison.OrdinalIgnoreCase))
-            {
-                Process.Start(new ProcessStartInfo { FileName = "open", ArgumentList = { destination }, UseShellExecute = false });
-                return Finish(UpdateOutcome.FallbackOpened);
-            }
-            return Finish(await applier.ApplyAsync(asset, destination, cancellationToken).ConfigureAwait(false));
+            await File.WriteAllTextAsync(Path.Combine(incompleteStaging, "SHA256SUMS.txt"), sumsText, cancellationToken).ConfigureAwait(false);
+            var downloaded = new StagedUpdate(asset, destination, expected);
+            _stagedUpdate = downloaded;
+            incompleteStaging = null;
+            return await ApplyWhenIdleAsync(downloaded, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or OperationCanceledException)
         {
             AppLog.Warn($"Auto-update stopped: {ex.Message}");
             return Finish(ex is InvalidDataException ? UpdateOutcome.VerifyFailed : UpdateOutcome.DownloadFailed);
+        }
+        finally
+        {
+            if (incompleteStaging is not null)
+                DeleteStagingDirectory(incompleteStaging);
+        }
+    }
+
+    private async Task<UpdateOutcome> ApplyWhenIdleAsync(StagedUpdate staged, CancellationToken cancellationToken)
+    {
+        if (isBusy())
+            return Finish(UpdateOutcome.Deferred);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var outcome = await applier.ApplyAsync(staged.Asset, staged.Path, cancellationToken).ConfigureAwait(false);
+        if (outcome == UpdateOutcome.FallbackOpened)
+            _openedAsset = staged.Asset;
+        return Finish(outcome);
+    }
+
+    private static async Task<bool> HasExpectedChecksumAsync(StagedUpdate staged, CancellationToken cancellationToken)
+    {
+        await using var file = File.OpenRead(staged.Path);
+        var hash = await SHA256.HashDataAsync(file, cancellationToken).ConfigureAwait(false);
+        return Convert.ToHexString(hash).Equals(staged.Sha256, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void ClearStagedUpdate()
+    {
+        if (_stagedUpdate is { } staged)
+            DeleteStagingDirectory(Path.GetDirectoryName(staged.Path)!);
+        _stagedUpdate = null;
+    }
+
+    private static void DeleteStagingDirectory(string path)
+    {
+        try
+        {
+            Directory.Delete(path, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Debug($"Could not remove the update staging directory: {ex.Message}");
         }
     }
 
@@ -93,10 +142,7 @@ public sealed class AutoUpdateService(
     {
         LastOutcome = outcome;
         if (outcome is UpdateOutcome.RestartRequested or UpdateOutcome.FallbackOpened)
-        {
-            _stagedPath = null;
-            _stagedAsset = null;
-        }
+            _stagedUpdate = null;
         return outcome;
     }
 }
@@ -178,8 +224,23 @@ public sealed class WindowsUpdateApplier(AppPaths paths) : IUpdateApplier
 /// <summary>macOS: mount the DMG, copy the bundle beside the running one, swap and relaunch.</summary>
 public sealed class MacUpdateApplier : IUpdateApplier
 {
+    private readonly Action<string> _openPackage;
+
+    public MacUpdateApplier() : this(OpenPackage)
+    {
+    }
+
+    internal MacUpdateApplier(Action<string> openPackage) => _openPackage = openPackage;
+
     public Task<UpdateOutcome> ApplyAsync(ReleaseAsset asset, string stagedPath, CancellationToken cancellationToken = default)
     {
+        // Development builds go through manual installation even when the update was deferred.
+        if (asset.Name.EndsWith("-test.dmg", StringComparison.OrdinalIgnoreCase))
+        {
+            _openPackage(stagedPath);
+            return Task.FromResult(UpdateOutcome.FallbackOpened);
+        }
+
         var bundle = BundlePath();
         if (bundle is null)
             return Task.FromResult(UpdateOutcome.ApplyFailed);
@@ -201,9 +262,12 @@ public sealed class MacUpdateApplier : IUpdateApplier
         if (process.ExitCode == 0)
             return Task.FromResult(UpdateOutcome.RestartRequested);
         AppLog.Warn($"macOS update swap failed (exit {process.ExitCode}); opening the package for manual install.");
-        Process.Start(new ProcessStartInfo { FileName = "open", ArgumentList = { stagedPath }, UseShellExecute = false });
+        _openPackage(stagedPath);
         return Task.FromResult(UpdateOutcome.FallbackOpened);
     }
+
+    private static void OpenPackage(string path) =>
+        Process.Start(new ProcessStartInfo { FileName = "/usr/bin/open", ArgumentList = { path }, UseShellExecute = false });
 
     internal static string BuildScript(string stagedPath, string bundle, int pid) => $"""
         #!/bin/sh

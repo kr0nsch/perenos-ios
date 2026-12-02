@@ -84,7 +84,7 @@ public sealed partial class MainViewModel : ObservableObject
             new UpdateChecker(new HttpClient()),
             services.Paths,
             services.AppVersion,
-            () => Install.IsRunning || Apps.IsLoading || Restore.IsLoading,
+            () => Install.IsRunning || Apps.IsLoading || Restore.IsLoading || Account.IsBusy,
             OperatingSystem.IsWindows() ? new WindowsUpdateApplier(services.Paths) : new MacUpdateApplier());
         if (!services.IsDemo)
             _ = RunUpdateLoopAsync(dispatcher);
@@ -115,11 +115,14 @@ public sealed partial class MainViewModel : ObservableObject
         await Task.Delay(TimeSpan.FromSeconds(20)).ConfigureAwait(false);
         while (true)
         {
+            var nextCheck = TimeSpan.FromHours(6);
             if (AutoUpdateEnabled)
             {
                 try
                 {
                     var outcome = await AutoUpdate.RunOnceAsync().ConfigureAwait(false);
+                    if (outcome == UpdateOutcome.Deferred)
+                        nextCheck = TimeSpan.FromSeconds(30);
                     var key = outcome switch
                     {
                         UpdateOutcome.UpToDate or UpdateOutcome.NoAsset => "Settings_UpToDate",
@@ -141,7 +144,7 @@ public sealed partial class MainViewModel : ObservableObject
                     dispatcher.TryEnqueue(() => UpdateStatusText = Loc.Get("Settings_UpdateFailed"));
                 }
             }
-            await Task.Delay(TimeSpan.FromHours(6)).ConfigureAwait(false);
+            await Task.Delay(nextCheck).ConfigureAwait(false);
         }
     }
 

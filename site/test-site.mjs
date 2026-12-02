@@ -92,11 +92,10 @@ async function capture(page, name, selector) {
 try {
   startServer();
   await waitForServer();
-  const executablePath = [
+  const executablePath = process.env.PERENOS_BROWSER_EXECUTABLE || [
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
     'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   ].find(existsSync);
-  if (!executablePath) throw new Error('Microsoft Edge was not found');
   browser = await chromium.launch({ executablePath, headless: true });
 
   for (const [width, height] of [[320, 740], [375, 812], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {

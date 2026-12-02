@@ -14,7 +14,7 @@ public sealed record AppRelease(string Version, IReadOnlyList<ReleaseAsset> Asse
 
 /// <summary>
 /// Checks GitHub for a newer Perenos release or ipatool commit, and downloads artifacts
-/// only after verifying their SHA-256, so an update can never install a tampered package.
+/// only after verifying their SHA-256 against the release checksums.
 /// </summary>
 public sealed class UpdateChecker(HttpClient http)
 {
@@ -64,10 +64,9 @@ public sealed class UpdateChecker(HttpClient http)
             return release.Assets.FirstOrDefault(a => a.Name == $"Perenos-{release.Version}-{suffix}")
                 ?? release.Assets.FirstOrDefault(a => a.Name == $"Perenos-{release.Version}-{(portable ? "portable-x64.zip" : "setup-x64.exe")}");
         }
-        var mac = release.Assets.Where(a => a.Name.StartsWith($"Perenos-{release.Version}-macos-{arch}", StringComparison.OrdinalIgnoreCase)
-            && a.Name.EndsWith(".dmg", StringComparison.OrdinalIgnoreCase)).ToList();
-        // Prefer a notarized package; ad-hoc test DMGs are handed to the user manually.
-        return mac.FirstOrDefault(a => !a.Name.Contains("-test", StringComparison.OrdinalIgnoreCase)) ?? mac.FirstOrDefault();
+        var macPrefix = $"Perenos-{release.Version}-macos-{arch}";
+        return release.Assets.FirstOrDefault(a => a.Name.Equals($"{macPrefix}.dmg", StringComparison.OrdinalIgnoreCase))
+            ?? release.Assets.FirstOrDefault(a => a.Name.Equals($"{macPrefix}-test.dmg", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>The SHA-256 recorded for <paramref name="assetName"/> in a SHA256SUMS.txt body.</summary>
@@ -154,7 +153,9 @@ public sealed class UpdateChecker(HttpClient http)
 
     private async Task<JsonElement> GetJsonAsync(string url, CancellationToken cancellationToken)
     {
-        using var response = await http.GetAsync(url, cancellationToken).ConfigureAwait(false);
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.UserAgent.ParseAdd("Perenos");
+        using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
         return document.RootElement.Clone();

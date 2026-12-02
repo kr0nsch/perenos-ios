@@ -1,3 +1,4 @@
+using Perenos.Core.Catalog;
 using Perenos.Core.Devices;
 using Perenos.Core.Ipatool;
 using Perenos.Core.Storefront;
@@ -99,6 +100,30 @@ public sealed class RestorableAppScannerTests
         Assert.Equal(0, catalog.Calls);
     }
 
+    [Fact]
+    public async Task FailedStorefrontCheckKeepsPurchaseHistoryAndCatalogDownloadMetadata()
+    {
+        var store = new FakeStore { Owned = [new OwnedApp(3, "app.three", "Owned", "1.0", null)] };
+        var services = new[]
+        {
+            new RussianServiceApp(7, "app.seven", "Candidate", "Service", null, "other", "Publisher",
+                ExternalVersionId: "123", Version: "2.0", MinimumOsVersion: "17.0", SizeBytes: 123456),
+        };
+        var result = await new RestorableAppScanner(store, new FakeCatalog { Fail = true }, services).ScanAsync([]);
+
+        var owned = Assert.Single(result, item => item.InPurchaseHistory);
+        Assert.False(owned.IsUnavailableInRussia);
+        var candidate = Assert.Single(result, item => !item.InPurchaseHistory);
+        Assert.True(candidate.IsUnavailableInRussia);
+        var app = candidate.ToInstalledApp();
+        Assert.Equal(7, app.AppStoreId);
+        Assert.Equal("Publisher", app.Developer);
+        Assert.Equal("2.0", app.Version);
+        Assert.Equal("17.0", app.MinimumOsVersion);
+        Assert.Equal(123456, app.SizeBytes);
+        Assert.Equal("123", app.LatestExternalVersionId);
+    }
+
     private sealed class FakeStore : IAppStoreClient
     {
         public IReadOnlyList<OwnedApp> Owned { get; init; } = [];
@@ -123,11 +148,14 @@ public sealed class RestorableAppScannerTests
         public List<long> Requested { get; } = [];
 
         public IReadOnlySet<long> Available { get; init; } = new HashSet<long>();
+        public bool Fail { get; init; }
 
         public Task<IReadOnlySet<long>> GetAvailableAppIdsAsync(IEnumerable<long> appIds, string storefront, CancellationToken cancellationToken = default)
         {
             Calls++;
             Requested.AddRange(appIds);
+            if (Fail)
+                throw new HttpRequestException("Storefront temporarily unavailable.");
             return Task.FromResult(Available);
         }
     }

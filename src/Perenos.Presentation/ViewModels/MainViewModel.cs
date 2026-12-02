@@ -2,6 +2,7 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Perenos.Core;
+using Perenos.Core.Devices;
 using Perenos.Core.Library;
 using Perenos.Core.Transfer;
 using Perenos.Services;
@@ -55,6 +56,9 @@ public sealed partial class MainViewModel : ObservableObject
     private static readonly WizardStep[] SaveSteps = [WizardStep.Source, WizardStep.Apps, WizardStep.Install];
     private static readonly WizardStep[] InstallSavedSteps = [WizardStep.Target, WizardStep.Apps, WizardStep.Install];
     private static readonly WizardStep[] RestoreSteps = [WizardStep.Source, WizardStep.Apps, WizardStep.Install];
+    private static readonly WizardStep[] ResumeSteps = [WizardStep.Install];
+    private IReadOnlyList<PendingDownload>? _resumeDownloads;
+    private IReadOnlyList<InstalledApp>? _restoreAppsToSave;
 
     public MainViewModel(AppServices services, IUiDispatcher dispatcher)
     {
@@ -174,6 +178,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             Flow.Now => NavigationSection.Now,
             Flow.Restore => NavigationSection.Restore,
+            Flow.Save when _restoreAppsToSave is not null => NavigationSection.Restore,
             _ => NavigationSection.Library,
         },
     };
@@ -222,7 +227,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Source and target steps share one device list view.</summary>
     public bool IsDeviceStep => Step is WizardStep.Source or WizardStep.Target;
 
-    private WizardStep[] FlowSteps => Flow switch
+    private WizardStep[] FlowSteps => _resumeDownloads is not null ? ResumeSteps : Flow switch
     {
         Flow.Save => SaveSteps,
         Flow.InstallSaved => InstallSavedSteps,
@@ -327,11 +332,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool ShowRestoreContent => !ShowRestoreSignIn;
 
+    public bool ShowSaveRestoreApps => IsAppsStep && Flow == Flow.Restore && Account.IsSignedIn && Restore.ShowList;
+
+    private bool CanSaveRestoreApps => ShowSaveRestoreApps && Restore.HasSelection && !Install.IsRunning;
+
     // Install step -----------------------------------------------------------------------
 
     private bool NeedsSignIn => Flow != Flow.InstallSaved;
 
-    private int SelectedCount => Flow == Flow.InstallSaved ? Saved.SelectedCount : AppList.SelectedCount;
+    private int SelectedCount => _resumeDownloads?.Count ?? _restoreAppsToSave?.Count
+        ?? (Flow == Flow.InstallSaved ? Saved.SelectedCount : AppList.SelectedCount);
 
     private bool AllDone => Install.FailedCount == 0 && !Install.WasCanceled;
 
@@ -399,7 +409,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool ShowInstallSummary => IsInstallStep && Install.IsReady && (!NeedsSignIn || Account.IsSignedIn);
 
-    public bool ShowOptions => Flow != Flow.InstallSaved;
+    public bool ShowOptions => Flow != Flow.InstallSaved && _resumeDownloads is null && _restoreAppsToSave is null;
 
     public bool ShowVersionOption => Flow is Flow.Now or Flow.Save;
 
@@ -413,10 +423,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool ShowSignOut => NeedsSignIn;
 
-    public string SummaryFrom => Flow switch
+    public string SummaryFrom => _resumeDownloads is not null ? Loc.Get("Summary_ThisPc") : Flow switch
     {
         Flow.InstallSaved => Loc.Get("Summary_ThisPc"),
         Flow.Restore => Loc.Get("Summary_Purchases"),
+        Flow.Save when _restoreAppsToSave is not null => Loc.Get("Summary_Purchases"),
         _ => Source?.Name ?? "—",
     };
 
@@ -473,6 +484,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             InstallState.Running => Loc.Get("Footer_Stop"),
             InstallState.Finished => Loc.Get("Footer_Done"),
+            _ when _restoreAppsToSave is not null => Loc.Get("Restore_SaveIpa"),
             _ => Loc.Get(Flow == Flow.Save ? "Footer_Save" : "Footer_Install"),
         },
         _ => Loc.Get("Footer_Continue"),
@@ -485,7 +497,7 @@ public sealed partial class MainViewModel : ObservableObject
         WizardStep.Target => Target?.IsReady == true && (Flow == Flow.InstallSaved || !IsSource(Target)),
         WizardStep.Install => Install.State != InstallState.Ready || Flow switch
         {
-            Flow.Save => Account.IsSignedIn,
+            Flow.Save => Account.IsSignedIn && (_resumeDownloads is null || _resumeDownloads.Count > 0),
             Flow.InstallSaved => Target?.IsReady == true,
             _ => Account.IsSignedIn && Target?.IsReady == true,
         },
@@ -534,6 +546,9 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task TransferLater()
     {
+        _resumeDownloads = null;
+        _restoreAppsToSave = null;
+        RefreshPending();
         Step = WizardStep.Later;
         RefreshAll();
         await Library.RefreshAsync();
@@ -547,6 +562,18 @@ public sealed partial class MainViewModel : ObservableObject
         Source = null;
         Target = null;
         Begin(Flow.Save, WizardStep.Source);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSaveRestoreApps))]
+    private void SaveRestoreApps()
+    {
+        if (!CanSaveRestoreApps)
+            return;
+
+        Install.Reset();
+        _restoreAppsToSave = Restore.SelectedApps;
+        Flow = Flow.Save;
+        Step = WizardStep.Install;
     }
 
     [RelayCommand]
@@ -569,6 +596,9 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         Library.ChangeFolder(folder);
         await Library.RefreshAsync();
+        RefreshPending();
+        if (_resumeDownloads is not null && Install.IsReady)
+            _resumeDownloads = TransferRunner.ScanPending(Services.DownloadDirectory);
         RefreshAll();
     }
 
@@ -626,8 +656,14 @@ public sealed partial class MainViewModel : ObservableObject
                 Finish();
                 break;
             case WizardStep.Install when Flow == Flow.Save:
-                await Install.StartSaveAsync(Apps.SelectedApps);
+                if (_resumeDownloads is { } pending)
+                    await Install.StartResumeAsync(pending);
+                else if (_restoreAppsToSave is { } restoreApps)
+                    await Install.StartSaveFromRestoreAsync(restoreApps);
+                else
+                    await Install.StartSaveAsync(Apps.SelectedApps);
                 await Library.RefreshAsync();
+                RefreshPending();
                 break;
             case WizardStep.Install when Flow == Flow.InstallSaved && Target is not null:
                 await Install.StartInstallSavedAsync(Saved.SelectedApps, Target);
@@ -651,7 +687,10 @@ public sealed partial class MainViewModel : ObservableObject
         else
             await Install.RetryAsync();
         if (Flow == Flow.Save)
+        {
             await Library.RefreshAsync();
+            RefreshPending();
+        }
         RefreshAll();
     }
 
@@ -660,7 +699,20 @@ public sealed partial class MainViewModel : ObservableObject
     {
         // Leaving the install step drops a pending "retry after sign-in": the selection may change.
         if (IsInstallStep && Install.IsReady)
+        {
             Install.Reset();
+            if (_resumeDownloads is not null)
+            {
+                _resumeDownloads = null;
+                Step = WizardStep.Later;
+                return;
+            }
+            if (_restoreAppsToSave is not null)
+            {
+                ReturnToRestoreApps();
+                return;
+            }
+        }
         Step = (Flow, Step) switch
         {
             (_, WizardStep.Later) => WizardStep.Start,
@@ -708,26 +760,43 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private void Begin(Flow flow, WizardStep first)
+    private void Begin(Flow flow, WizardStep first, IReadOnlyList<PendingDownload>? resumeDownloads = null)
     {
         Install.Reset();
         Apps.ClearSelection();
         Restore.Reset();
         Saved.Reset();
+        _resumeDownloads = resumeDownloads;
+        _restoreAppsToSave = null;
         Flow = flow;
         Step = first;
         AutoSelect();
         RefreshAll();
     }
 
-    /// <summary>"Done": the now and restore flows return to the start screen, the later flows to their hub.</summary>
+    private void ReturnToRestoreApps()
+    {
+        _restoreAppsToSave = null;
+        Flow = Flow.Restore;
+        Step = WizardStep.Apps;
+        if (Account.IsSignedIn)
+            _ = LoadRestoreAppsAsync();
+    }
+
+    /// <summary>Returns to the relevant screen and refreshes the library after the operation.</summary>
     private void Finish()
     {
         Install.Reset();
-        Apps.ClearSelection();
-        Restore.Reset();
-        Saved.Reset();
-        Step = Flow is Flow.Now or Flow.Restore ? WizardStep.Start : WizardStep.Later;
+        if (_restoreAppsToSave is not null)
+            ReturnToRestoreApps();
+        else
+        {
+            Apps.ClearSelection();
+            Restore.Reset();
+            Saved.Reset();
+            _resumeDownloads = null;
+            Step = Flow is Flow.Now or Flow.Restore ? WizardStep.Start : WizardStep.Later;
+        }
         _ = Library.RefreshAsync();
         RefreshPending();
     }
@@ -737,7 +806,7 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasPendingDownloads))]
     public partial int PendingDownloadCount { get; set; }
 
-    public bool HasPendingDownloads => PendingDownloadCount > 0;
+    public bool HasPendingDownloads => PendingDownloadCount > 0 && !IsToolMissing;
 
     private void RefreshPending() => PendingDownloadCount = TransferRunner.ScanPending(Services.DownloadDirectory).Count;
 
@@ -750,12 +819,20 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ResumePending()
+    private async Task ResumePendingAsync()
     {
+        if (!IsLaterStep || Install.IsRunning || IsToolMissing)
+            return;
         var pending = TransferRunner.ScanPending(Services.DownloadDirectory);
         PendingDownloadCount = pending.Count;
-        if (pending.Count > 0)
-            _ = Install.StartResumeAsync(pending);
+        if (pending.Count == 0)
+            return;
+
+        Source = null;
+        Target = null;
+        Begin(Flow.Save, WizardStep.Install, pending);
+        if (Account.IsSignedIn)
+            await PrimaryAsync();
     }
 
     private async Task LoadSavedAsync()
@@ -873,7 +950,7 @@ public sealed partial class MainViewModel : ObservableObject
         nameof(IsStartStep), nameof(IsLaterStep), nameof(IsSourceStep), nameof(IsAppsStep), nameof(IsTargetStep), nameof(IsInstallStep),
         nameof(IsDeviceStep), nameof(AppList), nameof(CanNavigate), nameof(NavigationSection), nameof(NavigationTitle), nameof(ServiceTitle), nameof(ServiceBody), nameof(ServiceHelp), nameof(StepCount), nameof(StepIndex), nameof(ShowStepProgress), nameof(StepCaption), nameof(StepProgress), nameof(PrimaryShowsForward), nameof(CanDownload), nameof(NowSubtitle), nameof(RestoreSubtitle), nameof(LaterSubtitle), nameof(LaterSubtitleIsAccent),
         nameof(SaveSubtitle), nameof(CanInstallSaved), nameof(InstallSavedSubtitle), nameof(FolderDisplay),
-        nameof(DeviceStepTitle), nameof(DeviceStepSubtitle), nameof(DeviceStepTone), nameof(AppsTitle), nameof(AppsSubtitle), nameof(ShowStorefrontStatus), nameof(ShowRestoreSignIn), nameof(ShowRestoreContent),
+        nameof(DeviceStepTitle), nameof(DeviceStepSubtitle), nameof(DeviceStepTone), nameof(AppsTitle), nameof(AppsSubtitle), nameof(ShowStorefrontStatus), nameof(ShowRestoreSignIn), nameof(ShowRestoreContent), nameof(ShowSaveRestoreApps),
         nameof(InstallTitle), nameof(InstallSubtitle), nameof(InstallGlyph), nameof(InstallTone), nameof(InstallRingProgress),
         nameof(InstallGlyphIsSuccess), nameof(InstallGlyphIsWarning), nameof(InstallGlyphIsNormal),
         nameof(ShowSignInPanel), nameof(ShowInstallSummary), nameof(ShowOptions), nameof(ShowVersionOption), nameof(ShowFreeOption), nameof(ShowKeepOption), nameof(ShowSummaryTo),
@@ -889,5 +966,6 @@ public sealed partial class MainViewModel : ObservableObject
         foreach (var name in Derived)
             OnPropertyChanged(name);
         PrimaryCommand.NotifyCanExecuteChanged();
+        SaveRestoreAppsCommand.NotifyCanExecuteChanged();
     }
 }

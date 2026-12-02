@@ -50,6 +50,34 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
             return KeepAsSaved(path, app, options.DownloadDirectory);
         }, targetUdid: null, Staging(options.DownloadDirectory), report, cancellationToken);
 
+    /// <summary>Continues interrupted downloads and saves the packages to the library.</summary>
+    public Task ResumeAsync(
+        IReadOnlyList<PendingDownload> pending,
+        TransferOptions options,
+        Action<InstalledApp, TransferUpdate> report,
+        CancellationToken cancellationToken)
+    {
+        var staging = Staging(options.DownloadDirectory);
+        var entries = pending.ToDictionary(entry => entry.ToInstalledApp().PackageKey);
+        return RunCoreAsync(pending.Select(entry => entry.ToInstalledApp()).ToList(), async (app, update, token) =>
+        {
+            var entry = entries[app.PackageKey];
+            if (!IsStagedDownload(entry, staging))
+                throw new InvalidDataException("The interrupted download is outside the staging folder.");
+
+            var target = entry.TargetPath;
+            var path = IsValidPackage(target, app, requireLicense: true)
+                ? target
+                : await DownloadAsync(app, options, update, token, entry).ConfigureAwait(false);
+            var saved = KeepAsSaved(path, app, options.DownloadDirectory);
+            DownloadJournal.Complete(options.DownloadDirectory, target);
+            DeleteDownload(target + ".tmp");
+            if (!string.Equals(path, target, PathComparison))
+                DeleteDownload(target);
+            return saved;
+        }, targetUdid: null, staging, report, cancellationToken);
+    }
+
     /// <summary>Installs apps saved earlier. Nothing is downloaded, so no Apple sign-in is needed.</summary>
     public Task InstallSavedAsync(
         IReadOnlyList<SavedApp> apps,
@@ -206,30 +234,37 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
         return string.Concat(value.Select(c => char.IsControl(c) || c is '<' or '>' or ':' or '"' or '/' or '\\' or '|' or '?' or '*' ? '_' : c)).Trim(' ', '.');
     }
 
-    private async Task<string> DownloadAsync(InstalledApp app, TransferOptions options, Action<TransferUpdate> report, CancellationToken token)
+    private async Task<string> DownloadAsync(InstalledApp app, TransferOptions options, Action<TransferUpdate> report, CancellationToken token,
+        PendingDownload? pending = null)
     {
-        var externalVersion = options.VersionPolicy == VersionPolicy.SameAsSource ? app.ExternalVersionId : app.LatestExternalVersionId;
+        var externalVersion = pending is null
+            ? options.VersionPolicy == VersionPolicy.SameAsSource ? app.ExternalVersionId : app.LatestExternalVersionId
+            : pending.ExternalVersionId;
         var downloadFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(options.DownloadDirectory));
         var cacheKey = $"{downloadFolder}|{app.AppStoreId ?? 0}|{app.BundleId}|{externalVersion}";
-        if (_downloaded.TryGetValue(cacheKey, out var known) && IsValidPackage(known, app))
+        if (pending is null && _downloaded.TryGetValue(cacheKey, out var known) && IsValidPackage(known, app))
         {
             AppLog.Info($"{app.PackageKey}: using the package already downloaded.");
             return known;
         }
 
-        var staging = Staging(options.DownloadDirectory);
+        var staging = Staging(downloadFolder);
         var folder = Directory.CreateDirectory(staging);
         folder.Attributes |= FileAttributes.Hidden;
-        var target = Path.Combine(staging, $"{Path.GetFileNameWithoutExtension(PackageFileName(app, externalVersion))}_{Guid.NewGuid():N}.ipa");
+        // A request for "latest" can name a different build after a restart. Its old bytes cannot be resumed safely.
+        var target = pending is not null && !string.IsNullOrEmpty(externalVersion)
+            ? pending.TargetPath
+            : Path.Combine(staging, $"{Path.GetFileNameWithoutExtension(PackageFileName(app, externalVersion))}_{Guid.NewGuid():N}.ipa");
 
         report(new TransferUpdate(TransferStage.Downloading));
         var progress = new InlineProgress<DownloadProgress>(p => report(p.Phase == DownloadPhase.Finalizing
             ? new TransferUpdate(TransferStage.Preparing, null, p.BytesReceived)
             : new TransferUpdate(TransferStage.Downloading, p.Fraction, p.BytesReceived)));
 
-        var request = new DownloadRequest(app.AppStoreId ?? 0, app.BundleId, target, externalVersion, options.AcquireFreeLicenses);
+        var request = new DownloadRequest(app.AppStoreId ?? 0, app.BundleId, target, externalVersion, pending is null && options.AcquireFreeLicenses);
         AppLog.Info($"{app.PackageKey}: downloading{(externalVersion is null ? "" : $" version {externalVersion}")}.");
-        DownloadJournal.Record(options.DownloadDirectory, new PendingDownload(app.AppStoreId ?? 0, app.BundleId, app.Name, app.Version, externalVersion, target));
+        if (pending is null)
+            DownloadJournal.Record(options.DownloadDirectory, new PendingDownload(app.AppStoreId ?? 0, app.BundleId, app.Name, app.Version, externalVersion, target));
         var path = await ipatool.DownloadAsync(request, progress, token).ConfigureAwait(false);
 
         if (!IsValidPackage(path, app))
@@ -238,28 +273,57 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
             throw new IpatoolException(IpatoolErrorKind.Unknown, "The downloaded package is not the expected app.");
         }
 
-        DownloadJournal.Complete(options.DownloadDirectory, path);
+        if (pending is null)
+            DownloadJournal.Complete(options.DownloadDirectory, target);
         _downloaded[cacheKey] = path;
         return path;
     }
 
     /// <summary>Interrupted downloads from a previous run that can be resumed.</summary>
-    public static IReadOnlyList<PendingDownload> ScanPending(string downloadDirectory) => DownloadJournal.Pending(downloadDirectory);
+    public static IReadOnlyList<PendingDownload> ScanPending(string downloadDirectory)
+    {
+        var staging = Staging(downloadDirectory);
+        return Enumerable.Reverse(DownloadJournal.Pending(downloadDirectory))
+            .Where(entry => IsStagedDownload(entry, staging))
+            .DistinctBy(entry => entry.ToInstalledApp().PackageKey)
+            .ToList();
+    }
 
     private static string Staging(string downloadDirectory) => Path.Combine(downloadDirectory, StagingFolderName);
 
+    private static StringComparison PathComparison => OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+    private static bool IsStagedDownload(PendingDownload entry, string staging)
+    {
+        if (string.IsNullOrWhiteSpace(entry.TargetPath) || !Path.IsPathFullyQualified(entry.TargetPath)
+            || (entry.AppId <= 0 && string.IsNullOrWhiteSpace(entry.BundleId)))
+            return false;
+        try
+        {
+            return string.Equals(Path.GetExtension(entry.TargetPath), ".ipa", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(Path.GetDirectoryName(Path.GetFullPath(entry.TargetPath)), Path.GetFullPath(staging), PathComparison)
+                && new FileInfo(entry.TargetPath).LinkTarget is null
+                && new FileInfo(entry.TargetPath + ".tmp").LinkTarget is null
+                && new DirectoryInfo(staging).LinkTarget is null;
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
     private static bool IsInside(string path, string folder) =>
-        Path.GetFullPath(path).StartsWith(Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        Path.GetFullPath(path).StartsWith(Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, PathComparison);
 
     /// <summary>Removes leftovers of stopped downloads, keeping packages a retry can still use.</summary>
     private void CleanStaging(string staging)
     {
-        if (!Directory.Exists(staging))
+        if (!Directory.Exists(staging) || new DirectoryInfo(staging).LinkTarget is not null)
             return;
         var keep = new HashSet<string>(_downloaded.Values.Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase);
         // Keep interrupted downloads (and their .tmp) so a restart can resume them.
         var directory = Path.GetDirectoryName(staging)!;
-        foreach (var pending in DownloadJournal.Load(directory))
+        foreach (var pending in DownloadJournal.Load(directory).Where(entry => IsStagedDownload(entry, staging)))
         {
             keep.Add(Path.GetFullPath(pending.TargetPath));
             keep.Add(Path.GetFullPath(pending.TargetPath + ".tmp"));
@@ -332,13 +396,15 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
         }
     }
 
-    private static bool IsValidPackage(string path, InstalledApp app)
+    private static bool IsValidPackage(string path, InstalledApp app, bool requireLicense = false)
     {
         if (!File.Exists(path))
             return false;
         try
         {
             var package = IpaPackage.Read(path);
+            if (requireLicense && (package.ITunesMetadata is not { Length: > 0 } || package.Sinf is not { Length: > 0 }))
+                return false;
             if (app.BundleId.Length == 0)
                 return app.AppStoreId is not > 0 || package.AppStoreId == app.AppStoreId;
 

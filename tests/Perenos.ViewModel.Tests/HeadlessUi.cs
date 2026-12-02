@@ -1,4 +1,5 @@
 using Perenos.Core;
+using Perenos.Core.Ipatool;
 using Perenos.Core.Transfer;
 
 // Only platform adapters are replaced. Production view models and transfers remain under test.
@@ -38,6 +39,11 @@ namespace Perenos.Services
         public SettingsStore Settings { get; } = new(Path.Combine(downloadDirectory, "settings.json"));
 
         public TransferRunner Transfers { get; } = transfers;
+
+        public Func<Task<IpatoolAccount?>> ReadAccount { get; init; } = () => Task.FromResult<IpatoolAccount?>(null);
+        public List<string> LoginAccounts { get; } = [];
+        public Task<IpatoolAccount?> GetAccountAsync() => ReadAccount();
+        public void PrepareAccountSignIn(string email) => LoginAccounts.Add(email);
 
         public void SwitchAccount(string email) => RememberAccount(email);
 

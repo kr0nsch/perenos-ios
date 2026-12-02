@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Perenos.Core;
 using Perenos.Core.Devices;
+using Perenos.Core.Transfer;
 using Perenos.Services;
 using Perenos.ViewModels;
 using Perenos.Views;
@@ -113,6 +114,90 @@ public sealed class AppBuilderTests : IDisposable
 
         Assert.Contains("0 of 1", vm.InstallSubtitle);
         Assert.Equal(vm.InstallSubtitle, subtitle.Text);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task ResumeFromTheLibraryShowsSignInAndSavesTheInterruptedApp()
+    {
+        var window = Track(CreateWindow("en-US"));
+        var vm = window.ViewModel;
+        var folder = vm.Services.DownloadDirectory;
+        var staging = Directory.CreateDirectory(Path.Combine(folder, TransferRunner.StagingFolderName)).FullName;
+        var target = Path.Combine(staging, "interrupted.ipa");
+        await File.WriteAllTextAsync(target + ".tmp", "partial");
+        DownloadJournal.Record(folder, new PendingDownload(417281773, "ru.avito.app", "Avito", "3.3.1", "8001000", target));
+
+        await vm.Account.RefreshAsync();
+        await vm.TransferLaterCommand.ExecuteAsync(null);
+        window.UpdateLayout();
+        var resume = window.GetVisualDescendants().OfType<Button>()
+            .Single(button => AutomationProperties.GetName(button) == Loc.Get("Later_Resume"));
+        Assert.True(resume.IsVisible);
+        Assert.Same(vm.ResumePendingCommand, resume.Command);
+        await vm.ResumePendingCommand.ExecuteAsync(null);
+
+        Assert.Equal(WizardStep.Install, vm.Step);
+        Assert.True(vm.ShowSignInPanel);
+        Assert.Equal(1, vm.StepCount);
+        Assert.True(File.Exists(target + ".tmp"));
+
+        await SignInToDemoAsync(vm.Account);
+        Assert.True(vm.IsPrimaryEnabled);
+
+        await vm.PrimaryCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, vm.Install.CompletedCount);
+        Assert.True(vm.Library.HasApps);
+        Assert.False(vm.HasPendingDownloads);
+        Assert.False(File.Exists(target + ".tmp"));
+        await vm.PrimaryCommand.ExecuteAsync(null);
+        Assert.Equal(WizardStep.Later, vm.Step);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task RestoreSelectionCanBeSavedAsIpaAndReturnsToRestoreResults()
+    {
+        var window = Track(CreateWindow("en-US"));
+        var vm = window.ViewModel;
+        await vm.Account.RefreshAsync();
+        await SignInToDemoAsync(vm.Account);
+        vm.RestoreAppsCommand.Execute(null);
+        await Until(() => vm.Source?.IsReady == true);
+        await vm.PrimaryCommand.ExecuteAsync(null);
+        window.UpdateLayout();
+
+        var save = window.GetVisualDescendants().OfType<Button>()
+            .Single(button => ReferenceEquals(button.Command, vm.SaveRestoreAppsCommand));
+        Assert.True(save.IsVisible);
+        Assert.False(save.IsEffectivelyEnabled);
+        var app = Assert.Single(vm.Restore.Visible, item => item.App.BundleId == "ru.sberbank.online");
+        app.IsSelected = true;
+        Assert.True(save.IsEffectivelyEnabled);
+        vm.SaveRestoreAppsCommand.Execute(null);
+
+        Assert.Equal(WizardStep.Install, vm.Step);
+        Assert.Equal(NavigationSection.Restore, vm.NavigationSection);
+        Assert.Equal(Loc.Get("Restore_SaveIpa"), vm.PrimaryText);
+        Assert.True(vm.ShowSummaryFolder);
+        vm.BackCommand.Execute(null);
+        Assert.Equal(WizardStep.Apps, vm.Step);
+        Assert.True(app.IsSelected);
+        vm.SaveRestoreAppsCommand.Execute(null);
+
+        var run = vm.PrimaryCommand.ExecuteAsync(null);
+        await Until(() => vm.Install.Items.Any(item => item.Stage == TransferStage.Downloading));
+        await vm.PrimaryCommand.ExecuteAsync(null);
+        await run;
+        Assert.True(vm.Install.WasCanceled);
+        await vm.SecondaryCommand.ExecuteAsync(null);
+        Assert.Equal(1, vm.Install.CompletedCount);
+        Assert.Contains(vm.Library.Scan.Apps, saved => saved.BundleId == app.App.BundleId);
+        await vm.PrimaryCommand.ExecuteAsync(null);
+
+        Assert.Equal(Flow.Restore, vm.Flow);
+        Assert.Equal(WizardStep.Apps, vm.Step);
         window.Close();
     }
 
@@ -486,5 +571,15 @@ public sealed class AppBuilderTests : IDisposable
             Dispatcher.UIThread.RunJobs();
         }
         throw new TimeoutException("The UI did not reach the expected state.");
+    }
+
+    private static async Task SignInToDemoAsync(AccountViewModel account)
+    {
+        account.InputEmail = "demo@example.com";
+        account.InputPassword = "demo-password";
+        await account.SignInCommand.ExecuteAsync(null);
+        account.InputCode = "123456";
+        await account.SignInCommand.ExecuteAsync(null);
+        Assert.True(account.IsSignedIn);
     }
 }

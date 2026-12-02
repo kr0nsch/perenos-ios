@@ -260,16 +260,16 @@ Details were saved to the diagnostic log.</value></data>
   <data name="Transfer_Saved" xml:space="preserve"><value>Saved</value></data>
   <data name="Failure_FileMissing" xml:space="preserve"><value>File not found</value></data>
   <data name="Failure_FileDamaged" xml:space="preserve"><value>File is damaged</value></data>
-  <data name="Start_Restore.Title" xml:space="preserve"><value>Update or restore on this iPhone</value></data>
-  <data name="Start_RestoreSubtitle" xml:space="preserve"><value>Your purchases and apps currently unavailable in the Russian App Store.</value></data>
+  <data name="Start_Restore.Title" xml:space="preserve"><value>Restore apps on this iPhone</value></data>
+  <data name="Start_RestoreSubtitle" xml:space="preserve"><value>Your apps that are currently unavailable in the Russian App Store.</value></data>
   <data name="Restore_DeviceTitle" xml:space="preserve"><value>Connect your iPhone</value></data>
   <data name="Restore_DeviceSubtitle" xml:space="preserve"><value>Use USB, unlock the iPhone and trust this PC. Downloads require your Apple Account.</value></data>
-  <data name="Restore_AppsTitle" xml:space="preserve"><value>Your purchases</value></data>
+  <data name="Restore_AppsTitle" xml:space="preserve"><value>Unavailable in the Russian App Store</value></data>
   <data name="Restore_AppsSubtitle" xml:space="preserve"><value>Choose what to install on {0}. Apple checks the license and available version.</value></data>
-  <data name="Restore_SignInTitle" xml:space="preserve"><value>Sign in to see your purchases</value></data>
+  <data name="Restore_SignInTitle" xml:space="preserve"><value>Sign in to find apps to restore</value></data>
   <data name="Restore_SignInSubtitle" xml:space="preserve"><value>Use the Apple Account that owns the apps. Only apps Apple still offers your account can be restored.</value></data>
   <data name="Restore_Loading" xml:space="preserve"><value>Reading your purchase history and checking the Russian App Store…</value></data>
-  <data name="Restore_Empty" xml:space="preserve"><value>No purchases were found for this account.</value></data>
+  <data name="Restore_Empty" xml:space="preserve"><value>No apps missing from the Russian App Store were found to restore.</value></data>
   <data name="Restore_HistoryFailed" xml:space="preserve"><value>Apple couldn’t provide your purchase history. Try again later. Installed apps won’t be used as a substitute.</value></data>
   <data name="Restore_Network" xml:space="preserve"><value>Couldn’t load your purchases. Check the internet connection and try again.</value></data>
   <data name="Restore_Keychain" xml:space="preserve"><value>macOS denied keychain access. Unlock the “login” keychain in Keychain Access and retry; click “Allow” in the system dialog.</value></data>
@@ -282,6 +282,7 @@ Details were saved to the diagnostic log.</value></data>
   <data name="Restore_MinOs" xml:space="preserve"><value>Requires iOS {0} or later</value></data>
   <data name="Restore_DownloadFailed" xml:space="preserve"><value>Download failed: {0}</value></data>
   <data name="Restore_Retry" xml:space="preserve"><value>Retry failed</value></data>
+  <data name="Restore_SaveIpa" xml:space="preserve"><value>Save IPA</value></data>
   <data name="Restore_VersionPicker" xml:space="preserve"><value>Choose a version</value></data>
   <data name="Restore_VersionLatest" xml:space="preserve"><value>Latest available</value></data>
   <data name="Restore_ReleaseDate" xml:space="preserve"><value>from {0}</value></data>

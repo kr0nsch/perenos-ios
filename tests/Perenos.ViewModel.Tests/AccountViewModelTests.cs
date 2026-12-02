@@ -8,6 +8,39 @@ namespace Perenos.ViewModel.Tests;
 public class AccountViewModelTests
 {
     [Fact]
+    public async Task BothLoginRequestsUseTheSameAccountBeforeSwitchingTheVisibleState()
+    {
+        var attempts = 0;
+        var store = new FakeStore
+        {
+            Account = null,
+            LoginBehavior = () => Task.FromResult(++attempts == 1
+                ? new LoginResult(LoginStatus.CodeRequired)
+                : new LoginResult(LoginStatus.SignedIn, new IpatoolAccount("owner@example.com", "Owner"))),
+        };
+        var services = new AppServices(Path.GetTempPath(), null!);
+        var account = new AccountViewModel(store, services);
+        await account.RefreshAsync();
+        account.InputEmail = " Owner@example.com ";
+        account.InputPassword = "password";
+        string? activeWhenSignedIn = null;
+        account.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AccountViewModel.IsSignedIn) && account.IsSignedIn)
+                activeWhenSignedIn = services.Settings.Current.ActiveAccount;
+        };
+
+        await account.SignInCommand.ExecuteAsync(null);
+        Assert.True(account.IsCodeRequired);
+        account.InputCode = "123456";
+        await account.SignInCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Owner@example.com", "Owner@example.com"], services.LoginAccounts);
+        Assert.Equal("owner@example.com", activeWhenSignedIn);
+        Assert.True(account.IsSignedIn);
+    }
+
+    [Fact]
     public async Task FailedSignOutKeepsTheAccountSignedInAndShowsAnActionableError()
     {
         var store = new FakeStore

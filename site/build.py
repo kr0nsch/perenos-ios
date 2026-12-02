@@ -46,6 +46,10 @@ def build(output: Path) -> None:
         shutil.rmtree(output)
     output.mkdir(parents=True)
     (output / "en").mkdir()
+    (output / "catalog").mkdir()
+    for name in ("russian-app-catalog.json", "LICENSE"):
+        shutil.copy2(ROOT / "catalog" / name, output / "catalog" / name)
+    shutil.copy2(ROOT / "THIRD-PARTY-NOTICES.txt", output / "catalog" / "THIRD-PARTY-NOTICES.txt")
     shutil.copy2(SITE / "index.html", output / "index.html")
     shutil.copy2(SITE / "en.html", output / "en" / "index.html")
     for name in ("styles.css", "app.js"):

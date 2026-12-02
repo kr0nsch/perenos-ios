@@ -30,6 +30,9 @@ public sealed partial class InstallViewModel : ObservableObject
     private CancellationTokenSource? _run;
     private int _runGeneration;
     private string? _targetUdid;
+    private IReadOnlyDictionary<string, PendingDownload>? _pending;
+    private string? _resumeDirectory;
+    private bool _saveFromRestore;
 
     public InstallViewModel(AppServices services, IconCache icons, IUiDispatcher dispatcher)
     {
@@ -113,9 +116,12 @@ public sealed partial class InstallViewModel : ObservableObject
     /// <summary>Transfer Later, part one: download into the saved-apps folder.</summary>
     public Task StartSaveAsync(IReadOnlyList<InstalledApp> apps) => BeginAsync(Flow.Save, apps, null);
 
-    /// <summary>Resumes interrupted downloads from a previous run; ipatool continues the partial files.</summary>
+    /// <summary>Saves the builds chosen for restoration using the account's existing licenses.</summary>
+    public Task StartSaveFromRestoreAsync(IReadOnlyList<InstalledApp> apps) => BeginAsync(Flow.Save, apps, null, saveFromRestore: true);
+
+    /// <summary>Continues interrupted downloads, reusing partial files when the build is known.</summary>
     public Task StartResumeAsync(IReadOnlyList<PendingDownload> pending) =>
-        BeginAsync(Flow.Save, pending.Select(p => new InstalledApp(p.BundleId, p.Name, p.Version, null, p.AppId, p.ExternalVersionId, null, null, null)).ToList(), null);
+        BeginAsync(Flow.Save, pending.Select(p => p.ToInstalledApp()).ToList(), null, pending);
 
     /// <summary>Transfer Later, part two: install saved files on <paramref name="target"/>; no sign-in needed.</summary>
     public Task StartInstallSavedAsync(IReadOnlyList<SavedApp> apps, DeviceItemViewModel target)
@@ -135,7 +141,8 @@ public sealed partial class InstallViewModel : ObservableObject
         return RunAsync(retry, generation: ++_runGeneration);
     }
 
-    private async Task BeginAsync(Flow flow, IReadOnlyList<InstalledApp> apps, DeviceItemViewModel? target)
+    private async Task BeginAsync(Flow flow, IReadOnlyList<InstalledApp> apps, DeviceItemViewModel? target,
+        IReadOnlyList<PendingDownload>? pending = null, bool saveFromRestore = false)
     {
         var generation = ++_runGeneration;
         _run?.Cancel();
@@ -150,6 +157,9 @@ public sealed partial class InstallViewModel : ObservableObject
 
         _retryPending = false;
         Flow = flow;
+        _pending = pending?.ToDictionary(entry => entry.ToInstalledApp().PackageKey);
+        _resumeDirectory = pending is null ? null : _services.DownloadDirectory;
+        _saveFromRestore = saveFromRestore;
         // Busy from the first moment, so a second click can't start another run while icons load.
         State = InstallState.Running;
         Items.Clear();
@@ -180,6 +190,9 @@ public sealed partial class InstallViewModel : ObservableObject
     {
         ++_runGeneration;
         _retryPending = false;
+        _pending = null;
+        _resumeDirectory = null;
+        _saveFromRestore = false;
         _run?.Cancel();
         Items.Clear();
         _lastUpdate.Clear();
@@ -203,11 +216,12 @@ public sealed partial class InstallViewModel : ObservableObject
         WasCanceled = false;
         Recount();
 
+        var useRestoreOptions = flow == Flow.Restore || _saveFromRestore;
         var options = new TransferOptions(
-            _services.DownloadDirectory,
+            _resumeDirectory ?? _services.DownloadDirectory,
             _services.Settings.Current.KeepDownloads,
-            flow == Flow.Restore ? VersionPolicy.Latest : _services.Settings.Current.VersionPolicy,
-            flow != Flow.Restore && _services.Settings.Current.AcquireFreeLicenses);
+            useRestoreOptions ? VersionPolicy.Latest : _services.Settings.Current.VersionPolicy,
+            !useRestoreOptions && _services.Settings.Current.AcquireFreeLicenses);
 
         AppLog.Info($"{flow}: {apps.Count} app(s).");
         KeepAwake.Enable();
@@ -233,7 +247,10 @@ public sealed partial class InstallViewModel : ObservableObject
             {
                 case Flow.Save:
                     Directory.CreateDirectory(options.DownloadDirectory);
-                    await _services.Transfers.SaveAsync(apps, options with { KeepDownloads = true }, ReportCurrent, run.Token);
+                    if (_pending is { } pending)
+                        await _services.Transfers.ResumeAsync(apps.Select(app => pending[app.PackageKey]).ToList(), options, ReportCurrent, run.Token);
+                    else
+                        await _services.Transfers.SaveAsync(apps, options with { KeepDownloads = true }, ReportCurrent, run.Token);
                     break;
                 case Flow.InstallSaved:
                     await _services.Transfers.InstallSavedAsync(apps.Select(a => _saved[a.BundleId]).ToList(), targetUdid!, ReportCurrent, run.Token);

@@ -196,7 +196,7 @@ try {
     }
     const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
     const software = schemas.find(schema => schema['@type'] === 'SoftwareApplication');
-    assert.equal(software.softwareVersion, '1.9.0');
+    assert.equal(software.softwareVersion, '1.12.0');
     assert.equal(software.offers.price, '0');
     const faqSchema = schemas.find(schema => schema['@type'] === 'FAQPage');
     assert.equal(faqSchema.mainEntity.length, await page.locator('.faq-items details').count());

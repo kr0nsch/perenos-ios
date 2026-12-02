@@ -25,7 +25,7 @@ Perenos (Russian: «Перенос», “transfer”) is a free, open-source pro
 
 | Item | Value |
 |---|---|
-| Purpose | Transfer apps between iPhones, restore App Store purchases, keep an IPA library |
+| Purpose | Transfer apps between iPhones, restore purchases removed from the Russian App Store, keep an IPA library |
 | Platforms | Windows 10 (2004+) and Windows 11; macOS 15+ on Apple Silicon and Intel |
 | Price | Free, no ads or subscriptions |
 | License | [MIT](LICENSE), open source |
@@ -72,7 +72,7 @@ Connect the phone over USB, unlock it and tap **Trust**. You can connect the old
 | Workflow | What it does |
 |---|---|
 | **New iPhone** | Select apps on the old phone and install only what you need on the new one. |
-| **Update or restore** | Find your App Store purchases and install the latest versions Apple offers your account. |
+| **Restore apps** | Find apps removed from the Russian App Store and install the versions Apple offers your account. |
 | **Library** | Save original IPAs on your computer and install them later. |
 
 To download or update apps, sign in to the purchaser's Apple Account **on the computer**. You do not need to change the account on the iPhone.
@@ -83,13 +83,13 @@ To download or update apps, sign in to the purchaser's Apple Account **on the co
 ## Restore VK Music, Avito and other App Store purchases
 
 1. Open **Restore apps** and sign in to the purchaser's Apple Account on the computer.
-2. Wait for the purchase history. Nothing is selected automatically.
-3. Search by name: purchases and catalog candidates share one list, without filters. Search accepts a name, an App Store link, a numeric ID or a bundle identifier.
-4. Select the apps and click **Continue → Install**.
+2. Wait for the check to finish. The restore list shows only apps unavailable in the Russian App Store.
+3. Find the app by name, App Store link, numeric ID or bundle identifier.
+4. Select the apps. Choose **Continue → Install** to install them on the iPhone, or **Save IPA** to download them to the library on your computer.
 
 A **catalog** badge marks a candidate, not proof of ownership: Apple checks the license when downloading. History may be incomplete after a region change, and Apple may stop serving an app or a specific version.
 
-The [`russian-app-catalog.json`](catalog/russian-app-catalog.json) catalog lists 726 entries, including clones and republished versions of Russian services — Sber, Alfa-Bank, VTB, VK, T-Bank and others; 464 of them were not found in the Russian storefront at the recorded check date (19 November 2026). It is not an official Apple registry or a guarantee of restoration.
+The [downloadable JSON catalog](https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.json) includes app metadata and availability checks limited to the Russian App Store. Perenos updates the catalog automatically and includes a [bundled copy](catalog/russian-app-catalog.json) for offline use.
 
 ## What's new in 1.11
 
@@ -101,7 +101,7 @@ The [`russian-app-catalog.json`](catalog/russian-app-catalog.json) catalog lists
 - **Pick a build version.** A "Version" button on each app row opens the available builds with version number, release date and minimum iOS — before downloading. The chosen build is used for the download.
 - **"Requires iOS N".** If the connected iPhone runs an older iOS than the app requires, the row shows a warning.
 - **Offloaded apps.** Apps offloaded by iOS (icon present, package removed) are marked "Offloaded — reinstall".
-- **Resume after restart.** Interrupted downloads continue where they left off; the library shows a "Resume interrupted downloads" button.
+- **Resume after restart.** The library shows a "Resume interrupted downloads" button.
 - **Hotkeys and quick click.** Ctrl+F search, F5 rescan, Enter continue; double-click a row to install just that app.
 - **Update check.** Settings check for new Perenos and ipatool versions; an update downloads only after a SHA-256 check.
 - **Wi-Fi and multiple accounts.** A Wi-Fi-synced iPhone is discovered alongside USB; several Apple Accounts are kept in isolated sessions with quick switching in Settings.
@@ -133,7 +133,7 @@ Connect both iPhones to your computer over USB, open Perenos and select the apps
 
 ### Can I install apps removed from the Russian App Store?
 
-Yes, if they belong to your Apple Account. Perenos finds them in your purchase history and downloads original versions from Apple's servers — for example VK Music, Avito, SberBank Online, T-Bank, LinkedIn and Spotify. A catalog entry is not a guarantee: Apple checks the license when downloading.
+Yes, if Apple still offers those apps to your Apple Account. The restore list shows purchases and catalog candidates unavailable in the Russian App Store. Perenos downloads original packages from Apple's servers, where Apple checks the license.
 
 ### Do I need to change my Apple ID region or the account on my iPhone?
 
@@ -161,7 +161,7 @@ Yes. The "Version" button on an app row lists available builds with version numb
 
 ### What if a download is interrupted or the computer restarts?
 
-Unfinished downloads are kept in a journal and resume where they left off. The library shows a "Resume interrupted downloads" button; already-downloaded parts are not fetched again.
+Open the library and choose "Resume interrupted downloads". A download with a recorded build ID continues from the saved data. A latest-version request without a build ID starts again because Apple may have changed the build.
 
 ### Does Perenos work over Wi-Fi without a cable?
 
@@ -173,7 +173,7 @@ Yes. Perenos keeps several Apple Accounts in isolated sessions and lets you swit
 
 ### How is Perenos different from iMazing?
 
-Perenos is a free, open-source program focused on transferring apps between iPhones, restoring App Store purchases and keeping an IPA library. It does not manage files, photos or device backups.
+Perenos is a free, open-source program focused on transferring apps between iPhones, restoring purchases removed from the Russian App Store and keeping an IPA library. It does not manage files, photos or device backups.
 
 ## Verify it yourself
 
@@ -246,29 +246,8 @@ The solution is split into `Perenos.Core` (USB, Apple and IPA), `Perenos.Present
 
 ## Statistics
 
-Downloads of each release's packages according to GitHub — the badges update automatically:
-
-| Release | Date | Downloads |
-|---|---|---|
-| [v1.11.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.11.0) | 2026-11-28 | ![Downloads v1.11.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.11.0/total?label=) |
-| [v1.10.2](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.10.2) | 2026-11-24 | ![Downloads v1.10.2](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.10.2/total?label=) |
-| [v1.10.1](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.10.1) | 2026-11-24 | ![Downloads v1.10.1](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.10.1/total?label=) |
-| [v1.9.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.9.0) | 2026-11-19 | ![Downloads v1.9.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.9.0/total?label=) |
-| [v1.8.1](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.8.1) | 2026-11-18 | ![Downloads v1.8.1](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.8.1/total?label=) |
-| [v1.8.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.8.0) | 2026-11-16 | ![Downloads v1.8.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.8.0/total?label=) |
-| [v1.7.2](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.7.2) | 2026-11-11 | ![Downloads v1.7.2](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.7.2/total?label=) |
-| [v1.7.1](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.7.1) | 2026-11-11 | ![Downloads v1.7.1](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.7.1/total?label=) |
-| [v1.7.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.7.0) | 2026-11-11 | ![Downloads v1.7.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.7.0/total?label=) |
-| [v1.6.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.6.0) | 2026-11-10 | ![Downloads v1.6.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.6.0/total?label=) |
-| [v1.5.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.5.0) | 2026-11-08 | ![Downloads v1.5.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.5.0/total?label=) |
-| [v1.4.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.4.0) | 2026-11-08 | ![Downloads v1.4.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.4.0/total?label=) |
-| [v1.3.1](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.3.1) | 2026-11-08 | ![Downloads v1.3.1](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.3.1/total?label=) |
-| [v1.3.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.3.0) | 2026-11-06 | ![Downloads v1.3.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.3.0/total?label=) |
-| [v1.2.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.2.0) | 2026-11-03 | ![Downloads v1.2.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.2.0/total?label=) |
-| [v1.1.1](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.1.1) | 2026-11-01 | ![Downloads v1.1.1](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.1.1/total?label=) |
-| [v1.1.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.1.0) | 2026-10-27 | ![Downloads v1.1.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.1.0/total?label=) |
-| [v1.0.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.0.0) | 2026-10-26 | ![Downloads v1.0.0](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/v1.0.0/total?label=) |
-| **All releases** | — | ![Total downloads](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/total?label=) |
+[![Latest release downloads](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/latest/total?label=Latest%20release%20downloads)](https://github.com/kr0nsch/perenos-ios/releases/latest)
+[![Total downloads](https://img.shields.io/github/downloads/kr0nsch/perenos-ios/total?label=Total%20downloads)](https://github.com/kr0nsch/perenos-ios/releases)
 
 ### Repository stars
 

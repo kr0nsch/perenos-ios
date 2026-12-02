@@ -8,6 +8,8 @@ on:
       - "docs/screenshots/**"
       - "docs/media/**"
       - "assets/logo.png"
+      - "catalog/**"
+      - "scripts/*app_catalog.py"
       - ".github/workflows/pages.yml"
   pull_request:
     paths:
@@ -15,7 +17,11 @@ on:
       - "docs/screenshots/**"
       - "docs/media/**"
       - "assets/logo.png"
+      - "catalog/**"
+      - "scripts/*app_catalog.py"
       - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -30,9 +36,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Test catalog refresh
+        run: python3 -B -m unittest discover -s scripts -p test_update_app_catalog.py
 
       - name: Build static website
         run: python3 site/build.py --output artifacts/site
+
+      - name: Refresh App Store candidate catalog
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          status=0
+          python3 scripts/update_app_catalog.py --output artifacts/site/catalog/russian-app-catalog.json || status=$?
+          case "$status" in
+            0) ;;
+            1) echo "::warning::Catalog refresh failed. Publishing the preserved catalog." ;;
+            *) exit "$status" ;;
+          esac
 
       - name: Upload website
         if: github.event_name != 'pull_request'

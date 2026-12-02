@@ -260,16 +260,16 @@
   <data name="Transfer_Saved" xml:space="preserve"><value>Сохранено</value></data>
   <data name="Failure_FileMissing" xml:space="preserve"><value>Файл не найден</value></data>
   <data name="Failure_FileDamaged" xml:space="preserve"><value>Файл повреждён</value></data>
-  <data name="Start_Restore.Title" xml:space="preserve"><value>Обновить или восстановить на этом iPhone</value></data>
-  <data name="Start_RestoreSubtitle" xml:space="preserve"><value>Свои покупки и приложения, которых сейчас нет в российском App Store.</value></data>
+  <data name="Start_Restore.Title" xml:space="preserve"><value>Восстановить приложения на этом iPhone</value></data>
+  <data name="Start_RestoreSubtitle" xml:space="preserve"><value>Ваши приложения, которых сейчас нет в российском App Store.</value></data>
   <data name="Restore_DeviceTitle" xml:space="preserve"><value>Подключите ваш iPhone</value></data>
   <data name="Restore_DeviceSubtitle" xml:space="preserve"><value>Используйте USB-кабель, разблокируйте iPhone и подтвердите доверие компьютеру. Для скачивания понадобится ваш Apple Account.</value></data>
-  <data name="Restore_AppsTitle" xml:space="preserve"><value>Ваши покупки</value></data>
+  <data name="Restore_AppsTitle" xml:space="preserve"><value>Недоступны в российском App Store</value></data>
   <data name="Restore_AppsSubtitle" xml:space="preserve"><value>Выберите, что установить на «{0}». Лицензию и доступную версию проверяет Apple.</value></data>
-  <data name="Restore_SignInTitle" xml:space="preserve"><value>Войдите, чтобы увидеть покупки</value></data>
+  <data name="Restore_SignInTitle" xml:space="preserve"><value>Войдите, чтобы найти приложения для восстановления</value></data>
   <data name="Restore_SignInSubtitle" xml:space="preserve"><value>Используйте Apple Account, которому принадлежат приложения. Восстановить можно только то, что Apple ещё выдаёт вашему аккаунту.</value></data>
   <data name="Restore_Loading" xml:space="preserve"><value>Читаем историю покупок и проверяем российский App Store…</value></data>
-  <data name="Restore_Empty" xml:space="preserve"><value>Покупки текущего аккаунта не найдены.</value></data>
+  <data name="Restore_Empty" xml:space="preserve"><value>Для восстановления не найдено приложений, отсутствующих в российском App Store.</value></data>
   <data name="Restore_HistoryFailed" xml:space="preserve"><value>Apple не выдала историю покупок. Попробуйте позже. Список установленных приложений не используется вместо полной истории.</value></data>
   <data name="Restore_Network" xml:space="preserve"><value>Не удалось загрузить покупки. Проверьте подключение к интернету и повторите попытку.</value></data>
   <data name="Restore_Keychain" xml:space="preserve"><value>macOS не дала доступ к связке ключей. Разблокируйте связку «Вход» в приложении «Связка ключей» и повторите; в системном диалоге нажмите «Разрешить».</value></data>
@@ -282,6 +282,7 @@
   <data name="Restore_MinOs" xml:space="preserve"><value>Нужна iOS {0} или новее</value></data>
   <data name="Restore_DownloadFailed" xml:space="preserve"><value>Не удалось скачать: {0}</value></data>
   <data name="Restore_Retry" xml:space="preserve"><value>Повторить неудачные</value></data>
+  <data name="Restore_SaveIpa" xml:space="preserve"><value>Сохранить IPA</value></data>
   <data name="Restore_VersionPicker" xml:space="preserve"><value>Выбор версии</value></data>
   <data name="Restore_VersionLatest" xml:space="preserve"><value>Последняя доступная</value></data>
   <data name="Restore_ReleaseDate" xml:space="preserve"><value>от {0}</value></data>

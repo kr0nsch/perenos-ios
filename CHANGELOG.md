@@ -6,6 +6,24 @@ All notable changes to Perenos are listed here. The format follows
 
 ## [Unreleased]
 
+### Добавлено
+
+- Ежедневное обновление каталога по российской витрине App Store. Восстановление показывает недоступные в РФ приложения и позволяет сохранить выбранные IPA в библиотеку.
+
+### Исправлено
+
+- Возобновление прерванной загрузки сохраняет выбранную сборку и открывает экран прогресса.
+- Сгруженные приложения остаются доступными для установки из библиотеки, даже если на iPhone видны их иконки.
+
+### Added
+
+- Daily catalog refresh against the Russian App Store. Restore shows apps unavailable in Russia and can save the selected IPAs to the library.
+
+### Fixed
+
+- Resuming an interrupted download keeps the selected build and opens the progress screen.
+- Offloaded apps can be reinstalled from the library when their icons are still on the iPhone.
+
 ## [1.11.0] - 2026-11-28
 
 ### Добавлено

@@ -158,6 +158,25 @@ public sealed class InstallViewModelTests : IDisposable
         Assert.Equal(Flow.Restore, vm.Flow);
     }
 
+    [Fact]
+    public async Task SavingFromRestoreUsesThePinnedBuildAndExistingLicense()
+    {
+        var vm = CreateViewModel();
+        vm.UseSourceVersion = true;
+        vm.AcquireFreeLicenses = true;
+        var app = App("a") with { ExternalVersionId = "on-phone", LatestExternalVersionId = "pinned" };
+
+        await vm.StartSaveFromRestoreAsync([app]);
+
+        var request = Assert.Single(_store.Requests);
+        Assert.Equal("pinned", request.ExternalVersionId);
+        Assert.False(request.AcquireLicense);
+        Assert.Equal(Flow.Save, vm.Flow);
+        Assert.Equal(1, vm.CompletedCount);
+        Assert.Single(Directory.GetFiles(_folder, "*.ipa"));
+        Assert.Empty(_devices.Installed);
+    }
+
     private InstallViewModel CreateViewModel(TestDispatcher? dispatcher = null) => new(
         new AppServices(_folder, new TransferRunner(_store, _devices)), _icons, dispatcher ?? new TestDispatcher());
 

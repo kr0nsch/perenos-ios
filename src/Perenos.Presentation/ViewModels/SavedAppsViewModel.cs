@@ -122,7 +122,12 @@ public sealed partial class SavedAppsViewModel(IDeviceService devices, IconCache
             var onPhone = installed?.FirstOrDefault(i => i.BundleId == chosen.BundleId);
             var select = true;
             var accent = false;
-            if (onPhone is not null)
+            if (onPhone?.IsOffloaded == true)
+            {
+                notes.Add(Loc.Get("Restore_Offloaded"));
+                accent = notes.Count == 1;
+            }
+            else if (onPhone is not null)
             {
                 if (SavedAppLibrary.CompareVersions(onPhone.Version, chosen.Version) >= 0)
                 {

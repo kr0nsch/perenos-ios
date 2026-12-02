@@ -82,6 +82,8 @@
         </Button>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
           <Button Classes="secondary" Content="{Binding SecondaryText}" Command="{Binding SecondaryCommand}" IsVisible="{Binding ShowSecondary}"/>
+          <Button Classes="secondary" Content="{s:Text Restore_SaveIpa}" Command="{Binding SaveRestoreAppsCommand}"
+                  IsVisible="{Binding ShowSaveRestoreApps}" AutomationProperties.Name="{s:Text Restore_SaveIpa}"/>
           <Button Classes="primary" Classes.danger="{Binding Install.IsRunning}" Command="{Binding PrimaryCommand}"
                   IsVisible="{Binding ShowPrimary}" IsEnabled="{Binding IsPrimaryEnabled}" AutomationProperties.Name="{Binding PrimaryText}">
             <StackPanel Orientation="Horizontal" Spacing="10">

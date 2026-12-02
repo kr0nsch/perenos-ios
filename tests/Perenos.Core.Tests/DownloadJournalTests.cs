@@ -13,21 +13,23 @@ public class DownloadJournalTests : IDisposable
     }
 
     [Fact]
-    public void PendingListsInterruptedAndDropsCompleted()
+    public void PendingListsOnlyStagedDataAndDropsEntriesAfterCompletion()
     {
         Directory.CreateDirectory(_dir);
         var interrupted = Path.Combine(_dir, "a.ipa");
         var completed = Path.Combine(_dir, "b.ipa");
+        var empty = Path.Combine(_dir, "c.ipa");
+        File.WriteAllText(interrupted + ".tmp", "partial");
         File.WriteAllText(completed, "x");
 
         DownloadJournal.Record(_dir, new PendingDownload(1, "app.a", "A", "1.0", null, interrupted));
         DownloadJournal.Record(_dir, new PendingDownload(2, "app.b", "B", "2.0", null, completed));
+        DownloadJournal.Record(_dir, new PendingDownload(3, "app.c", "C", "3.0", null, empty));
 
-        var pending = DownloadJournal.Pending(_dir);
-        Assert.Single(pending);
-        Assert.Equal("app.a", pending[0].BundleId);
+        Assert.Equal(["app.a", "app.b"], DownloadJournal.Pending(_dir).Select(entry => entry.BundleId));
 
         DownloadJournal.Complete(_dir, interrupted);
+        DownloadJournal.Complete(_dir, completed);
         Assert.Empty(DownloadJournal.Pending(_dir));
     }
 
@@ -36,6 +38,7 @@ public class DownloadJournalTests : IDisposable
     {
         Directory.CreateDirectory(_dir);
         var target = Path.Combine(_dir, "a.ipa");
+        File.WriteAllText(target + ".tmp", "partial");
         DownloadJournal.Record(_dir, new PendingDownload(1, "app.a", "A", "1.0", null, target));
         DownloadJournal.Record(_dir, new PendingDownload(1, "app.a", "A", "1.1", "999", target));
 

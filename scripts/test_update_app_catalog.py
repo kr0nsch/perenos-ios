@@ -1,0 +1,112 @@
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stderr
+from io import StringIO
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+import update_app_catalog as updater
+
+
+def snapshot(*apps, checked="2026-11-19"):
+    return {"schemaVersion": 1, "lastChecked": checked, "source": {"license": "GPL-3.0"}, "apps": list(apps)}
+
+
+def candidate(app_id, name, **fields):
+    return {
+        "appId": app_id, "name": name, "family": name, "category": "other",
+        "storefronts": {"ru": False}, **fields,
+    }
+
+
+def response(*apps):
+    return json.dumps({"resultCount": len(apps), "results": list(apps)}).encode()
+
+
+class CatalogUpdateTests(unittest.TestCase):
+    def test_refresh_preserves_delisted_rows_and_adds_candidates_with_metadata(self):
+        curated = candidate(1, "Curated name", bundleId="old.app", alias="Local alias", externalVersionId="123")
+        historical = candidate(1, "Old name", bundleId="old.app", version="1.2", minimumOSVersion="15.0")
+        retained = candidate(2, "Removed from upstream", developer="Historical developer")
+        seed = snapshot(curated)
+        previous = snapshot(historical, retained, checked="2026-11-25")
+        candidates = updater.read_candidates(
+            b"\xef\xbb\xbfapp_id,name,category,src\n1,Upstream name,,source\n3,New app,,source\n3,Duplicate,,source\n"
+        )
+        listed = {"trackId": 3, "bundleId": "example.new", "trackName": "New App Store Name", "artistName": "Developer",
+                     "version": "2.0", "minimumOsVersion": "16.0", "fileSizeBytes": "123456"}
+
+        with patch.object(updater, "get", return_value=response(listed)) as get:
+            updated = updater.refresh(seed, previous, candidates, "2026-12-02")
+
+        get.assert_called_once_with(f"{updater.LOOKUP_URL}?id=1,2,3&country=ru&entity=software&limit=200")
+        first, second, third = updated["apps"]
+        self.assertEqual("Curated name", first["name"])
+        self.assertEqual("Local alias", first["alias"])
+        self.assertEqual("123", first["externalVersionId"])
+        self.assertEqual("1.2", first["version"])
+        self.assertEqual("15.0", first["minimumOSVersion"])
+        self.assertEqual("Historical developer", second["developer"])
+        self.assertEqual({"ru": True}, third["storefronts"])
+        self.assertEqual("New App Store Name", third["appStoreName"])
+        self.assertEqual("16.0", third["minimumOSVersion"])
+        self.assertEqual(123456, third["sizeBytes"])
+        self.assertEqual("2026-12-02", third["metadataChecked"])
+        self.assertEqual({"license": "GPL-3.0", "upstreamCandidates": 2, "currentlyListedInRussia": 1, "notListedInRussia": 2},
+                         updated["source"])
+
+    def test_failed_apple_lookup_leaves_the_published_snapshot(self):
+        seed = snapshot(candidate(1, "Seed"))
+        previous = snapshot(candidate(1, "Seed"), candidate(2, "Previous"), checked="2026-11-25")
+        rows = b"app_id,name,category,src\n3,New,,source\n"
+        with tempfile.TemporaryDirectory() as directory:
+            seed_path = Path(directory) / "seed.json"
+            output = Path(directory) / "site" / "catalog.json"
+            updater.write_catalog(seed_path, seed)
+            with (redirect_stderr(StringIO()), patch.object(updater, "SEED", seed_path), patch.object(updater.time, "sleep"),
+                  patch.object(updater, "BATCH_SIZE", 2),
+                  patch.object(updater, "get", side_effect=[json.dumps(previous).encode(), rows, response(), b"invalid"])):
+                self.assertEqual(1, updater.update(output))
+            self.assertEqual(previous, updater.read_catalog(output.read_bytes()))
+
+    def test_first_deployment_uses_seed_when_upstream_fails(self):
+        seed = snapshot(candidate(1, "Seed"))
+        missing = HTTPError(updater.PUBLISHED_URL, 404, "Not found", {}, None)
+        with tempfile.TemporaryDirectory() as directory:
+            seed_path = Path(directory) / "seed.json"
+            output = Path(directory) / "catalog.json"
+            updater.write_catalog(seed_path, seed)
+            with (missing, redirect_stderr(StringIO()), patch.object(updater, "SEED", seed_path),
+                  patch.object(updater, "get", side_effect=[missing, b"unrecognized,csv\n1,broken\n"])):
+                self.assertEqual(1, updater.update(output))
+            self.assertEqual(seed, updater.read_catalog(output.read_bytes()))
+
+    def test_invalid_published_snapshot_blocks_deployment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "catalog.json"
+            output.write_text("existing output", encoding="utf-8")
+            with redirect_stderr(StringIO()), patch.object(updater, "get", return_value=b"{}"):
+                self.assertEqual(2, updater.update(output))
+            self.assertEqual("existing output", output.read_text(encoding="utf-8"))
+
+    def test_lookup_rejects_mismatched_response_count(self):
+        with patch.object(updater, "get", return_value=b'{"resultCount":1,"results":[]}'):
+            with self.assertRaisesRegex(ValueError, "Invalid Apple lookup response"):
+                updater.lookup_batch([1])
+
+    def test_lookup_rejects_an_empty_storefront_when_previous_apps_were_listed(self):
+        seed = snapshot(candidate(1, "Listed", storefronts={"ru": True}))
+        with patch.object(updater, "get", return_value=response()), patch.object(updater.time, "sleep"):
+            with self.assertRaisesRegex(ValueError, "previously listed candidate"):
+                updater.refresh(seed, None, {}, "2026-12-02")
+
+    def test_legacy_snapshot_only_keeps_russian_storefront_flags(self):
+        legacy = snapshot(candidate(1, "Candidate", storefronts={"ru": False, "de": True},
+                                    version="1.2", metadataStorefront="de", metadataChecked="2026-11-18"))
+        app = updater.read_catalog(json.dumps(legacy).encode())["apps"][0]
+        self.assertEqual({"ru": False}, app["storefronts"])
+        self.assertEqual("1.2", app["version"])
+        self.assertNotIn("metadataStorefront", app)
+        self.assertNotIn("metadataChecked", app)

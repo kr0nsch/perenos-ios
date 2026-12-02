@@ -10,7 +10,7 @@ namespace Perenos.ViewModel.Tests;
 public sealed class RestoreAppsViewModelTests
 {
     [Fact]
-    public async Task ListsAllPurchasesWithoutSelectingThemAutomatically()
+    public async Task ListsOnlyPurchasesMissingFromTheRussianStoreWithoutSelectingThem()
     {
         var store = new FakeStore
         {
@@ -26,12 +26,12 @@ public sealed class RestoreAppsViewModelTests
 
         await vm.LoadAsync(Target());
 
-        Assert.Equal(3, vm.TotalCount);
+        Assert.Equal(2, vm.TotalCount);
         Assert.Equal(0, vm.SelectedCount);
         Assert.Equal("Restore_Update", vm.Visible.Single(item => item.App.AppStoreId == 2).Caption);
         Assert.Equal("2.0", vm.Visible.Single(item => item.App.AppStoreId == 2).App.Version);
         Assert.Equal("Restore_Reinstall", vm.Visible.Single(item => item.App.AppStoreId == 3).Caption);
-        Assert.False(vm.Visible.Single(item => item.App.AppStoreId == 1).IsUnavailableInRussia);
+        Assert.DoesNotContain(vm.Visible, item => item.App.AppStoreId == 1);
         Assert.True(vm.Visible.Single(item => item.App.AppStoreId == 2).IsUnavailableInRussia);
         Assert.True(vm.Visible.Single(item => item.App.AppStoreId == 3).IsUnavailableInRussia);
     }
@@ -70,7 +70,7 @@ public sealed class RestoreAppsViewModelTests
     }
 
     [Fact]
-    public async Task ShowsPurchasesAndCatalogCandidatesInOneListWithoutFilters()
+    public async Task ShowsOnlyUnavailablePurchasesAndCatalogCandidatesTogether()
     {
         var store = new FakeStore
         {
@@ -85,21 +85,22 @@ public sealed class RestoreAppsViewModelTests
         {
             new Perenos.Core.Catalog.RussianServiceApp(3, "app.removed", "Removed", "Family", null, "other", null),
             new Perenos.Core.Catalog.RussianServiceApp(1054372220, "", "ВК Музыка", "ВК Музыка", "VK Музыка", "music", null),
+            new Perenos.Core.Catalog.RussianServiceApp(4, "app.listed.candidate", "Listed candidate", "Family", null, "other", null, ListedInRussia: true),
         };
         var devices = new FakeDevices { Installed = [App(2, "Installed", "2.0")] };
         var vm = new RestoreAppsViewModel(devices, new RestorableAppScanner(store, new FakeCatalog { Available = new HashSet<long> { 1 } }, services), new IconCache(), new TestDispatcher());
         await vm.LoadAsync(Target());
 
-        Assert.Equal(4, vm.TotalCount);
-        Assert.Equal(4, vm.Visible.Count);
+        Assert.Equal(3, vm.TotalCount);
+        Assert.Equal(3, vm.Visible.Count);
         Assert.Equal(0, vm.SelectedCount);
         var candidate = vm.Visible.Single(item => item.App.AppStoreId == 1054372220);
         Assert.Equal("Restore_CatalogCandidate", candidate.Caption);
         Assert.True(candidate.IsUnavailableInRussia);
 
         vm.ToggleSelectAllCommand.Execute(null);
-        Assert.Equal(4, vm.SelectedCount);
-        Assert.Equal(new long[] { 1, 2, 3, 1054372220 }, vm.SelectedApps.Select(app => app.AppStoreId.GetValueOrDefault()).Order().ToArray());
+        Assert.Equal(3, vm.SelectedCount);
+        Assert.Equal(new long[] { 2, 3, 1054372220 }, vm.SelectedApps.Select(app => app.AppStoreId.GetValueOrDefault()).Order().ToArray());
 
         vm.ClearSelection();
         vm.SearchText = "VK";
@@ -135,7 +136,7 @@ public sealed class RestoreAppsViewModelTests
     {
         var store = new FakeStore { Owned = [new OwnedApp(2, "app.2", "Installed", "1.0", null)] };
         var devices = new FakeDevices { Installed = [new InstalledApp("app.2", "Installed", "2.0", null, 2, null, null, "16.0", 100)] };
-        var vm = new RestoreAppsViewModel(devices, new RestorableAppScanner(store, new FakeCatalog { Available = new HashSet<long> { 2 } }), new IconCache(), new TestDispatcher());
+        var vm = new RestoreAppsViewModel(devices, new RestorableAppScanner(store, new FakeCatalog()), new IconCache(), new TestDispatcher());
         var target = Target();
         target.OsVersion = "15.0";
 
@@ -151,7 +152,7 @@ public sealed class RestoreAppsViewModelTests
     {
         var store = new FakeStore { Owned = [new OwnedApp(2, "app.2", "Installed", "1.0", null)] };
         var devices = new FakeDevices { Installed = [new InstalledApp("app.2", "Installed", "2.0", null, 2, null, null, "16.0", 100)] };
-        var vm = new RestoreAppsViewModel(devices, new RestorableAppScanner(store, new FakeCatalog { Available = new HashSet<long> { 2 } }), new IconCache(), new TestDispatcher());
+        var vm = new RestoreAppsViewModel(devices, new RestorableAppScanner(store, new FakeCatalog()), new IconCache(), new TestDispatcher());
         var target = Target();
         target.OsVersion = "17.0";
 
@@ -168,7 +169,7 @@ public sealed class RestoreAppsViewModelTests
             Owned = [new OwnedApp(1, "app.one", "One", "1.0", null)],
             Versions = ["111", "222"],
         };
-        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog { Available = new HashSet<long> { 1 } }), new IconCache(), new TestDispatcher());
+        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog()), new IconCache(), new TestDispatcher());
         await vm.LoadAsync(Target());
         var item = vm.Visible.Single();
 
@@ -193,7 +194,7 @@ public sealed class RestoreAppsViewModelTests
             Versions = ["111"],
             BlockVersions = true,
         };
-        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog { Available = new HashSet<long> { 1 } }), new IconCache(), new TestDispatcher());
+        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog()), new IconCache(), new TestDispatcher());
         await vm.LoadAsync(Target());
         var item = vm.Visible.Single();
 
@@ -218,7 +219,7 @@ public sealed class RestoreAppsViewModelTests
             Versions = ["111"],
             BlockVersions = true,
         };
-        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog { Available = new HashSet<long> { 1 } }), new IconCache(), new TestDispatcher());
+        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog()), new IconCache(), new TestDispatcher());
         await vm.LoadAsync(Target());
         var item = vm.Visible.Single();
 

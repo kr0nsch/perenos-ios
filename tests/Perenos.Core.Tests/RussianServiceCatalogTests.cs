@@ -1,3 +1,4 @@
+using System.Net;
 using Perenos.Core.Catalog;
 
 namespace Perenos.Core.Tests;
@@ -48,5 +49,77 @@ public sealed class RussianServiceCatalogTests
         Assert.Contains(apps, app => app.AppId == 1621707689 && app.Alias == "Прайм баланс Юником");
         Assert.Contains(apps, app => app.AppId == 6755773033 && app.Alias == "Алтай");
         Assert.Contains(apps, app => app.AppId == 6760753007 && app.Family == "ДомКлик");
+    }
+
+    [Fact]
+    public async Task DownloadsMetadataAndKeepsLastValidSnapshotWhenTheServerResponseIsInvalid()
+    {
+        var directory = TestPaths.TempDirectory();
+        try
+        {
+            var path = Path.Combine(directory, "catalog.json");
+            var handler = new CatalogHandler
+            {
+                Body = """
+                    {"schemaVersion":1,"lastChecked":"2026-12-01","apps":[
+                      {"appId":123,"name":"Removed app","family":"Service","bundleId":"test.app",
+                       "developer":"Publisher","version":"2.0","minimumOSVersion":"17.0","sizeBytes":123456,
+                       "storefronts":{"ru":false}}]}
+                    """,
+            };
+            using var client = new HttpClient(handler);
+            var source = new RussianServiceCatalog(path, client);
+
+            var app = Assert.Single(await source.GetAppsAsync());
+            Assert.Equal(123, app.AppId);
+            Assert.Equal("2.0", app.Version);
+            Assert.Equal("17.0", app.MinimumOsVersion);
+            Assert.Equal(123456, app.SizeBytes);
+            Assert.False(app.ListedInRussia);
+            Assert.Equal(app, Assert.Single(await source.GetAppsAsync()));
+            Assert.Equal(1, handler.Requests);
+
+            File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-2));
+            handler.Body = """{"schemaVersion":1,"lastChecked":"2026-12-02","apps":[null]}""";
+            var restarted = new RussianServiceCatalog(path, client);
+            Assert.Equal(app, Assert.Single(await restarted.GetAppsAsync()));
+            Assert.Equal(2, handler.Requests);
+            Assert.Contains("Removed app", File.ReadAllText(path));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task UsesEmbeddedCatalogWhenItHasNoCacheAndTheServerIsUnavailable()
+    {
+        var directory = TestPaths.TempDirectory();
+        try
+        {
+            using var client = new HttpClient(new CatalogHandler { Status = HttpStatusCode.ServiceUnavailable });
+            var apps = await new RussianServiceCatalog(Path.Combine(directory, "catalog.json"), client).GetAppsAsync();
+
+            Assert.Contains(apps, app => app.AppId == 1054372220);
+            Assert.Empty(Directory.GetFiles(directory));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private sealed class CatalogHandler : HttpMessageHandler
+    {
+        public string Body { get; set; } = "";
+        public HttpStatusCode Status { get; init; } = HttpStatusCode.OK;
+        public int Requests { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Requests++;
+            return Task.FromResult(new HttpResponseMessage(Status) { Content = new StringContent(Body) });
+        }
     }
 }

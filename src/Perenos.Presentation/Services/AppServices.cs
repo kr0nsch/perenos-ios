@@ -45,7 +45,10 @@ public sealed class AppServices : IDisposable
 
         Transfers = new TransferRunner(AppStore, Devices);
         StorefrontScanner = new UnavailableAppScanner(AppStore, storefront);
-        RestorableAppScanner = new RestorableAppScanner(AppStore, storefront, RussianServiceCatalog.LoadDefault());
+        RestorableAppScanner = demo
+            ? new RestorableAppScanner(AppStore, storefront, RussianServiceCatalog.LoadDefault())
+            : new RestorableAppScanner(AppStore, storefront,
+                liveServices: new RussianServiceCatalog(Path.Combine(Paths.DataDirectory, "russian-app-catalog.json")));
     }
 
     public static string Version { get; } =

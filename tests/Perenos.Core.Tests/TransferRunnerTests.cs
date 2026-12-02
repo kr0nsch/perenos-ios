@@ -160,6 +160,55 @@ public sealed class TransferRunnerTests : IDisposable
         Assert.Equal(["App a 1.2.3.ipa", "App b 1.2.3.ipa"], Directory.GetFiles(_downloads, "*.ipa").Select(Path.GetFileName).Order());
     }
 
+    [Theory]
+    [InlineData("12345")]
+    [InlineData(null)]
+    public async Task ResumeUsesTheOriginalPathOnlyForAKnownBuild(string? externalVersion)
+    {
+        var entry = RecordInterruptedDownload(externalVersion);
+        var pending = TransferRunner.ScanPending(_downloads);
+
+        await new TransferRunner(_store, _devices).ResumeAsync(pending,
+            new TransferOptions(_downloads, true, VersionPolicy.Latest, AcquireFreeLicenses: true),
+            (app, update) => _final[app.PackageKey] = update, CancellationToken.None);
+
+        var request = Assert.Single(_store.Requests);
+        Assert.Equal(externalVersion, request.ExternalVersionId);
+        Assert.Equal(externalVersion is not null, request.OutputPath == entry.TargetPath);
+        Assert.False(request.AcquireLicense);
+        Assert.Equal(TransferStage.Completed, _final[App("a").PackageKey].Stage);
+        Assert.Single(Directory.GetFiles(_downloads, "*.ipa"));
+        Assert.False(File.Exists(entry.TargetPath + ".tmp"));
+        Assert.Empty(DownloadJournal.Load(_downloads));
+        Assert.Empty(_devices.Installed);
+    }
+
+    [Fact]
+    public async Task FailedResumeKeepsTheOriginalPartialAndJournal()
+    {
+        var entry = RecordInterruptedDownload(null);
+        _store.Failures["a"] = IpatoolErrorKind.Network;
+
+        await new TransferRunner(_store, _devices).ResumeAsync(TransferRunner.ScanPending(_downloads),
+            new TransferOptions(_downloads, true, VersionPolicy.Latest, AcquireFreeLicenses: false),
+            (app, update) => _final[app.PackageKey] = update, CancellationToken.None);
+
+        Assert.Equal(TransferFailure.Network, _final[App("a").PackageKey].Failure);
+        Assert.True(File.Exists(entry.TargetPath + ".tmp"));
+        Assert.Equal(entry, Assert.Single(TransferRunner.ScanPending(_downloads)));
+    }
+
+    private PendingDownload RecordInterruptedDownload(string? externalVersion)
+    {
+        var staging = Directory.CreateDirectory(Path.Combine(_downloads, TransferRunner.StagingFolderName)).FullName;
+        var target = Path.Combine(staging, "interrupted.ipa");
+        File.WriteAllText(target + ".tmp", "partial");
+        var app = App("a");
+        var entry = new PendingDownload(app.AppStoreId!.Value, app.BundleId, app.Name, app.Version, externalVersion, target);
+        DownloadJournal.Record(_downloads, entry);
+        return entry;
+    }
+
     [Fact]
     public async Task SavingAfterChangingFoldersWritesToTheNewFolder()
     {

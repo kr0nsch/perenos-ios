@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Net;
+using System.Text.Json;
 using Perenos.Core.Catalog;
 
 namespace Perenos.Core.Tests;
@@ -63,10 +65,15 @@ public sealed class RussianServiceCatalogTests
         try
         {
             var path = Path.Combine(directory, "catalog.json");
+            using var seed = JsonDocument.Parse(File.ReadAllText(Path.Combine(
+                TestPaths.RepositoryRoot, "catalog", "russian-app-catalog.json")));
+            var seedDate = DateOnly.ParseExact(
+                seed.RootElement.GetProperty("lastChecked").GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var publishedDate = seedDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             var handler = new CatalogHandler
             {
-                Body = """
-                    {"schemaVersion":1,"lastChecked":"2026-12-01","apps":[
+                Body = $$$"""
+                    {"schemaVersion":1,"lastChecked":"{{{publishedDate}}}","apps":[
                       {"appId":123,"name":"Removed app","family":"Service","bundleId":"test.app",
                        "developer":"Publisher","version":"2.0","minimumOSVersion":"17.0","sizeBytes":123456,
                        "storefronts":{"ru":false}}]}
@@ -85,7 +92,7 @@ public sealed class RussianServiceCatalogTests
             Assert.Equal(1, handler.Requests);
 
             File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-2));
-            handler.Body = """{"schemaVersion":1,"lastChecked":"2026-12-02","apps":[null]}""";
+            handler.Body = $$"""{"schemaVersion":1,"lastChecked":"{{publishedDate}}","apps":[null]}""";
             var restarted = new RussianServiceCatalog(path, client);
             Assert.Equal(app, Assert.Single(await restarted.GetAppsAsync()));
             Assert.Equal(2, handler.Requests);

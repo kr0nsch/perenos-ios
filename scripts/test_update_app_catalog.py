@@ -27,6 +27,15 @@ def response(*apps):
 
 
 class CatalogUpdateTests(unittest.TestCase):
+    def test_repeated_lookups_use_distinct_uncached_requests(self):
+        with (patch.object(updater, "get", return_value=response()) as get,
+              patch.object(updater.time, "time_ns", side_effect=[100, 200])):
+            updater.lookup_batch([1])
+            updater.lookup_batch([1])
+        prefix = f"{updater.LOOKUP_URL}?id=1&country=ru&entity=software&limit=200"
+        self.assertEqual([f"{prefix}&refresh=100", f"{prefix}&refresh=200"],
+                         [call.args[0] for call in get.call_args_list])
+
     def test_discovery_reads_russian_feeds_independently(self):
         new_apps = {"feed": {
             "id": {"label": updater.NEW_APPS_URL},
@@ -71,7 +80,7 @@ class CatalogUpdateTests(unittest.TestCase):
         seed = snapshot(candidate(1, "Seed"), candidate(3, "New maintained ID"))
         observed = candidate(4, "Observed", storefronts={"ru": True},
                              lastSeenInFeed="2026-11-25T10:00:00+00:00", lastSeenInRussia="2026-11-25T10:00:00+00:00")
-        previous = snapshot(candidate(1, "Seed"), candidate(2, "Discovered"), checked="2026-11-25")
+        previous = snapshot(candidate(1, "Seed", version="2.0"), candidate(2, "Discovered"), checked="2026-11-25")
         previous.update(discoveredAppIds=[2], observedApps=[observed])
         with tempfile.TemporaryDirectory() as directory:
             seed_path = Path(directory) / "seed.json"
@@ -82,6 +91,8 @@ class CatalogUpdateTests(unittest.TestCase):
                 self.assertEqual(1, updater.update(output))
             retained = updater.read_catalog(output.read_bytes())
         self.assertEqual({1, 2, 3}, {app["appId"] for app in retained["apps"]})
+        self.assertEqual("2.0", next(app for app in retained["apps"] if app["appId"] == 1)["version"])
+        self.assertEqual("2026-11-25", retained["lastChecked"])
         self.assertEqual([2], retained["discoveredAppIds"])
         self.assertEqual([observed], retained["observedApps"])
 
@@ -97,7 +108,9 @@ class CatalogUpdateTests(unittest.TestCase):
         with patch.object(updater, "get", return_value=response(listed)) as get:
             updated = updater.refresh(seed, previous, "2026-12-02")
 
-        get.assert_called_once_with(f"{updater.LOOKUP_URL}?id=1,2,3&country=ru&entity=software&limit=200")
+        self.assertEqual(1, get.call_count)
+        self.assertRegex(get.call_args.args[0],
+                         r"^https://itunes\.apple\.com/lookup\?id=1,2,3&country=ru&entity=software&limit=200&refresh=\d+$")
         first, second, third = updated["apps"]
         self.assertEqual("Curated name", first["name"])
         self.assertEqual("Local alias", first["alias"])
@@ -157,6 +170,13 @@ class CatalogUpdateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "previously listed candidate"):
                 updater.refresh(seed, None, "2026-12-02")
 
+    def test_even_one_incomplete_batch_cannot_hide_most_previously_listed_apps(self):
+        seed = snapshot(*(candidate(app_id, "Listed", storefronts={"ru": True}) for app_id in range(1, 8)))
+        with (patch.object(updater, "BATCH_SIZE", 5), patch.object(updater.time, "sleep"),
+              patch.object(updater, "lookup_batch", side_effect=[{}, {6: {"trackId": 6}, 7: {"trackId": 7}}])):
+            with self.assertRaisesRegex(ValueError, "too few previously listed apps"):
+                updater.refresh(seed, None, "2026-12-03")
+
     def test_legacy_snapshot_only_keeps_russian_storefront_flags(self):
         legacy = snapshot(candidate(1, "Candidate", storefronts={"ru": False, "de": True}, evidence="original record",
                                     version="1.2", metadataStorefront="de", metadataChecked="2026-11-18"))
@@ -180,8 +200,9 @@ class CatalogUpdateTests(unittest.TestCase):
             with (redirect_stderr(StringIO()), patch.object(updater, "SEED", seed_path),
                   patch.object(updater, "get", side_effect=[json.dumps(previous).encode(), b"invalid"]) as get):
                 self.assertEqual(1, updater.update(output))
-            self.assertEqual(seed, updater.read_catalog(output.read_bytes()))
+            self.assertEqual({**seed, "lastChecked": previous["lastChecked"]},
+                             updater.read_catalog(output.read_bytes()))
             self.assertEqual([
                 updater.PUBLISHED_URL,
                 f"{updater.LOOKUP_URL}?id=1&country=ru&entity=software&limit=200",
-            ], [call.args[0] for call in get.call_args_list])
+            ], [call.args[0].rsplit("refresh=", 1)[0].rstrip("?&") for call in get.call_args_list])

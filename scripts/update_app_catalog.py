@@ -50,6 +50,12 @@ def get(url: str) -> bytes:
     return body
 
 
+def fresh_url(url: str) -> str:
+    # A cached miss could otherwise be counted as a second observation.
+    separator = "&" if "?" in url else "?"
+    return f"{url}{separator}refresh={time.time_ns()}"
+
+
 def positive_integer(value: object) -> int | None:
     if isinstance(value, str) and value.isascii() and value.isdecimal() and len(value) <= 19:
         value = int(value)
@@ -116,7 +122,7 @@ def read_catalog(body: bytes) -> dict:
 
 def read_published_catalog() -> dict | None:
     try:
-        return read_catalog(get(PUBLISHED_URL))
+        return read_catalog(get(fresh_url(PUBLISHED_URL)))
     except HTTPError as exc:
         if exc.code != 404:
             raise
@@ -150,7 +156,7 @@ def summarize(apps: list[dict]) -> dict:
 def lookup_batch(app_ids: list[int]) -> dict[int, dict]:
     requested = set(app_ids)
     query = urlencode({"id": ",".join(map(str, app_ids)), "country": "ru", "entity": "software", "limit": 200}, safe=",")
-    body = json.loads(get(f"{LOOKUP_URL}?{query}"))
+    body = json.loads(get(fresh_url(f"{LOOKUP_URL}?{query}")))
     results = body.get("results") if isinstance(body, dict) else None
     if not isinstance(results, list) or type(body.get("resultCount")) is not int or body["resultCount"] != len(results):
         raise ValueError("Invalid Apple lookup response for the Russian storefront")
@@ -168,7 +174,7 @@ def discover_ids() -> set[int]:
     found = set()
     for url in (NEW_APPS_URL, TOP_FREE_APPS_URL):
         try:
-            feed = json.loads(get(url))["feed"]
+            feed = json.loads(get(fresh_url(url)))["feed"]
             if url == NEW_APPS_URL:
                 if not urlsplit(feed["id"]["label"]).path.startswith("/ru/"):
                     raise ValueError("Unexpected storefront in the new apps feed")
@@ -206,12 +212,18 @@ def refresh(seed: dict, previous: dict | None, checked: str, feed_ids=(), now: d
                 if app["appId"] not in apps and observation_time(app["lastSeenInFeed"]) >= now - OBSERVATION_WINDOW}
     new_ids = set(feed_ids) - apps.keys()
     ids = sorted(set(apps) | set(observed) | new_ids)
+    previously_listed = {app_id for app_id, app in apps.items() if app["storefronts"]["ru"]}
+    observed_listed = {app_id for app_id, app in observed.items() if "firstMissingInRussia" not in app}
     matches = {}
     for start in range(0, len(ids), BATCH_SIZE):
         if start:
             time.sleep(LOOKUP_INTERVAL)
-        matches.update(lookup_batch(ids[start:start + BATCH_SIZE]))
-    previously_listed = {app_id for app_id, app in apps.items() if app["storefronts"]["ru"]}
+        batch = ids[start:start + BATCH_SIZE]
+        batch_matches = lookup_batch(batch)
+        expected = (previously_listed | observed_listed).intersection(batch)
+        if len(expected) >= 5 and 2 * len(batch_matches.keys() & expected) < len(expected):
+            raise ValueError(f"Apple returned too few previously listed apps for the batch starting at {batch[0]}")
+        matches.update(batch_matches)
     if previously_listed and not (matches.keys() & previously_listed):
         raise ValueError("Apple returned no results for any previously listed candidate in Russia")
 
@@ -298,13 +310,11 @@ def update(output: Path, discover: bool = False) -> int:
             merged = merge_candidates(seed, previous)
             seed_ids = {app["appId"] for app in seed["apps"]}
             discovered = set(previous.get("discoveredAppIds", [])) - seed_ids
-            same_candidates = merged.keys() == {app["appId"] for app in previous["apps"]}
-            if same_candidates and previous["lastChecked"] >= seed["lastChecked"]:
-                apps = list(merged.values())
-                fallback = {**seed, "lastChecked": previous["lastChecked"], "apps": apps, "summary": summarize(apps)}
-            elif discovered:
-                apps = [*seed["apps"], *(merged[app_id] for app_id in sorted(discovered))]
-                fallback = {**seed, "apps": apps, "summary": summarize(apps)}
+            apps = list(merged.values())
+            fallback = {
+                **seed, "lastChecked": max(seed["lastChecked"], previous["lastChecked"]),
+                "apps": apps, "summary": summarize(apps),
+            }
             if "discoveredAppIds" in previous:
                 fallback["discoveredAppIds"] = sorted(discovered)
             if "observedApps" in previous:

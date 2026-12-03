@@ -15042,12 +15042,114 @@
       },
       "appStoreUrl": "https://apps.apple.com/ru/app/id1232780281",
       "developer": "Notion Labs, Incorporated"
+    },
+    {
+      "appId": 351331194,
+      "name": "Badoo",
+      "family": "Badoo",
+      "category": "Знакомства",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id351331194",
+      "developer": "Badoo Software Ltd"
+    },
+    {
+      "appId": 380015247,
+      "name": "SCRUFF",
+      "family": "SCRUFF",
+      "category": "Знакомства",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id380015247",
+      "developer": "Perry Street Software, Inc"
+    },
+    {
+      "appId": 462678375,
+      "name": "Hornet",
+      "family": "Hornet",
+      "category": "Знакомства",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id462678375"
+    },
+    {
+      "appId": 483524731,
+      "name": "РБК Новости",
+      "family": "РБК Новости",
+      "category": "Новости",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id483524731",
+      "origin": "russian",
+      "version": "5.17",
+      "minimumOSVersion": "16.0",
+      "developer": "RBC.ru"
+    },
+    {
+      "appId": 547702041,
+      "name": "Tinder",
+      "family": "Tinder",
+      "category": "Знакомства",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id547702041",
+      "developer": "Tinder LLC"
+    },
+    {
+      "appId": 930441707,
+      "name": "Bumble",
+      "family": "Bumble",
+      "category": "Знакомства",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id930441707",
+      "developer": "Bumble Holding Limited"
+    },
+    {
+      "appId": 1196246520,
+      "name": "Fruitz",
+      "family": "Fruitz",
+      "category": "Знакомства",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1196246520",
+      "developer": "Flashgap"
+    },
+    {
+      "appId": 1300588558,
+      "name": "Клуб Романтики (Romance Club — Stories I Play)",
+      "family": "Клуб Романтики",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1300588558",
+      "developer": "Your Story Interactive SRL"
+    },
+    {
+      "appId": 6596777532,
+      "name": "Hiddify Proxy & VPN",
+      "family": "Hiddify",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6596777532",
+      "minimumOSVersion": "15.0",
+      "developer": "Holistic Resilience"
     }
   ],
   "summary": {
-    "candidates": 877,
+    "candidates": 886,
     "currentlyListedInRussia": 256,
-    "notListedInRussia": 621
+    "notListedInRussia": 630
   },
   "license": "GPL-3.0"
 }

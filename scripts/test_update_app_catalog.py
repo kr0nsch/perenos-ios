@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from contextlib import redirect_stderr
+from datetime import datetime, timedelta, timezone
 from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
@@ -26,6 +27,64 @@ def response(*apps):
 
 
 class CatalogUpdateTests(unittest.TestCase):
+    def test_discovery_reads_russian_feeds_independently(self):
+        new_apps = {"feed": {
+            "id": {"label": updater.NEW_APPS_URL},
+            "entry": [{"id": {"attributes": {"im:id": "123"}}}],
+        }}
+        foreign = {"feed": {"country": "us", "results": [{"id": "456"}]}}
+        with (redirect_stderr(StringIO()),
+              patch.object(updater, "get", side_effect=[json.dumps(new_apps).encode(), json.dumps(foreign).encode()])):
+            self.assertEqual({123}, updater.discover_ids())
+
+    def test_discovery_requires_a_live_card_then_two_separated_misses(self):
+        seed = snapshot(candidate(1, "Known", storefronts={"ru": True}))
+        listed = {"trackId": 1}
+        new_app = {"trackId": 2, "trackName": "New app", "bundleId": "example.new", "version": "1.1"}
+        unrelated = {"trackId": 3, "trackName": "iPad app", "bundleId": "example.ipad",
+                     "supportedDevices": ["iPad-iPad"]}
+        start = datetime(2026, 12, 3, 10, 0, tzinfo=timezone.utc)
+
+        with patch.object(updater, "lookup_batch", return_value={1: listed, 2: new_app, 3: unrelated}):
+            found = updater.refresh(seed, None, "2026-12-03", {2, 3, 4}, start)
+        self.assertEqual([1], [app["appId"] for app in found["apps"]])
+        self.assertEqual([2], [app["appId"] for app in found["observedApps"]])
+        found = updater.read_catalog(json.dumps(found).encode())
+
+        with patch.object(updater, "lookup_batch", return_value={1: listed}) as lookup:
+            missing = updater.refresh(seed, found, "2026-12-03", set(), start + timedelta(minutes=30))
+            early_retry = updater.refresh(seed, missing, "2026-12-03", set(), start + timedelta(minutes=31))
+            confirmed = updater.refresh(seed, early_retry, "2026-12-03", set(), start + timedelta(minutes=60))
+        lookup.assert_called_with([1, 2])
+        self.assertEqual([1], [app["appId"] for app in early_retry["apps"]])
+        self.assertEqual([2], confirmed["discoveredAppIds"])
+        self.assertEqual([], confirmed["observedApps"])
+        discovered = confirmed["apps"][1]
+        self.assertEqual((2, "1.1", {"ru": False}), (discovered["appId"], discovered["version"], discovered["storefronts"]))
+
+        with patch.object(updater, "lookup_batch", return_value={1: listed, 2: new_app}):
+            returned = updater.refresh(seed, confirmed, "2026-12-03", set(), start + timedelta(minutes=90))
+        self.assertEqual([2], returned["discoveredAppIds"])
+        self.assertTrue(returned["apps"][1]["storefronts"]["ru"])
+
+    def test_failed_refresh_retains_confirmed_discoveries_and_observations(self):
+        seed = snapshot(candidate(1, "Seed"), candidate(3, "New maintained ID"))
+        observed = candidate(4, "Observed", storefronts={"ru": True},
+                             lastSeenInFeed="2026-11-25T10:00:00+00:00", lastSeenInRussia="2026-11-25T10:00:00+00:00")
+        previous = snapshot(candidate(1, "Seed"), candidate(2, "Discovered"), checked="2026-11-25")
+        previous.update(discoveredAppIds=[2], observedApps=[observed])
+        with tempfile.TemporaryDirectory() as directory:
+            seed_path = Path(directory) / "seed.json"
+            output = Path(directory) / "catalog.json"
+            updater.write_catalog(seed_path, seed)
+            with (redirect_stderr(StringIO()), patch.object(updater, "SEED", seed_path),
+                  patch.object(updater, "get", side_effect=[json.dumps(previous).encode(), b"invalid"])):
+                self.assertEqual(1, updater.update(output))
+            retained = updater.read_catalog(output.read_bytes())
+        self.assertEqual({1, 2, 3}, {app["appId"] for app in retained["apps"]})
+        self.assertEqual([2], retained["discoveredAppIds"])
+        self.assertEqual([observed], retained["observedApps"])
+
     def test_refresh_preserves_metadata_and_only_checks_maintained_candidates(self):
         curated = candidate(1, "Curated name", bundleId="old.app", alias="Local alias", externalVersionId="123")
         historical = candidate(1, "Old name", bundleId="old.app", version="1.2", minimumOSVersion="15.0")

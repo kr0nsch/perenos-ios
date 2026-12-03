@@ -23,7 +23,7 @@ on:
       - "scripts/*app_catalog.py"
       - ".github/workflows/pages.yml"
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "5,35 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -51,7 +51,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           status=0
-          python3 scripts/update_app_catalog.py --output artifacts/site/catalog/russian-app-catalog.json || status=$?
+          python3 scripts/update_app_catalog.py --discover --output artifacts/site/catalog/russian-app-catalog.json || status=$?
           case "$status" in
             0) ;;
             1) echo "::warning::Catalog refresh failed. Publishing the preserved catalog." ;;

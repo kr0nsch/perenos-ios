@@ -5,21 +5,26 @@ import json
 import sys
 import tempfile
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "catalog" / "russian-app-catalog.json"
 PUBLISHED_URL = "https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.json"
 LOOKUP_URL = "https://itunes.apple.com/lookup"
+NEW_APPS_URL = "https://itunes.apple.com/ru/rss/newapplications/limit=100/json"
+TOP_FREE_APPS_URL = "https://rss.marketingtools.apple.com/api/v2/ru/apps/top-free/100/apps.json"
 BATCH_SIZE = 100
 # Apple documents an approximate limit of 20 calls per minute.
 LOOKUP_INTERVAL = 3.2
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 MAX_APPS = 5000
+MAX_OBSERVED_APPS = 1000
+OBSERVATION_WINDOW = timedelta(days=14)
+CONFIRMATION_INTERVAL = timedelta(minutes=20)
 MAX_INTEGER = 2**63 - 1
 APPLE_FIELDS = {
     "bundleId": "bundleId",
@@ -51,15 +56,8 @@ def positive_integer(value: object) -> int | None:
     return value if type(value) is int and 0 < value <= MAX_INTEGER else None
 
 
-def read_catalog(body: bytes) -> dict:
-    catalog = json.loads(body)
-    if (not isinstance(catalog, dict) or type(catalog.get("schemaVersion")) is not int
-            or catalog["schemaVersion"] != 1 or not isinstance(catalog.get("lastChecked"), str)):
-        raise ValueError("Invalid catalog header")
-    if date.fromisoformat(catalog["lastChecked"]).isoformat() != catalog["lastChecked"]:
-        raise ValueError("Invalid catalog check date")
-    apps = catalog.get("apps")
-    if not isinstance(apps, list) or not 1 <= len(apps) <= MAX_APPS:
+def read_app_ids(apps: list, minimum: int, maximum: int) -> set[int]:
+    if not isinstance(apps, list) or not minimum <= len(apps) <= maximum:
         raise ValueError("Invalid catalog app count")
 
     ids = set()
@@ -78,6 +76,39 @@ def read_catalog(body: bytes) -> dict:
         app.pop("evidence", None)
         if app.pop("metadataStorefront", "ru") != "ru":
             app.pop("metadataChecked", None)
+    return ids
+
+
+def observation_time(value: object) -> datetime:
+    if not isinstance(value, str):
+        raise ValueError("Missing observation timestamp")
+    parsed = datetime.fromisoformat(value)
+    if parsed.utcoffset() != timedelta(0):
+        raise ValueError("Observation timestamp must be in UTC")
+    return parsed
+
+
+def read_catalog(body: bytes) -> dict:
+    catalog = json.loads(body)
+    if (not isinstance(catalog, dict) or type(catalog.get("schemaVersion")) is not int
+            or catalog["schemaVersion"] != 1 or not isinstance(catalog.get("lastChecked"), str)):
+        raise ValueError("Invalid catalog header")
+    if date.fromisoformat(catalog["lastChecked"]).isoformat() != catalog["lastChecked"]:
+        raise ValueError("Invalid catalog check date")
+    apps = catalog.get("apps")
+    ids = read_app_ids(apps, 1, MAX_APPS)
+    observed = catalog.get("observedApps", [])
+    if ids & read_app_ids(observed, 0, MAX_OBSERVED_APPS):
+        raise ValueError("Observation already exists in the catalog")
+    for app in observed:
+        observation_time(app.get("lastSeenInFeed"))
+        last_seen = observation_time(app.get("lastSeenInRussia"))
+        if "firstMissingInRussia" in app and observation_time(app["firstMissingInRussia"]) <= last_seen:
+            raise ValueError("Missing timestamp predates a live observation")
+    discovered = catalog.get("discoveredAppIds", [])
+    if (not isinstance(discovered, list) or any(type(app_id) is not int or app_id not in ids for app_id in discovered)
+            or len(discovered) != len(set(discovered))):
+        raise ValueError("Invalid list of discovered IDs")
     catalog.pop("source", None)
     catalog["summary"] = summarize(apps)
     return catalog
@@ -106,6 +137,8 @@ def merge_candidates(seed: dict, previous: dict | None) -> dict[int, dict]:
             if value is not None and (app.get(key) is None or prefer_previous_metadata):
                 app[key] = value
         apps[app_id] = app
+    for app_id in (previous or {}).get("discoveredAppIds", []):
+        apps.setdefault(app_id, dict(previous_apps[app_id]))
     return apps
 
 
@@ -131,28 +164,101 @@ def lookup_batch(app_ids: list[int]) -> dict[int, dict]:
     return matches
 
 
-def refresh(seed: dict, previous: dict | None, checked: str) -> dict:
-    apps = merge_candidates(seed, previous)
-    ids = sorted(apps)
+def discover_ids() -> set[int]:
+    found = set()
+    for url in (NEW_APPS_URL, TOP_FREE_APPS_URL):
+        try:
+            feed = json.loads(get(url))["feed"]
+            if url == NEW_APPS_URL:
+                if not urlsplit(feed["id"]["label"]).path.startswith("/ru/"):
+                    raise ValueError("Unexpected storefront in the new apps feed")
+                items = [item["id"]["attributes"]["im:id"] for item in feed["entry"]]
+            else:
+                if feed["country"] != "ru":
+                    raise ValueError("Unexpected storefront in the top free apps feed")
+                items = [item["id"] for item in feed["results"]]
+            ids = {app_id for value in items if (app_id := positive_integer(value)) is not None}
+            if not ids:
+                raise ValueError("The feed contains no valid app IDs")
+            found.update(ids)
+            print(f"Found {len(ids)} IDs in {url}.")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"::warning::Could not read the Russian App Store feed {url}: {exc}", file=sys.stderr)
+    return found
+
+
+def update_metadata(app: dict, item: dict, checked: str) -> None:
+    for source, field in APPLE_FIELDS.items():
+        if isinstance(value := item.get(source), str) and value.strip():
+            app[field] = value.strip()
+    if (size := positive_integer(item.get("fileSizeBytes"))) is not None:
+        app["sizeBytes"] = size
+    app["metadataChecked"] = checked
+
+
+def refresh(seed: dict, previous: dict | None, checked: str, feed_ids=(), now: datetime | None = None) -> dict:
+    previous = previous or {}
+    now = (now or datetime.now(timezone.utc)).replace(microsecond=0)
+    timestamp = now.isoformat(timespec="seconds")
+    apps = merge_candidates(seed, previous or None)
+    discovered = set(previous.get("discoveredAppIds", [])) - {app["appId"] for app in seed["apps"]}
+    observed = {app["appId"]: dict(app) for app in previous.get("observedApps", [])
+                if app["appId"] not in apps and observation_time(app["lastSeenInFeed"]) >= now - OBSERVATION_WINDOW}
+    new_ids = set(feed_ids) - apps.keys()
+    ids = sorted(set(apps) | set(observed) | new_ids)
     matches = {}
     for start in range(0, len(ids), BATCH_SIZE):
         if start:
             time.sleep(LOOKUP_INTERVAL)
         matches.update(lookup_batch(ids[start:start + BATCH_SIZE]))
-    if not matches and any(app.get("storefronts", {}).get("ru") for app in apps.values()):
+    previously_listed = {app_id for app_id, app in apps.items() if app["storefronts"]["ru"]}
+    if previously_listed and not (matches.keys() & previously_listed):
         raise ValueError("Apple returned no results for any previously listed candidate in Russia")
 
     for app_id, app in apps.items():
         item = matches.get(app_id)
         app["storefronts"] = {"ru": item is not None}
-        if item is None:
-            continue
-        for source, field in APPLE_FIELDS.items():
-            if isinstance(value := item.get(source), str) and value.strip():
-                app[field] = value.strip()
-        if (size := positive_integer(item.get("fileSizeBytes"))) is not None:
-            app["sizeBytes"] = size
-        app["metadataChecked"] = checked
+        if item is not None:
+            update_metadata(app, item, checked)
+
+    for app_id in sorted(new_ids | observed.keys()):
+        record = observed.get(app_id)
+        item = matches.get(app_id)
+        if item is not None:
+            if record is None:
+                name = item.get("trackName")
+                bundle_id = item.get("bundleId")
+                if not isinstance(name, str) or not name.strip() or not isinstance(bundle_id, str) or not bundle_id.strip():
+                    continue
+                devices = item.get("supportedDevices")
+                if isinstance(devices, list) and devices and not any(
+                        isinstance(device, str) and device.startswith("iPhone") for device in devices):
+                    continue
+                released = item.get("releaseDate")
+                if isinstance(released, str) and date.fromisoformat(released[:10]) > now.date():
+                    continue
+                record = {
+                    "appId": app_id, "name": name.strip(), "family": name.strip(), "category": "other",
+                    "appStoreUrl": f"https://apps.apple.com/ru/app/id{app_id}",
+                    "storefronts": {"ru": True}, "lastSeenInFeed": timestamp,
+                }
+                observed[app_id] = record
+            update_metadata(record, item, checked)
+            record["lastSeenInRussia"] = timestamp
+            record.pop("firstMissingInRussia", None)
+        elif record is not None and now > observation_time(record["lastSeenInRussia"]):
+            missing_since = observation_time(record.setdefault("firstMissingInRussia", timestamp))
+            if now - missing_since >= CONFIRMATION_INTERVAL and len(apps) < MAX_APPS:
+                discovered.add(app_id)
+                apps[app_id] = {
+                    **{key: value for key, value in record.items()
+                       if key not in ("lastSeenInFeed", "firstMissingInRussia")},
+                    "storefronts": {"ru": False},
+                }
+                del observed[app_id]
+                continue
+        if record is not None and app_id in new_ids:
+            record["lastSeenInFeed"] = timestamp
 
     refreshed = list(apps.values())
     return {
@@ -160,6 +266,8 @@ def refresh(seed: dict, previous: dict | None, checked: str) -> dict:
         "lastChecked": checked,
         "summary": summarize(refreshed),
         "apps": refreshed,
+        "observedApps": sorted(observed.values(), key=lambda app: app["lastSeenInFeed"], reverse=True)[:MAX_OBSERVED_APPS],
+        "discoveredAppIds": sorted(discovered),
     }
 
 
@@ -179,37 +287,51 @@ def write_catalog(path: Path, catalog: dict) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def update(output: Path) -> int:
+def update(output: Path, discover: bool = False) -> int:
     try:
         if output.resolve() == SEED.resolve():
             raise ValueError("Choose a separate output path for the refreshed catalog")
         seed = read_catalog(SEED.read_bytes())
         previous = read_published_catalog()
-        same_candidates = previous is not None and (
-            {app["appId"] for app in previous["apps"]} == {app["appId"] for app in seed["apps"]}
-        )
         fallback = seed
-        if same_candidates and previous["lastChecked"] >= seed["lastChecked"]:
-            apps = list(merge_candidates(seed, previous).values())
-            fallback = {**seed, "lastChecked": previous["lastChecked"], "apps": apps, "summary": summarize(apps)}
+        if previous is not None:
+            merged = merge_candidates(seed, previous)
+            seed_ids = {app["appId"] for app in seed["apps"]}
+            discovered = set(previous.get("discoveredAppIds", [])) - seed_ids
+            same_candidates = merged.keys() == {app["appId"] for app in previous["apps"]}
+            if same_candidates and previous["lastChecked"] >= seed["lastChecked"]:
+                apps = list(merged.values())
+                fallback = {**seed, "lastChecked": previous["lastChecked"], "apps": apps, "summary": summarize(apps)}
+            elif discovered:
+                apps = [*seed["apps"], *(merged[app_id] for app_id in sorted(discovered))]
+                fallback = {**seed, "apps": apps, "summary": summarize(apps)}
+            if "discoveredAppIds" in previous:
+                fallback["discoveredAppIds"] = sorted(discovered)
+            if "observedApps" in previous:
+                fallback["observedApps"] = [app for app in previous["observedApps"] if app["appId"] not in merged]
         write_catalog(output, fallback)
     except (OSError, ValueError) as exc:
         print(f"Cannot establish a catalog snapshot: {exc}", file=sys.stderr)
         return 2
 
     try:
-        checked = datetime.now(timezone.utc).date().isoformat()
-        catalog = refresh(seed, previous, checked)
+        now = datetime.now(timezone.utc)
+        checked = now.date().isoformat()
+        catalog = refresh(seed, previous, checked, discover_ids() if discover else (), now)
         write_catalog(output, catalog)
     except (OSError, ValueError) as exc:
         print(f"Catalog refresh failed; publishing the saved snapshot: {exc}", file=sys.stderr)
         return 1
 
     print(f"Checked {len(catalog['apps'])} Russian App Store candidates on {checked}.")
+    print(f"Tracking {len(catalog['observedApps'])} additional Russian App Store IDs; "
+          f"{len(catalog['discoveredAppIds'])} discoveries in the published catalog.")
     return 0
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    sys.exit(update(parser.parse_args().output))
+    parser.add_argument("--discover", action="store_true", help="Follow new and popular iPhone apps in Russia")
+    args = parser.parse_args()
+    sys.exit(update(args.output, discover=args.discover))

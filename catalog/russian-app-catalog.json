@@ -13469,12 +13469,30 @@
       "storefronts": {
         "ru": false
       }
+    },
+    {
+      "appId": 6833381573,
+      "name": "СберЗвук (Мой поток)",
+      "family": "СберЗвук",
+      "alias": "Мой поток",
+      "category": "Видео и музыка",
+      "ecosystem": "sber",
+      "origin": "russian",
+      "developer": "Stephen Wright",
+      "storefronts": {
+        "ru": false
+      },
+      "minimumOSVersion": "17.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6833381573",
+      "appStoreName": "Мой поток: бесконечная музыка",
+      "appStoreCategory": "Music",
+      "metadataChecked": "2026-12-03"
     }
   ],
   "summary": {
-    "candidates": 732,
+    "candidates": 733,
     "currentlyListedInRussia": 259,
-    "notListedInRussia": 473
+    "notListedInRussia": 474
   },
   "license": "GPL-3.0"
 }

@@ -13448,11 +13448,32 @@
       "storefronts": {
         "ru": false
       }
+    },
+    {
+      "appId": 6469694058,
+      "bundleId": "ru.mobile.timob",
+      "name": "Т-Мобайл (TIMOB: sim, call recorder)",
+      "family": "Т-Мобайл",
+      "alias": "TIMOB: sim, call recorder",
+      "category": "Сервисы",
+      "ecosystem": "t-bank",
+      "origin": "russian",
+      "developer": "T-MOB, LLC",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "4.9.1",
+      "minimumOSVersion": "16.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/timob-sim-call-recorder/id6469694058",
+      "appStoreName": "TIMOB: sim, call recorder",
+      "appStoreCategory": "Utilities",
+      "sizeBytes": 268778496,
+      "metadataChecked": "2026-12-03"
     }
   ],
   "summary": {
-    "candidates": 731,
-    "currentlyListedInRussia": 258,
+    "candidates": 732,
+    "currentlyListedInRussia": 259,
     "notListedInRussia": 473
   },
   "license": "GPL-3.0"

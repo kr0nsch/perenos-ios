@@ -11,8 +11,12 @@ public sealed class RussianServiceCatalogTests
     public void EmbeddedCatalogHasUniqueServicesIncludingClones()
     {
         var apps = RussianServiceCatalog.LoadDefault();
+        using var source = ReadCatalogSource();
+        var summary = source.RootElement.GetProperty("summary");
 
-        Assert.Equal(731, apps.Count);
+        Assert.Equal(summary.GetProperty("candidates").GetInt32(), apps.Count);
+        Assert.Equal(summary.GetProperty("currentlyListedInRussia").GetInt32(), apps.Count(app => app.ListedInRussia));
+        Assert.Equal(summary.GetProperty("notListedInRussia").GetInt32(), apps.Count(app => !app.ListedInRussia));
         Assert.Equal(apps.Count, apps.Select(app => app.AppId).Distinct().Count());
         Assert.All(apps, app =>
         {
@@ -65,8 +69,7 @@ public sealed class RussianServiceCatalogTests
         try
         {
             var path = Path.Combine(directory, "catalog.json");
-            using var seed = JsonDocument.Parse(File.ReadAllText(Path.Combine(
-                TestPaths.RepositoryRoot, "catalog", "russian-app-catalog.json")));
+            using var seed = ReadCatalogSource();
             var seedDate = DateOnly.ParseExact(
                 seed.RootElement.GetProperty("lastChecked").GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
             var publishedDate = seedDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -121,6 +124,9 @@ public sealed class RussianServiceCatalogTests
             Directory.Delete(directory, recursive: true);
         }
     }
+
+    private static JsonDocument ReadCatalogSource() => JsonDocument.Parse(File.ReadAllText(
+        Path.Combine(TestPaths.RepositoryRoot, "catalog", "russian-app-catalog.json")));
 
     private sealed class CatalogHandler : HttpMessageHandler
     {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastChecked": "2026-12-02",
+  "lastChecked": "2026-12-03",
   "scope": "Known App Store IDs checked in Russia. A false Russian storefront flag records no result on the check date.",
   "appleLookup": "https://itunes.apple.com/lookup?id=<ids>&country=ru&entity=software&limit=200",
   "apps": [
@@ -40,7 +40,7 @@
       "appStoreName": "1Password: Password Manager",
       "appStoreCategory": "Productivity",
       "sizeBytes": 426901504,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1200838800,
@@ -61,7 +61,7 @@
       "appStoreName": "24ТВ: кино, сериалы и мультики",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 136876032,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 481627348,
@@ -82,7 +82,7 @@
       "appStoreName": "2ГИС: карты, навигатор, друзья",
       "appStoreCategory": "Navigation",
       "sizeBytes": 478894080,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1047223162,
@@ -103,7 +103,7 @@
       "appStoreName": "AdGuard: Блокировщик рекламы",
       "appStoreCategory": "Utilities",
       "sizeBytes": 87035904,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 469337564,
@@ -124,7 +124,7 @@
       "appStoreName": "Adobe Acrobat Reader: Edit PDF",
       "appStoreCategory": "Business",
       "sizeBytes": 613167104,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1051937863,
@@ -145,7 +145,7 @@
       "appStoreName": "Adobe Express: Create Anything",
       "appStoreCategory": "Graphics & Design",
       "sizeBytes": 229362688,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1199564834,
@@ -166,7 +166,7 @@
       "appStoreName": "Adobe Scan: сканер PDF",
       "appStoreCategory": "Business",
       "sizeBytes": 460423168,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 481082197,
@@ -187,7 +187,7 @@
       "appStoreName": "Adobe Sign",
       "appStoreCategory": "Business",
       "sizeBytes": 146343936,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1516453498,
@@ -208,7 +208,7 @@
       "appStoreName": "AliExpress - ваш маркетплейс",
       "appStoreCategory": "Shopping",
       "sizeBytes": 283309056,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 695094274,
@@ -229,7 +229,7 @@
       "appStoreName": "Amediateka－кино и сериалы в HD",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 212731904,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1600529900,
@@ -267,7 +267,7 @@
       "appStoreName": "AmneziaWG",
       "appStoreCategory": "Utilities",
       "sizeBytes": 35256320,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1128315486,
@@ -288,7 +288,7 @@
       "appStoreName": "amoCRM 2.0",
       "appStoreCategory": "Business",
       "sizeBytes": 187821056,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6762059195,
@@ -343,7 +343,7 @@
       "appStoreName": "Atoy",
       "appStoreCategory": "Utilities",
       "sizeBytes": 140316672,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6449184793,
@@ -364,7 +364,7 @@
       "appStoreName": "Aскона: Товары для дома и сна",
       "appStoreCategory": "Shopping",
       "sizeBytes": 104875008,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 561683423,
@@ -385,7 +385,7 @@
       "appStoreName": "Bitrix24",
       "appStoreCategory": "Business",
       "sizeBytes": 273393664,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 675033630,
@@ -406,7 +406,7 @@
       "appStoreName": "Bolt: Закажи поездку",
       "appStoreCategory": "Travel",
       "sizeBytes": 214028288,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 672150402,
@@ -444,7 +444,7 @@
       "appStoreName": "Boosty: контент-платформа",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 266122240,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1229016807,
@@ -482,7 +482,7 @@
       "appStoreName": "CamScanner - Сканер документов",
       "appStoreCategory": "Productivity",
       "sizeBytes": 403735552,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1500855883,
@@ -503,7 +503,7 @@
       "appStoreName": "CapCut: редактор видео и фото",
       "appStoreCategory": "Photo & Video",
       "sizeBytes": 859035648,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6448311069,
@@ -541,7 +541,7 @@
       "appStoreName": "Chatzone",
       "appStoreCategory": "Business",
       "sizeBytes": 85615616,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 535886823,
@@ -556,13 +556,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "158.0.8127.86",
+      "version": "159.0.8154.57",
       "minimumOSVersion": "18.0",
       "appStoreUrl": "https://apps.apple.com/app/id535886823",
       "appStoreName": "Chrome – браузер от Google",
       "appStoreCategory": "Utilities",
-      "sizeBytes": 427476992,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 438189056,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6744321968,
@@ -583,7 +583,7 @@
       "appStoreName": "Clash Mi",
       "appStoreCategory": "Utilities",
       "sizeBytes": 126297088,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 529479190,
@@ -655,7 +655,7 @@
       "appStoreName": "CloudTips: чаевые картой",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 48587776,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1596885549,
@@ -676,7 +676,7 @@
       "appStoreName": "CLPRIME Медицинская экосистема",
       "appStoreCategory": "Medical",
       "sizeBytes": 67706880,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6737597349,
@@ -697,7 +697,7 @@
       "appStoreName": "DeepSeek - AI Ассистент",
       "appStoreCategory": "Productivity",
       "sizeBytes": 79087616,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6744725017,
@@ -718,7 +718,7 @@
       "appStoreName": "DefaultVPN",
       "appStoreCategory": "Utilities",
       "sizeBytes": 87110656,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6477600291,
@@ -756,7 +756,7 @@
       "appStoreName": "DNS-SHOP",
       "appStoreCategory": "Shopping",
       "sizeBytes": 214576128,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 327630330,
@@ -777,7 +777,7 @@
       "appStoreName": "Dropbox: Облачное хранилище",
       "appStoreCategory": "Productivity",
       "sizeBytes": 241075200,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1207581673,
@@ -798,7 +798,7 @@
       "appStoreName": "Duffy - Steps Complication",
       "appStoreCategory": "Health & Fitness",
       "sizeBytes": 10597376,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 570060128,
@@ -819,7 +819,7 @@
       "appStoreName": "Duolingo – языки и шахматы",
       "appStoreCategory": "Education",
       "sizeBytes": 513746944,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6758136708,
@@ -840,7 +840,7 @@
       "appStoreName": "E-passport Mobile",
       "appStoreCategory": "Utilities",
       "sizeBytes": 295881728,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1634765737,
@@ -878,7 +878,7 @@
       "appStoreName": "Facebook",
       "appStoreCategory": "Social Networking",
       "sizeBytes": 570117120,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1438528886,
@@ -899,7 +899,7 @@
       "appStoreName": "Fasten Russia: Заказ такси",
       "appStoreCategory": "Travel",
       "sizeBytes": 456333312,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 989804926,
@@ -920,7 +920,7 @@
       "appStoreName": "Firefox приватный браузер",
       "appStoreCategory": "Utilities",
       "sizeBytes": 390139904,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1460007771,
@@ -941,7 +941,7 @@
       "appStoreName": "Fix Price: доставка, самовывоз",
       "appStoreCategory": "Shopping",
       "sizeBytes": 141784064,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1091700242,
@@ -962,7 +962,7 @@
       "appStoreName": "Gboard – Google Клавиатура",
       "appStoreCategory": "Utilities",
       "sizeBytes": 86777856,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6775435476,
@@ -975,7 +975,7 @@
       "origin": "unclear",
       "developer": "Smart It Services SIA",
       "storefronts": {
-        "ru": true
+        "ru": false
       },
       "version": "2.0",
       "minimumOSVersion": "15.6",
@@ -1021,7 +1021,7 @@
       "appStoreName": "Gloria Jeans — магазин одежды",
       "appStoreCategory": "Shopping",
       "sizeBytes": 128004096,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 422689480,
@@ -1036,13 +1036,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "6.0.261109",
+      "version": "6.0.261116",
       "minimumOSVersion": "18.0",
       "appStoreUrl": "https://apps.apple.com/app/id422689480",
       "appStoreName": "Gmail – почта от Google",
       "appStoreCategory": "Productivity",
-      "sizeBytes": 764000256,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 756443136,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 284815942,
@@ -1063,7 +1063,7 @@
       "appStoreName": "Google",
       "appStoreCategory": "Utilities",
       "sizeBytes": 513229824,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 388497605,
@@ -1084,7 +1084,7 @@
       "appStoreName": "Google Authenticator",
       "appStoreCategory": "Utilities",
       "sizeBytes": 45135872,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 507874739,
@@ -1099,13 +1099,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "4.2645.41004",
+      "version": "4.2646.41001",
       "minimumOSVersion": "17.0",
       "appStoreUrl": "https://apps.apple.com/app/id507874739",
       "appStoreName": "Google Drive – хранилище",
       "appStoreCategory": "Productivity",
-      "sizeBytes": 475195392,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 476018688,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1150085200,
@@ -1126,7 +1126,7 @@
       "appStoreName": "Google Family Link",
       "appStoreCategory": "Utilities",
       "sizeBytes": 199538688,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6477489729,
@@ -1158,13 +1158,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "5.13.1",
+      "version": "5.14",
       "minimumOSVersion": "16.4",
       "appStoreUrl": "https://apps.apple.com/app/id462638897",
       "appStoreName": "Google Health (Fitbit)",
       "appStoreCategory": "Health & Fitness",
-      "sizeBytes": 434493440,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 443046912,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1096918571,
@@ -1185,7 +1185,7 @@
       "appStoreName": "Google Meet",
       "appStoreCategory": "Social Networking",
       "sizeBytes": 644733952,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 746894884,
@@ -1206,7 +1206,7 @@
       "appStoreName": "Google TV: фильмы и сериалы",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 73864192,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 842842640,
@@ -1221,13 +1221,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "1.2026.47103",
+      "version": "1.2026.48103",
       "minimumOSVersion": "17.0",
       "appStoreUrl": "https://apps.apple.com/app/id842842640",
       "appStoreName": "Google Документы",
       "appStoreCategory": "Productivity",
-      "sizeBytes": 420158464,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 482949120,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 585027354,
@@ -1248,7 +1248,7 @@
       "appStoreName": "Google Карты",
       "appStoreCategory": "Navigation",
       "sizeBytes": 481981440,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 414706506,
@@ -1269,7 +1269,7 @@
       "appStoreName": "Google Переводчик",
       "appStoreCategory": "Reference",
       "sizeBytes": 275954688,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 879478102,
@@ -1284,13 +1284,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "1.2026.47103",
+      "version": "1.2026.48101",
       "minimumOSVersion": "17.0",
       "appStoreUrl": "https://apps.apple.com/app/id879478102",
       "appStoreName": "Google Презентации",
       "appStoreCategory": "Productivity",
-      "sizeBytes": 452176896,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 463212544,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 842849113,
@@ -1305,13 +1305,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "1.2026.47101",
+      "version": "1.2026.48101",
       "minimumOSVersion": "17.0",
       "appStoreUrl": "https://apps.apple.com/app/id842849113",
       "appStoreName": "Google Таблицы",
       "appStoreCategory": "Productivity",
-      "sizeBytes": 429811712,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 438422528,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 962194608,
@@ -1332,7 +1332,7 @@
       "appStoreName": "Google Фото",
       "appStoreCategory": "Photo & Video",
       "sizeBytes": 404043776,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6670324846,
@@ -1466,13 +1466,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "26.45",
+      "version": "26.46",
       "minimumOSVersion": "17.0",
       "appStoreUrl": "https://apps.apple.com/app/id502838820",
       "appStoreName": "hh: поиск работы",
       "appStoreCategory": "Business",
-      "sizeBytes": 266206208,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 267312128,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6754330991,
@@ -1510,7 +1510,7 @@
       "appStoreName": "Hoff: Мебель и товары для дома",
       "appStoreCategory": "Shopping",
       "sizeBytes": 158915584,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6739699059,
@@ -1531,7 +1531,7 @@
       "appStoreName": "Honor Connect",
       "appStoreCategory": "Utilities",
       "sizeBytes": 151639040,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1640493591,
@@ -1552,7 +1552,7 @@
       "appStoreName": "Honor Health",
       "appStoreCategory": "Lifestyle",
       "sizeBytes": 400700416,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6738859278,
@@ -1573,7 +1573,7 @@
       "appStoreName": "HUAWEI Audio Connect",
       "appStoreCategory": "Utilities",
       "sizeBytes": 222398464,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1325481372,
@@ -1594,7 +1594,7 @@
       "appStoreName": "HUAWEI Health",
       "appStoreCategory": "Health & Fitness",
       "sizeBytes": 735856640,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1516785397,
@@ -1694,13 +1694,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "457.0.0",
+      "version": "457.1",
       "minimumOSVersion": "16.3",
       "appStoreUrl": "https://apps.apple.com/app/id389801252",
       "appStoreName": "Instagram",
       "appStoreCategory": "Photo & Video",
-      "sizeBytes": 729354240,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 729489408,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1538601072,
@@ -1721,7 +1721,7 @@
       "appStoreName": "INVITRO — здоровье и анализы",
       "appStoreCategory": "Medical",
       "sizeBytes": 87028736,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1497875223,
@@ -1742,7 +1742,7 @@
       "appStoreName": "kari: обувь и аксессуары",
       "appStoreCategory": "Shopping",
       "sizeBytes": 112484352,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6472431552,
@@ -1763,7 +1763,7 @@
       "appStoreName": "Karing",
       "appStoreCategory": "Utilities",
       "sizeBytes": 176173056,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1413650865,
@@ -1801,7 +1801,7 @@
       "appStoreName": "Lamoda: мода, красота, дом",
       "appStoreCategory": "Shopping",
       "sizeBytes": 375914496,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 878783582,
@@ -1822,7 +1822,7 @@
       "appStoreName": "Lightroom: редактор фото/видео",
       "appStoreCategory": "Photo & Video",
       "sizeBytes": 377143296,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1349402658,
@@ -1877,7 +1877,7 @@
       "appStoreName": "maxim ru: заказ такси доставка",
       "appStoreCategory": "Travel",
       "sizeBytes": 58310656,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1438144202,
@@ -1898,7 +1898,7 @@
       "appStoreName": "MetaMask крипто и Web3-кошелек",
       "appStoreCategory": "Finance",
       "sizeBytes": 228997120,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1114726642,
@@ -1919,7 +1919,7 @@
       "appStoreName": "METRO-продукты на дом и акции",
       "appStoreCategory": "Shopping",
       "sizeBytes": 216543232,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1493500777,
@@ -1940,7 +1940,7 @@
       "appStoreName": "Mi Fitness (Xiaomi Wear Lite)",
       "appStoreCategory": "Health & Fitness",
       "sizeBytes": 721988608,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 983156458,
@@ -1961,7 +1961,7 @@
       "appStoreName": "Microsoft Authenticator",
       "appStoreCategory": "Productivity",
       "sizeBytes": 240940032,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1503463881,
@@ -2016,7 +2016,7 @@
       "appStoreName": "Microsoft Edge",
       "appStoreCategory": "Utilities",
       "sizeBytes": 391411712,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 586683407,
@@ -2037,7 +2037,7 @@
       "appStoreName": "Microsoft Excel",
       "appStoreCategory": "Productivity",
       "sizeBytes": 477075456,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 477537958,
@@ -2058,7 +2058,7 @@
       "appStoreName": "Microsoft OneDrive",
       "appStoreCategory": "Productivity",
       "sizeBytes": 374320128,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 410395246,
@@ -2079,7 +2079,7 @@
       "appStoreName": "Microsoft OneNote",
       "appStoreCategory": "Productivity",
       "sizeBytes": 449412096,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 951937596,
@@ -2100,7 +2100,7 @@
       "appStoreName": "Microsoft Outlook",
       "appStoreCategory": "Productivity",
       "sizeBytes": 528475136,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 929738808,
@@ -2121,7 +2121,7 @@
       "appStoreName": "Microsoft Power BI",
       "appStoreCategory": "Business",
       "sizeBytes": 229312512,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 586449534,
@@ -2142,7 +2142,7 @@
       "appStoreName": "Microsoft PowerPoint",
       "appStoreCategory": "Productivity",
       "sizeBytes": 501318656,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1091505266,
@@ -2157,13 +2157,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "6.3.0",
+      "version": "6.4.0",
       "minimumOSVersion": "18.6",
       "appStoreUrl": "https://apps.apple.com/app/id1091505266",
       "appStoreName": "Microsoft SharePoint",
       "appStoreCategory": "Productivity",
-      "sizeBytes": 91515904,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 93252608,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 911813648,
@@ -2184,7 +2184,7 @@
       "appStoreName": "Microsoft SwiftKey AI Keyboard",
       "appStoreCategory": "Utilities",
       "sizeBytes": 182258688,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1113153706,
@@ -2199,13 +2199,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "8.21.1",
+      "version": "8.21.2",
       "minimumOSVersion": "17.0",
       "appStoreUrl": "https://apps.apple.com/app/id1113153706",
       "appStoreName": "Microsoft Teams",
       "appStoreCategory": "Business",
-      "sizeBytes": 566716416,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 566724608,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1212616790,
@@ -2226,7 +2226,7 @@
       "appStoreName": "Microsoft To Do",
       "appStoreCategory": "Productivity",
       "sizeBytes": 170481664,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 586447913,
@@ -2241,13 +2241,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "2.116.2",
+      "version": "2.116.3",
       "minimumOSVersion": "26.0",
       "appStoreUrl": "https://apps.apple.com/app/id586447913",
       "appStoreName": "Microsoft Word",
       "appStoreCategory": "Productivity",
-      "sizeBytes": 576094208,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 576143360,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6474323148,
@@ -2285,7 +2285,7 @@
       "appStoreName": "MX Player - Video Player",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 164085760,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1519034860,
@@ -2306,7 +2306,7 @@
       "appStoreName": "My BMW",
       "appStoreCategory": "Travel",
       "sizeBytes": 545178624,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6738113127,
@@ -2327,7 +2327,7 @@
       "appStoreName": "Netcraze",
       "appStoreCategory": "Utilities",
       "sizeBytes": 60035072,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1482920931,
@@ -2348,7 +2348,7 @@
       "appStoreName": "O'STIN - Магазин Модной Одежды",
       "appStoreCategory": "Shopping",
       "sizeBytes": 190830592,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 448868000,
@@ -2386,7 +2386,7 @@
       "appStoreName": "OpenVPN Connect",
       "appStoreCategory": "Utilities",
       "sizeBytes": 34900992,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6745182892,
@@ -2401,13 +2401,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "19.45.0",
+      "version": "19.46.0",
       "minimumOSVersion": "15.0",
       "appStoreUrl": "https://apps.apple.com/app/id6745182892",
       "appStoreName": "Ozon fresh",
       "appStoreCategory": "Food & Drink",
-      "sizeBytes": 431731712,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 430707712,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6498711171,
@@ -2428,7 +2428,7 @@
       "appStoreName": "Ozon Job",
       "appStoreCategory": "Business",
       "sizeBytes": 371090432,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6753204673,
@@ -2449,7 +2449,7 @@
       "appStoreName": "Ozon Profit",
       "appStoreCategory": "Lifestyle",
       "sizeBytes": 256700416,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1501167158,
@@ -2470,7 +2470,7 @@
       "appStoreName": "Ozon Seller: для продавцов",
       "appStoreCategory": "Business",
       "sizeBytes": 612152320,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 959592459,
@@ -2491,7 +2491,7 @@
       "appStoreName": "Ozon Travel: Отели, Авиа и ЖД",
       "appStoreCategory": "Travel",
       "sizeBytes": 366007296,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1629869891,
@@ -2512,7 +2512,7 @@
       "appStoreName": "Ozon Банк",
       "appStoreCategory": "Finance",
       "sizeBytes": 264566784,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6458101936,
@@ -2533,7 +2533,7 @@
       "appStoreName": "Ozon Курьер Экспресс",
       "appStoreCategory": "Lifestyle",
       "sizeBytes": 468050944,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6745216294,
@@ -2554,7 +2554,7 @@
       "appStoreName": "Ozon Селект: брендовые товары",
       "appStoreCategory": "Shopping",
       "sizeBytes": 420201472,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 407804998,
@@ -2575,7 +2575,7 @@
       "appStoreName": "OZON: товары, одежда, билеты",
       "appStoreCategory": "Shopping",
       "sizeBytes": 440289280,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1142473931,
@@ -2596,7 +2596,7 @@
       "appStoreName": "Pass2U Wallet - Add Store Card",
       "appStoreCategory": "Shopping",
       "sizeBytes": 75745280,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1668000334,
@@ -2617,7 +2617,7 @@
       "appStoreName": "Perplexity — ИИ-поиск и чат",
       "appStoreCategory": "Productivity",
       "sizeBytes": 199614464,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1640247254,
@@ -2632,13 +2632,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "2.0.48",
+      "version": "2.0.49",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id1640247254",
       "appStoreName": "Persona.aero",
       "appStoreCategory": "Travel",
-      "sizeBytes": 87076864,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 82573312,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6449881964,
@@ -2659,7 +2659,7 @@
       "appStoreName": "Phoenix Pass",
       "appStoreCategory": "Travel",
       "sizeBytes": 153632768,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 919087726,
@@ -2680,7 +2680,7 @@
       "appStoreName": "Photomath",
       "appStoreCategory": "Education",
       "sizeBytes": 31383552,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 331975235,
@@ -2701,7 +2701,7 @@
       "appStoreName": "Photoshop Express-Фоторедактор",
       "appStoreCategory": "Photo & Video",
       "sizeBytes": 432231424,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 587366035,
@@ -2716,13 +2716,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "31.2.2",
+      "version": "31.2.3",
       "minimumOSVersion": "15.0",
       "appStoreUrl": "https://apps.apple.com/app/id587366035",
       "appStoreName": "Picsart AI Фото Видео Редактор",
       "appStoreCategory": "Photo & Video",
-      "sizeBytes": 297458688,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 299019264,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 576773404,
@@ -2743,7 +2743,7 @@
       "appStoreName": "Ping - network utility",
       "appStoreCategory": "Utilities",
       "sizeBytes": 7313408,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 429047995,
@@ -2758,13 +2758,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "14.45",
+      "version": "14.46",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id429047995",
       "appStoreName": "Pinterest",
       "appStoreCategory": "Lifestyle",
-      "sizeBytes": 434330624,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 502133760,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 410896080,
@@ -2785,7 +2785,7 @@
       "appStoreName": "PlayStation App",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 129239040,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6742818619,
@@ -2806,7 +2806,7 @@
       "appStoreName": "Poizon (ДЭВУ) - Официальное",
       "appStoreCategory": "Shopping",
       "sizeBytes": 149470208,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1334187043,
@@ -2872,13 +2872,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "9.5.0",
+      "version": "9.5.1",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id1436192460",
       "appStoreName": "PS Remote Play",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 19737600,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1437192340,
@@ -2899,7 +2899,7 @@
       "appStoreName": "QR-Bonus",
       "appStoreCategory": "Shopping",
       "sizeBytes": 59790336,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 382617920,
@@ -2920,7 +2920,7 @@
       "appStoreName": "Rakuten Viber Messenger",
       "appStoreCategory": "Social Networking",
       "sizeBytes": 472977408,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 929775122,
@@ -2958,7 +2958,7 @@
       "appStoreName": "RBT.ru магазин бытовой техники",
       "appStoreCategory": "Shopping",
       "sizeBytes": 135174144,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1064216828,
@@ -2973,13 +2973,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "2026.48.0",
+      "version": "2026.48.1",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id1064216828",
       "appStoreName": "Reddit",
       "appStoreCategory": "News",
-      "sizeBytes": 498865152,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 499024896,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 640073731,
@@ -2994,13 +2994,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "3.57.1",
-      "minimumOSVersion": "13.0",
+      "version": "3.57.2",
+      "minimumOSVersion": "15.0",
       "appStoreUrl": "https://apps.apple.com/app/id640073731",
       "appStoreName": "Rendez-Vous – магазин",
       "appStoreCategory": "Shopping",
-      "sizeBytes": 224185344,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 222472192,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1474384585,
@@ -3021,7 +3021,7 @@
       "appStoreName": "restore: техника и электроника",
       "appStoreCategory": "Shopping",
       "sizeBytes": 146721792,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6499539433,
@@ -3042,7 +3042,7 @@
       "appStoreName": "RetroArch",
       "appStoreCategory": "Games",
       "sizeBytes": 683190272,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 431946152,
@@ -3057,13 +3057,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "2.748.1526",
+      "version": "2.749.1425",
       "minimumOSVersion": "14.0",
       "appStoreUrl": "https://apps.apple.com/app/id431946152",
       "appStoreName": "Roblox",
       "appStoreCategory": "Games",
-      "sizeBytes": 228336640,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 230982656,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6798219417,
@@ -3084,7 +3084,7 @@
       "appStoreName": "Room Assist",
       "appStoreCategory": "Finance",
       "sizeBytes": 164503552,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1074266177,
@@ -3105,7 +3105,7 @@
       "appStoreName": "Rostic's: Еда доставка, акции",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 130103296,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6801144026,
@@ -3245,7 +3245,7 @@
       "appStoreName": "Samsung Galaxy Buds",
       "appStoreCategory": "Utilities",
       "sizeBytes": 120168448,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1117312500,
@@ -3266,7 +3266,7 @@
       "appStoreName": "Samsung Galaxy Fit (Gear Fit)",
       "appStoreCategory": "Utilities",
       "sizeBytes": 120227840,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1117310635,
@@ -3287,7 +3287,7 @@
       "appStoreName": "Samsung Galaxy Watch (Gear S)",
       "appStoreCategory": "Utilities",
       "sizeBytes": 264451072,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1224541484,
@@ -3308,7 +3308,7 @@
       "appStoreName": "Samsung Health",
       "appStoreCategory": "Health & Fitness",
       "sizeBytes": 167650304,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 284993459,
@@ -3329,7 +3329,7 @@
       "appStoreName": "Shazam",
       "appStoreCategory": "Music",
       "sizeBytes": 58779648,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 874139669,
@@ -3350,7 +3350,7 @@
       "appStoreName": "Signal — приватный мессенджер",
       "appStoreCategory": "Social Networking",
       "sizeBytes": 254272512,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6766530710,
@@ -3388,7 +3388,7 @@
       "appStoreName": "SmartThings",
       "appStoreCategory": "Lifestyle",
       "sizeBytes": 929586176,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 447188370,
@@ -3403,13 +3403,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "14.33.1.0",
+      "version": "14.35.0.56",
       "minimumOSVersion": "15.0",
       "appStoreUrl": "https://apps.apple.com/app/id447188370",
       "appStoreName": "Snapchat: чат с друзьями",
       "appStoreCategory": "Photo & Video",
-      "sizeBytes": 438914048,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 440173568,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 439438619,
@@ -3430,7 +3430,7 @@
       "appStoreName": "Snapseed: фоторедактор, камера",
       "appStoreCategory": "Photo & Video",
       "sizeBytes": 261725184,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 997102246,
@@ -3485,7 +3485,7 @@
       "appStoreName": "Steam Chat",
       "appStoreCategory": "Social Networking",
       "sizeBytes": 38172672,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1246969117,
@@ -3506,7 +3506,7 @@
       "appStoreName": "Steam Link",
       "appStoreCategory": "Games",
       "sizeBytes": 45675520,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 495369748,
@@ -3527,7 +3527,7 @@
       "appStoreName": "Steam Mobile",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 44588032,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6450534064,
@@ -3565,7 +3565,7 @@
       "appStoreName": "t2. Новый уровень",
       "appStoreCategory": "Utilities",
       "sizeBytes": 188573696,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 686449807,
@@ -3586,7 +3586,7 @@
       "appStoreName": "Telegram Messenger",
       "appStoreCategory": "Social Networking",
       "sizeBytes": 275175424,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6446901002,
@@ -3607,7 +3607,7 @@
       "appStoreName": "Threads",
       "appStoreCategory": "Social Networking",
       "sizeBytes": 270683136,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 835599320,
@@ -3628,7 +3628,7 @@
       "appStoreName": "TikTok(ТикТок)",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 1146268672,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1288339409,
@@ -3649,7 +3649,7 @@
       "appStoreName": "Trust: Кошелёк криптовалют",
       "appStoreCategory": "Finance",
       "sizeBytes": 274748416,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 460177396,
@@ -3670,7 +3670,7 @@
       "appStoreName": "Twitch: прямые трансляции",
       "appStoreCategory": "Photo & Video",
       "sizeBytes": 501400576,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6745342698,
@@ -3691,7 +3691,7 @@
       "appStoreName": "uBlock Origin Lite",
       "appStoreCategory": "Utilities",
       "sizeBytes": 52390912,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1659652420,
@@ -3882,7 +3882,7 @@
       "appStoreName": "VLC media player",
       "appStoreCategory": "Photo & Video",
       "sizeBytes": 70411264,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 588013838,
@@ -3903,7 +3903,7 @@
       "appStoreName": "VSCO: Редактор фото и видео",
       "appStoreCategory": "Photo & Video",
       "sizeBytes": 268270592,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6744530604,
@@ -3935,13 +3935,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "26.47.73",
+      "version": "26.47.74",
       "minimumOSVersion": "15.5",
       "appStoreUrl": "https://apps.apple.com/app/id1386412985",
       "appStoreName": "WhatsApp Business",
       "appStoreCategory": "Business",
-      "sizeBytes": 450993152,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 451009536,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 310633997,
@@ -3956,13 +3956,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "26.47.73",
+      "version": "26.47.74",
       "minimumOSVersion": "15.5",
       "appStoreUrl": "https://apps.apple.com/app/id310633997",
       "appStoreName": "WhatsApp",
       "appStoreCategory": "Social Networking",
-      "sizeBytes": 439051264,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 439092224,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1418412616,
@@ -3983,7 +3983,7 @@
       "appStoreName": "Whoosh — аренда самокатов",
       "appStoreCategory": "Lifestyle",
       "sizeBytes": 428242944,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1523682319,
@@ -4004,7 +4004,7 @@
       "appStoreName": "Widgetsmith",
       "appStoreCategory": "Productivity",
       "sizeBytes": 198638592,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 597880187,
@@ -4019,13 +4019,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "7.9.2000",
+      "version": "7.9.2001",
       "minimumOSVersion": "15.0",
       "appStoreUrl": "https://apps.apple.com/app/id597880187",
       "appStoreName": "WILDBERRIES",
       "appStoreCategory": "Shopping",
-      "sizeBytes": 790965248,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 791088128,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 714464092,
@@ -4046,7 +4046,7 @@
       "appStoreName": "Windows App Mobile",
       "appStoreCategory": "Business",
       "sizeBytes": 208699392,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1294366633,
@@ -4067,7 +4067,7 @@
       "appStoreName": "Wink Кино - Сериалы и Фильмы",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 133063680,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6472437731,
@@ -4105,7 +4105,7 @@
       "appStoreName": "WireGuard",
       "appStoreCategory": "Utilities",
       "sizeBytes": 4705280,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 333903271,
@@ -4126,7 +4126,7 @@
       "appStoreName": "X",
       "appStoreCategory": "News",
       "sizeBytes": 775477248,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 736179781,
@@ -4147,7 +4147,7 @@
       "appStoreName": "XBOX",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 103291904,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1644855869,
@@ -4168,7 +4168,7 @@
       "appStoreName": "Xiaomi Earbuds",
       "appStoreCategory": "Utilities",
       "sizeBytes": 162425856,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 871741640,
@@ -4206,7 +4206,7 @@
       "appStoreName": "YouTube",
       "appStoreCategory": "Photo & Video",
       "sizeBytes": 405013504,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1017492454,
@@ -4227,7 +4227,7 @@
       "appStoreName": "YouTube Music - музыка и клипы",
       "appStoreCategory": "Music",
       "sizeBytes": 307606528,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 936971630,
@@ -4248,7 +4248,7 @@
       "appStoreName": "YouTube Детям",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 222974976,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6448745076,
@@ -4286,7 +4286,7 @@
       "appStoreName": "Zarina — одежда и аксессуары",
       "appStoreCategory": "Shopping",
       "sizeBytes": 65085440,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6802238031,
@@ -4307,7 +4307,7 @@
       "appStoreName": "ZooDelivery",
       "appStoreCategory": "Games",
       "sizeBytes": 131164160,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 546505307,
@@ -4328,7 +4328,7 @@
       "appStoreName": "Zoom Workplace",
       "appStoreCategory": "Business",
       "sizeBytes": 489327616,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1553926438,
@@ -4468,7 +4468,7 @@
       "appStoreName": "АВК Гид",
       "appStoreCategory": "Business",
       "sizeBytes": 202894336,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1269267649,
@@ -4540,7 +4540,7 @@
       "appStoreName": "Азбука вкуса",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 173850624,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1668947265,
@@ -4691,13 +4691,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "26.32.0",
+      "version": "26.33.0",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id6621272550",
       "appStoreName": "Алиса AI: Нейросеть Яндекса",
       "appStoreCategory": "Productivity",
-      "sizeBytes": 241363968,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 241288192,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1581753846,
@@ -4718,7 +4718,7 @@
       "appStoreName": "Алкотека",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 88143872,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6796619816,
@@ -4739,7 +4739,7 @@
       "appStoreName": "Алмазная Миля",
       "appStoreCategory": "Travel",
       "sizeBytes": 94014464,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 353127685,
@@ -5355,7 +5355,7 @@
       "appStoreName": "Аптека Апрель - заказ лекарств",
       "appStoreCategory": "Medical",
       "sizeBytes": 161027072,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1449742070,
@@ -5376,7 +5376,7 @@
       "appStoreName": "Атол Плюс",
       "appStoreCategory": "Shopping",
       "sizeBytes": 43044864,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6756371742,
@@ -5714,13 +5714,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "5.52.5",
+      "version": "5.52.6",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id569251594",
       "appStoreName": "билайн",
       "appStoreCategory": "Utilities",
       "sizeBytes": 377927680,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1433896011,
@@ -5860,7 +5860,7 @@
       "appStoreName": "Бристоль – сеть магазинов",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 264797184,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1257821028,
@@ -5875,13 +5875,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "11.13.1",
+      "version": "11.14.0",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id1257821028",
       "appStoreName": "БУРГЕР КИНГ - акции, доставка",
       "appStoreCategory": "Food & Drink",
-      "sizeBytes": 141807616,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 142313472,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1504330345,
@@ -6022,7 +6022,7 @@
       "appStoreName": "Вкусно — и точка: еда и акции",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 208008192,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6472266488,
@@ -6054,13 +6054,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "1.67.0",
+      "version": "1.68.0",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id6478118390",
       "appStoreName": "Вози Ozon",
       "appStoreCategory": "Business",
-      "sizeBytes": 377142272,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 379311104,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 963087214,
@@ -6081,7 +6081,7 @@
       "appStoreName": "ВсеИнструменты.ру",
       "appStoreCategory": "Shopping",
       "sizeBytes": 141205504,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1478264893,
@@ -6748,7 +6748,7 @@
       "appStoreName": "Госключ",
       "appStoreCategory": "Business",
       "sizeBytes": 85569536,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1367959794,
@@ -6769,7 +6769,7 @@
       "appStoreName": "Госуслуги",
       "appStoreCategory": "Productivity",
       "sizeBytes": 631828480,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1567511367,
@@ -6790,7 +6790,7 @@
       "appStoreName": "Госуслуги Авто",
       "appStoreCategory": "Business",
       "sizeBytes": 196472832,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6743647596,
@@ -6811,7 +6811,7 @@
       "appStoreName": "Госуслуги Волонтёр",
       "appStoreCategory": "Utilities",
       "sizeBytes": 47708160,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6444009263,
@@ -6832,7 +6832,7 @@
       "appStoreName": "Госуслуги Карта болельщика",
       "appStoreCategory": "Sports",
       "sizeBytes": 137436160,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1581979387,
@@ -6853,7 +6853,7 @@
       "appStoreName": "Госуслуги Культура",
       "appStoreCategory": "Education",
       "sizeBytes": 221002752,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6670786037,
@@ -6874,7 +6874,7 @@
       "appStoreName": "Госуслуги Моя школа",
       "appStoreCategory": "Education",
       "sizeBytes": 136211456,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1516448015,
@@ -6895,7 +6895,7 @@
       "appStoreName": "Госуслуги Решаем вместе",
       "appStoreCategory": "Utilities",
       "sizeBytes": 81464320,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1616550510,
@@ -6916,7 +6916,7 @@
       "appStoreName": "Госуслуги.Дом",
       "appStoreCategory": "Lifestyle",
       "sizeBytes": 133231616,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6483302566,
@@ -6954,7 +6954,7 @@
       "appStoreName": "Детский магазин «Детский мир»",
       "appStoreCategory": "Shopping",
       "sizeBytes": 244969472,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1343242452,
@@ -6992,7 +6992,7 @@
       "appStoreName": "Дикси: доставка продуктов",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 217137152,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 894649641,
@@ -7007,13 +7007,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "26.23.1",
+      "version": "26.23.2",
       "minimumOSVersion": "18.0",
       "appStoreUrl": "https://apps.apple.com/app/id894649641",
       "appStoreName": "Додо Пицца — доставка еды",
       "appStoreCategory": "Food & Drink",
-      "sizeBytes": 197517312,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 197521408,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1582810683,
@@ -7034,7 +7034,7 @@
       "appStoreName": "Дом с Алисой",
       "appStoreCategory": "Lifestyle",
       "sizeBytes": 172493824,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6754283810,
@@ -7310,7 +7310,7 @@
       "appStoreName": "Здоровье и страхование",
       "appStoreCategory": "Finance",
       "sizeBytes": 120787968,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1187159866,
@@ -7433,7 +7433,7 @@
       "appStoreName": "Золотое Яблоко: скидки и акции",
       "appStoreCategory": "Shopping",
       "sizeBytes": 280335360,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 455705533,
@@ -7448,13 +7448,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "26.12.1",
+      "version": "26.12.2",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id455705533",
       "appStoreName": "Иви: фильмы и сериалы",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 279254016,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1435000710,
@@ -7475,7 +7475,7 @@
       "appStoreName": "ИЛЬ ДЕ БОТЭ: косметика и духи",
       "appStoreCategory": "Shopping",
       "sizeBytes": 233131008,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6744680809,
@@ -7581,7 +7581,7 @@
       "appStoreName": "Квартплата+ оплата ЖКХ онлайн",
       "appStoreCategory": "Finance",
       "sizeBytes": 56819712,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 477718890,
@@ -7602,7 +7602,7 @@
       "appStoreName": "Кинопоиск－фильмы，сериалы，спорт",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 461478912,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1062550132,
@@ -7623,7 +7623,7 @@
       "appStoreName": "КИОН Музыка: песни, подкасты",
       "appStoreCategory": "Music",
       "sizeBytes": 306472960,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1451612172,
@@ -7644,7 +7644,7 @@
       "appStoreName": "КИОН – оригинальный кинотеатр",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 412049408,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6759156206,
@@ -7659,13 +7659,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "1.4.6",
+      "version": "1.4.7",
       "minimumOSVersion": "14.0",
       "appStoreUrl": "https://apps.apple.com/app/id6759156206",
       "appStoreName": "Корпоративный кабинет Бизнеса",
       "appStoreCategory": "Business",
-      "sizeBytes": 92698624,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 94328832,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 933816701,
@@ -7686,7 +7686,7 @@
       "appStoreName": "Красное&Белое - скидки и акции",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 146025472,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1665129691,
@@ -7707,7 +7707,7 @@
       "appStoreName": "КРД БИЛЕТ",
       "appStoreCategory": "Travel",
       "sizeBytes": 44000256,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6472707378,
@@ -7830,7 +7830,7 @@
       "appStoreName": "Лемана ПРО: товары для дома",
       "appStoreCategory": "Shopping",
       "sizeBytes": 264085504,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1435905858,
@@ -7970,7 +7970,7 @@
       "appStoreName": "Личный кабинет предпринимателя",
       "appStoreCategory": "Business",
       "sizeBytes": 38106112,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6740571593,
@@ -8042,7 +8042,7 @@
       "appStoreName": "ЛЭТУАЛЬ: косметика, парфюмерия",
       "appStoreCategory": "Shopping",
       "sizeBytes": 254435328,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1329931637,
@@ -8063,7 +8063,7 @@
       "appStoreName": "М.Видео: онлайн-маркетплейс",
       "appStoreCategory": "Shopping",
       "sizeBytes": 195233792,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 881463973,
@@ -8078,13 +8078,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "8.131.0",
+      "version": "8.133.0",
       "minimumOSVersion": "15.0",
       "appStoreUrl": "https://apps.apple.com/app/id881463973",
       "appStoreName": "Магнит: акции и доставка",
       "appStoreCategory": "Food & Drink",
-      "sizeBytes": 710195200,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 730196992,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1467719381,
@@ -8122,7 +8122,7 @@
       "appStoreName": "Мегамаркет: Доставка товаров",
       "appStoreCategory": "Shopping",
       "sizeBytes": 228427776,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 778681735,
@@ -8143,7 +8143,7 @@
       "appStoreName": "МегаФон",
       "appStoreCategory": "Utilities",
       "sizeBytes": 142423040,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1591602076,
@@ -8164,7 +8164,7 @@
       "appStoreName": "МедТочка – запись к врачу",
       "appStoreCategory": "Medical",
       "sizeBytes": 156433408,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6467386775,
@@ -8321,7 +8321,7 @@
       "appStoreName": "Мой АШАН доставка продуктов",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 138468352,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1121518319,
@@ -8342,7 +8342,7 @@
       "appStoreName": "Мой Дом - Электронный Город",
       "appStoreCategory": "Productivity",
       "sizeBytes": 338131968,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 799358248,
@@ -8414,7 +8414,7 @@
       "appStoreName": "Мой ЗСД",
       "appStoreCategory": "Travel",
       "sizeBytes": 22714368,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 598556821,
@@ -8452,7 +8452,7 @@
       "appStoreName": "Мой МТС",
       "appStoreCategory": "Productivity",
       "sizeBytes": 601477120,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1437518854,
@@ -8473,7 +8473,7 @@
       "appStoreName": "Мой налог",
       "appStoreCategory": "Business",
       "sizeBytes": 138313728,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1481827466,
@@ -8596,7 +8596,7 @@
       "appStoreName": "Налоги ФЛ",
       "appStoreCategory": "Finance",
       "sizeBytes": 49623040,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1292190302,
@@ -8719,7 +8719,7 @@
       "appStoreName": "О'КЕЙ Гипермаркеты и доставка",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 61060096,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 696551382,
@@ -8774,7 +8774,7 @@
       "appStoreName": "Общайтесь и играйте с Discord",
       "appStoreCategory": "Social Networking",
       "sizeBytes": 249206784,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6760170997,
@@ -8874,13 +8874,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "4.4.0",
+      "version": "4.4.1",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id1052681694",
       "appStoreName": "Перекресток доставка продуктов",
       "appStoreCategory": "Food & Drink",
-      "sizeBytes": 391825408,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 392292352,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1246154462,
@@ -8901,7 +8901,7 @@
       "appStoreName": "Петрович: для стройки, ремонта",
       "appStoreCategory": "Shopping",
       "sizeBytes": 107823104,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6751321043,
@@ -9058,7 +9058,7 @@
       "appStoreName": "Почта России",
       "appStoreCategory": "Shopping",
       "sizeBytes": 309884928,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1438554015,
@@ -9232,7 +9232,7 @@
       "appStoreName": "Пункт Ozon",
       "appStoreCategory": "Business",
       "sizeBytes": 207262720,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1622633822,
@@ -9253,7 +9253,7 @@
       "appStoreName": "Пятёрочка: доставка продуктов",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 340487168,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1295021523,
@@ -9268,13 +9268,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "4.96.2",
+      "version": "4.96.3",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id1295021523",
       "appStoreName": "Райффайзен Бизнес Россия",
       "appStoreCategory": "Business",
-      "sizeBytes": 370751488,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 370800640,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1557442849,
@@ -9295,7 +9295,7 @@
       "appStoreName": "Райффайзен Инвестиции — брокер",
       "appStoreCategory": "Finance",
       "sizeBytes": 186850304,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 557857165,
@@ -9316,7 +9316,7 @@
       "appStoreName": "Райффайзен Онлайн Банк Россия",
       "appStoreCategory": "Finance",
       "sizeBytes": 496563200,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1195015982,
@@ -9779,7 +9779,7 @@
       "appStoreName": "Самокат: доставка продуктов",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 187485184,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1212049348,
@@ -10336,7 +10336,7 @@
       "origin": "russian",
       "developer": "Monte Aslanyan",
       "storefronts": {
-        "ru": true
+        "ru": false
       },
       "version": "4.6.0",
       "minimumOSVersion": "16.0",
@@ -10586,7 +10586,7 @@
       "appStoreName": "Свои Плюсы Едадил: кешбэк",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 262590464,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6758650796,
@@ -10658,7 +10658,7 @@
       "appStoreName": "Связь с Windows",
       "appStoreCategory": "Productivity",
       "sizeBytes": 113124352,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1451473917,
@@ -10713,7 +10713,7 @@
       "appStoreName": "СДЭК: Доставка и Шопинг",
       "appStoreCategory": "Shopping",
       "sizeBytes": 131704832,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6443653379,
@@ -10836,7 +10836,7 @@
       "appStoreName": "Ситилаб",
       "appStoreCategory": "Medical",
       "sizeBytes": 48440320,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1528939760,
@@ -10857,7 +10857,7 @@
       "appStoreName": "Ситилинк техника и электроника",
       "appStoreCategory": "Shopping",
       "sizeBytes": 167746560,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1117521209,
@@ -10878,7 +10878,7 @@
       "appStoreName": "Сицилия | Доставка еды",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 146526208,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1526501534,
@@ -10899,7 +10899,7 @@
       "appStoreName": "СМОТРИМ. Россия, ТВ и радио",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 109872128,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1139686197,
@@ -11311,7 +11311,7 @@
       "appStoreName": "Спортмастер: интернет-магазин",
       "appStoreCategory": "Shopping",
       "sizeBytes": 594949120,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 579961527,
@@ -11995,7 +11995,7 @@
       "appStoreName": "Телемост Мессенджер от Яндекса",
       "appStoreCategory": "Social Networking",
       "sizeBytes": 617535488,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6759092552,
@@ -12229,7 +12229,7 @@
       "origin": "unclear",
       "developer": "New river house limited",
       "storefronts": {
-        "ru": true
+        "ru": false
       },
       "version": "1.07",
       "minimumOSVersion": "17.0",
@@ -12237,7 +12237,7 @@
       "appStoreName": "Учимся словам",
       "appStoreCategory": "Education",
       "sizeBytes": 396798976,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1585796093,
@@ -12360,7 +12360,7 @@
       "appStoreName": "ХОЛОДИЛЬНИК.РУ магазин техники",
       "appStoreCategory": "Shopping",
       "sizeBytes": 74947584,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1061008282,
@@ -12500,7 +12500,7 @@
       "appStoreName": "ЦУМ - Интернет-магазин одежды",
       "appStoreCategory": "Shopping",
       "sizeBytes": 177594368,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1519754362,
@@ -12674,7 +12674,7 @@
       "appStoreName": "Чижик - доставка продуктов",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 276118528,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1068124428,
@@ -12712,7 +12712,7 @@
       "appStoreName": "Экстранет Ozon Travel",
       "appStoreCategory": "Travel",
       "sizeBytes": 125147136,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1537760789,
@@ -12733,7 +12733,7 @@
       "appStoreName": "Эльдорадо: онлайн магазин",
       "appStoreCategory": "Shopping",
       "sizeBytes": 107297792,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1535767566,
@@ -12839,7 +12839,7 @@
       "appStoreName": "Юрент: аренда самокатов",
       "appStoreCategory": "Lifestyle",
       "sizeBytes": 230061056,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1632443454,
@@ -12860,7 +12860,7 @@
       "appStoreName": "Я.Путешествия: Отели, ЖД, Авиа",
       "appStoreCategory": "Travel",
       "sizeBytes": 388359168,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 472650686,
@@ -12875,13 +12875,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "700.170.0",
+      "version": "700.170.1",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id472650686",
       "appStoreName": "Яндекс Go: Такси Еда Доставка",
       "appStoreCategory": "Travel",
       "sizeBytes": 706432000,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 957324816,
@@ -12902,7 +12902,7 @@
       "appStoreName": "Яндекс ID – аутентификатор 2FA",
       "appStoreCategory": "Utilities",
       "sizeBytes": 217688064,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1119361771,
@@ -12923,7 +12923,7 @@
       "appStoreName": "Яндекс Афиша: культура, билеты",
       "appStoreCategory": "Entertainment",
       "sizeBytes": 157268992,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 483693909,
@@ -12938,13 +12938,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "26.11.3.881",
+      "version": "26.12.0.3299",
       "minimumOSVersion": "15.0",
       "appStoreUrl": "https://apps.apple.com/app/id483693909",
       "appStoreName": "Яндекс Браузер с Алисой AI",
       "appStoreCategory": "Utilities",
-      "sizeBytes": 373073920,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 375242752,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 553266487,
@@ -12965,7 +12965,7 @@
       "appStoreName": "Яндекс Диск - Хранилище фото",
       "appStoreCategory": "Productivity",
       "sizeBytes": 433288192,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1078986931,
@@ -12986,7 +12986,7 @@
       "appStoreName": "Яндекс Еда: доставка еды",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 352036864,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 963153237,
@@ -13007,7 +13007,7 @@
       "appStoreName": "Яндекс Заправки",
       "appStoreCategory": "Navigation",
       "sizeBytes": 303211520,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6756872255,
@@ -13028,7 +13028,7 @@
       "appStoreName": "Яндекс Интернетометр",
       "appStoreCategory": "Utilities",
       "sizeBytes": 22122496,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 313877526,
@@ -13049,7 +13049,7 @@
       "appStoreName": "Яндекс Карты и Навигатор",
       "appStoreCategory": "Navigation",
       "sizeBytes": 913918976,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1053139327,
@@ -13070,7 +13070,7 @@
       "appStoreName": "Яндекс Клавиатура",
       "appStoreCategory": "Utilities",
       "sizeBytes": 312965120,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6443391664,
@@ -13091,7 +13091,7 @@
       "appStoreName": "Яндекс Книги: читать и слушать",
       "appStoreCategory": "Book",
       "sizeBytes": 242100224,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1515819287,
@@ -13112,7 +13112,7 @@
       "appStoreName": "Яндекс Лавка — заказ продуктов",
       "appStoreCategory": "Food & Drink",
       "sizeBytes": 386446336,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1369890634,
@@ -13133,7 +13133,7 @@
       "appStoreName": "Яндекс Маркет: покупки онлайн",
       "appStoreCategory": "Shopping",
       "sizeBytes": 273977344,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1124487701,
@@ -13171,7 +13171,7 @@
       "appStoreName": "Яндекс Музыка, книги, подкасты",
       "appStoreCategory": "Music",
       "sizeBytes": 313459712,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 474500851,
@@ -13186,13 +13186,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "31.8.0",
+      "version": "31.9.1",
       "minimumOSVersion": "17.0",
       "appStoreUrl": "https://apps.apple.com/app/id474500851",
       "appStoreName": "Яндекс Навигатор – GPS, Пробки",
       "appStoreCategory": "Navigation",
-      "sizeBytes": 955199488,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 903914496,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1020247568,
@@ -13213,7 +13213,7 @@
       "appStoreName": "Яндекс Недвижимость. Квартиры",
       "appStoreCategory": "Lifestyle",
       "sizeBytes": 313003008,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 584291439,
@@ -13234,7 +13234,7 @@
       "appStoreName": "Яндекс Переводчик",
       "appStoreCategory": "Reference",
       "sizeBytes": 217681920,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1041008044,
@@ -13249,13 +13249,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "26.11.30",
+      "version": "26.12.10",
       "minimumOSVersion": "17.0",
       "appStoreUrl": "https://apps.apple.com/app/id1041008044",
       "appStoreName": "Яндекс Погода — Карта осадков",
       "appStoreCategory": "Weather",
-      "sizeBytes": 195300352,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 189963264,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 441785419,
@@ -13276,7 +13276,7 @@
       "appStoreName": "Яндекс Почта",
       "appStoreCategory": "Productivity",
       "sizeBytes": 659982336,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1634422317,
@@ -13314,7 +13314,7 @@
       "appStoreName": "Яндекс Сим",
       "appStoreCategory": "Utilities",
       "sizeBytes": 60686336,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6449738595,
@@ -13329,13 +13329,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "96.23.02",
+      "version": "96.24.03",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/app/id6449738595",
       "appStoreName": "Яндекс Смена: поиск подработки",
       "appStoreCategory": "Business",
-      "sizeBytes": 505996288,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 512340992,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1513175603,
@@ -13356,7 +13356,7 @@
       "appStoreName": "Яндекс Чаевые: на карту по QR",
       "appStoreCategory": "Business",
       "sizeBytes": 49121280,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 387272416,
@@ -13377,7 +13377,7 @@
       "appStoreName": "Яндекс Электрички и ЖД билеты",
       "appStoreCategory": "Travel",
       "sizeBytes": 358714368,
-      "metadataChecked": "2026-12-02"
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 1050704155,
@@ -13392,13 +13392,13 @@
       "storefronts": {
         "ru": true
       },
-      "version": "26.11.3.871",
+      "version": "26.12.0.3303",
       "minimumOSVersion": "15.0",
       "appStoreUrl": "https://apps.apple.com/app/id1050704155",
       "appStoreName": "Яндекс — с Алисой AI",
       "appStoreCategory": "Utilities",
-      "sizeBytes": 407816192,
-      "metadataChecked": "2026-12-02"
+      "sizeBytes": 408296448,
+      "metadataChecked": "2026-12-03"
     },
     {
       "appId": 6812868768,
@@ -13487,12 +13487,1567 @@
       "appStoreName": "Мой поток: бесконечная музыка",
       "appStoreCategory": "Music",
       "metadataChecked": "2026-12-03"
+    },
+    {
+      "appId": 1525373602,
+      "name": "AdGuard VPN – Unlimited & Fast",
+      "family": "AdGuard VPN – Unlimited & Fast",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1525373602"
+    },
+    {
+      "appId": 793096595,
+      "name": "Avast Secureline VPN + Proxy",
+      "family": "Avast Secureline VPN + Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id793096595"
+    },
+    {
+      "appId": 1669263429,
+      "name": "Best Unlimited - Proxy Master",
+      "family": "Best Unlimited - Proxy Master",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1669263429"
+    },
+    {
+      "appId": 1499633482,
+      "name": "Bitdefender VPN: Fast & Secure",
+      "family": "Bitdefender VPN: Fast & Secure",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1499633482"
+    },
+    {
+      "appId": 1634165237,
+      "name": "biubiuVPN : VPN",
+      "family": "biubiuVPN : VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1634165237"
+    },
+    {
+      "appId": 978583103,
+      "name": "Browsec VPN Unlimited Security",
+      "family": "Browsec VPN Unlimited Security",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id978583103"
+    },
+    {
+      "appId": 1423538627,
+      "name": "1.1.1.1: Faster Internet",
+      "family": "Cloudflare WARP",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1423538627",
+      "alias": "1.1.1.1",
+      "developer": "Cloudflare, Inc."
+    },
+    {
+      "appId": 1518220094,
+      "name": "CyberCat VPN:Fast & Secure VPN",
+      "family": "CyberCat VPN:Fast & Secure VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1518220094"
+    },
+    {
+      "appId": 6446501128,
+      "name": "EVPN x Super VPN for iPhone",
+      "family": "EVPN x Super VPN for iPhone",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6446501128"
+    },
+    {
+      "appId": 886492891,
+      "name": "ExpressVPN: VPN Fast Proxy",
+      "family": "ExpressVPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id886492891"
+    },
+    {
+      "appId": 1633624637,
+      "name": "f3 vpn - simple VPN",
+      "family": "f3 vpn - simple VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1633624637"
+    },
+    {
+      "appId": 6474595017,
+      "name": "Fast VPN : Secure & Fast Proxy",
+      "family": "Fast VPN : Secure & Fast Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6474595017"
+    },
+    {
+      "appId": 959012446,
+      "name": "FlyVPN - Secure & Fast",
+      "family": "FlyVPN - Secure & Fast",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id959012446"
+    },
+    {
+      "appId": 1050171910,
+      "name": "Free VPN by Free VPN .org™",
+      "family": "Free VPN by Free VPN .org™",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1050171910"
+    },
+    {
+      "appId": 6503638628,
+      "name": "Free VPN Planet - Secure Proxy",
+      "family": "Free VPN Planet - Secure Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6503638628"
+    },
+    {
+      "appId": 1410235921,
+      "name": "Free VPN Proxy by Planet VPN",
+      "family": "Free VPN Proxy by Planet VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1410235921"
+    },
+    {
+      "appId": 953040671,
+      "name": "hide.me VPN",
+      "family": "hide.me VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id953040671"
+    },
+    {
+      "appId": 903869356,
+      "name": "Hola VPN Privacy & Security",
+      "family": "Hola VPN Privacy & Security",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id903869356"
+    },
+    {
+      "appId": 1513310582,
+      "name": "Hook VPN - Fast & Secure Proxy",
+      "family": "Hook VPN - Fast & Secure Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1513310582"
+    },
+    {
+      "appId": 6451097052,
+      "name": "JumpJumpVPN- Fast & Secure VPN",
+      "family": "JumpJumpVPN- Fast & Secure VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6451097052"
+    },
+    {
+      "appId": 1483965969,
+      "name": "Kiwi VPN Ultimate, VPN Private",
+      "family": "Kiwi VPN Ultimate, VPN Private",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1483965969"
+    },
+    {
+      "appId": 792864867,
+      "name": "Le VPN: Proxy VPN for iPhone",
+      "family": "Le VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id792864867"
+    },
+    {
+      "appId": 1534109007,
+      "name": "Leaf VPN",
+      "family": "Leaf VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1534109007"
+    },
+    {
+      "appId": 1622803257,
+      "name": "Matreshka - VPN planet / proxy",
+      "family": "Matreshka - VPN planet / proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1622803257"
+    },
+    {
+      "appId": 905953485,
+      "name": "Nord VPN: VPN Fast & Secure",
+      "family": "NordVPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id905953485"
+    },
+    {
+      "appId": 1095519285,
+      "name": "Norton Secure VPN - Proxy VPN",
+      "family": "Norton Secure VPN - Proxy VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1095519285"
+    },
+    {
+      "appId": 6478085370,
+      "name": "Onion Browser: VPN & Orbot",
+      "family": "Onion Browser: VPN & Orbot",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6478085370",
+      "developer": "Secure cypher Solutions"
+    },
+    {
+      "appId": 1609461599,
+      "name": "Orbot",
+      "family": "Orbot",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1609461599",
+      "developer": "The Tor Project, Inc"
+    },
+    {
+      "appId": 1532634346,
+      "name": "Ostrich VPN -Fast Proxy Master",
+      "family": "Ostrich VPN -Fast Proxy Master",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1532634346"
+    },
+    {
+      "appId": 6444485605,
+      "name": "Plato VPN: Best New VPN Proxy",
+      "family": "Plato VPN: Best New VPN Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6444485605"
+    },
+    {
+      "appId": 1200692581,
+      "name": "hidemy.name VPN",
+      "family": "hidemy.name VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1200692581"
+    },
+    {
+      "appId": 1437005085,
+      "name": "ProtonVPN - Fast & Secure VPN",
+      "family": "Proton VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1437005085",
+      "alias": "ProtonVPN"
+    },
+    {
+      "appId": 1543358201,
+      "name": "RayVPN Lite: Unlimited Proxy",
+      "family": "RayVPN Lite: Unlimited Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1543358201"
+    },
+    {
+      "appId": 1476245357,
+      "name": "Red Shield VPN",
+      "family": "Red Shield VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1476245357"
+    },
+    {
+      "appId": 6449165591,
+      "name": "Ru VPN: VPN Russia as home",
+      "family": "Ru VPN: VPN Russia as home",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6449165591"
+    },
+    {
+      "appId": 1493328027,
+      "name": "RYN VPN: Secure VPN Master",
+      "family": "RYN VPN: Secure VPN Master",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1493328027"
+    },
+    {
+      "appId": 1244241162,
+      "name": "Secure VPN & Proxy by Snowd",
+      "family": "Secure VPN & Proxy by Snowd",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1244241162"
+    },
+    {
+      "appId": 1411774007,
+      "name": "Snap VPN - Tor Private Browser",
+      "family": "Snap VPN - Tor Private Browser",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1411774007"
+    },
+    {
+      "appId": 1490819262,
+      "name": "Super VPN - Hotspot VPN Master",
+      "family": "Super VPN - Hotspot VPN Master",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1490819262"
+    },
+    {
+      "appId": 633495655,
+      "name": "SurfEasy VPN - WiFi Proxy",
+      "family": "SurfEasy VPN - WiFi Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id633495655"
+    },
+    {
+      "appId": 1661127857,
+      "name": "TOP VPN - Easy Fast Secure",
+      "family": "TOP VPN - Easy Fast Secure",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1661127857"
+    },
+    {
+      "appId": 1177964608,
+      "name": "TOR Browser: OrNET Onion + VPN",
+      "family": "TOR Browser: OrNET Onion + VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1177964608"
+    },
+    {
+      "appId": 991744383,
+      "name": "Touch VPN — Unlimited Proxy",
+      "family": "Touch VPN — Unlimited Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id991744383"
+    },
+    {
+      "appId": 6755807890,
+      "name": "TrustTunnel",
+      "family": "TrustTunnel",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6755807890",
+      "minimumOSVersion": "14.0",
+      "developer": "Adguard Software Limited"
+    },
+    {
+      "appId": 1365309175,
+      "name": "Turbo VPN Private Browser",
+      "family": "Turbo VPN Private Browser",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1365309175"
+    },
+    {
+      "appId": 961073150,
+      "name": "VPN + TOR Browser and Ad Block",
+      "family": "VPN + TOR Browser and Ad Block",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id961073150"
+    },
+    {
+      "appId": 6443951277,
+      "name": "VPN - fast, secure, no limits",
+      "family": "VPN - fast, secure, no limits",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6443951277"
+    },
+    {
+      "appId": 1528940523,
+      "name": "VPN - Free VPN Super ™",
+      "family": "VPN - Free VPN Super ™",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1528940523"
+    },
+    {
+      "appId": 6449695652,
+      "name": "VPN 111: Private, Secure Proxy",
+      "family": "VPN 111: Private, Secure Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6449695652"
+    },
+    {
+      "appId": 1606895095,
+      "name": "VPN App ·",
+      "family": "VPN App ·",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1606895095"
+    },
+    {
+      "appId": 583009522,
+      "name": "VPN by CyberGhost - WiFi Proxy",
+      "family": "VPN by CyberGhost - WiFi Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id583009522"
+    },
+    {
+      "appId": 1252364338,
+      "name": "VPN Easy. Secure proxy",
+      "family": "VPN Easy. Secure proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1252364338"
+    },
+    {
+      "appId": 1626015311,
+      "name": "VPN for privacy | NotVPN",
+      "family": "VPN for privacy | NotVPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1626015311"
+    },
+    {
+      "appId": 6473046576,
+      "name": "VPN FREE Unlimited: Fast Proxy",
+      "family": "VPN FREE Unlimited: Fast Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6473046576"
+    },
+    {
+      "appId": 1467375203,
+      "name": "VPN Hotspot | Best VPN Proxy",
+      "family": "VPN Hotspot | Best VPN Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1467375203"
+    },
+    {
+      "appId": 1373844471,
+      "name": "VPN Lumos: Secure, Fast Proxy",
+      "family": "VPN Lumos: Secure, Fast Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1373844471"
+    },
+    {
+      "appId": 1471664114,
+      "name": "VPN Master Secure VPN proxy",
+      "family": "VPN Master Secure VPN proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1471664114"
+    },
+    {
+      "appId": 1385395001,
+      "name": "VPN One Super Unlimited Proxy",
+      "family": "VPN One Super Unlimited Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1385395001"
+    },
+    {
+      "appId": 1476514140,
+      "name": "VPN Point - Fast & Safe VPN",
+      "family": "VPN Point - Fast & Safe VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1476514140"
+    },
+    {
+      "appId": 1473774730,
+      "name": "VPN PotatoVPN -Fast WiFi Proxy",
+      "family": "VPN PotatoVPN -Fast WiFi Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1473774730"
+    },
+    {
+      "appId": 6454190738,
+      "name": "VPN proxy - TipTop VPN",
+      "family": "VPN proxy - TipTop VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6454190738"
+    },
+    {
+      "appId": 860180339,
+      "name": "VPN Proxy by Seed4.Me VPN",
+      "family": "VPN Proxy by Seed4.Me VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id860180339"
+    },
+    {
+      "appId": 1025707485,
+      "name": "VPN Proxy Master – Unlimited",
+      "family": "VPN Proxy Master – Unlimited",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1025707485"
+    },
+    {
+      "appId": 928941628,
+      "name": "VPN Proxy OvpnSpider",
+      "family": "VPN Proxy OvpnSpider",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id928941628"
+    },
+    {
+      "appId": 6448133226,
+      "name": "VPN Satoshi",
+      "family": "VPN Satoshi",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6448133226"
+    },
+    {
+      "appId": 6461003622,
+      "name": "VPN Snail - Proxy service",
+      "family": "VPN Snail - Proxy service",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6461003622"
+    },
+    {
+      "appId": 1560417890,
+      "name": "VPN Snake super turbo service",
+      "family": "VPN Snake super turbo service",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1560417890"
+    },
+    {
+      "appId": 1391782046,
+      "name": "VPN Surfshark: Unlimited Proxy",
+      "family": "VPN Surfshark: Unlimited Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1391782046"
+    },
+    {
+      "appId": 1091630931,
+      "name": "VPN UK: Fast VPN",
+      "family": "VPN UK: Fast VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1091630931"
+    },
+    {
+      "appId": 694633015,
+      "name": "VPN Unlimited - Turbo Proxy",
+      "family": "VPN Unlimited - Turbo Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id694633015"
+    },
+    {
+      "appId": 1465229429,
+      "name": "VPN · ·",
+      "family": "VPN · ·",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1465229429"
+    },
+    {
+      "appId": 6466136274,
+      "name": "VPN ℗",
+      "family": "VPN ℗",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6466136274"
+    },
+    {
+      "appId": 1221368520,
+      "name": "VPN ™: Wifi Security Unlimited",
+      "family": "VPN ™: Wifi Security Unlimited",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1221368520"
+    },
+    {
+      "appId": 1474675452,
+      "name": "VPN ゜",
+      "family": "VPN ゜",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1474675452"
+    },
+    {
+      "appId": 1446749209,
+      "name": "vpn: super unlimited proxy",
+      "family": "vpn: super unlimited proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1446749209"
+    },
+    {
+      "appId": 1320373866,
+      "name": "VPN`",
+      "family": "VPN`",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1320373866"
+    },
+    {
+      "appId": 1503251395,
+      "name": "VPNIFY - Unlimited VPN",
+      "family": "VPNIFY - Unlimited VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1503251395"
+    },
+    {
+      "appId": 6443781149,
+      "name": "Wirevpn - Secure & Fast VPN",
+      "family": "Wirevpn - Secure & Fast VPN",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6443781149"
+    },
+    {
+      "appId": 1615422104,
+      "name": "Wirevpn-Unlimited vpn Proxy",
+      "family": "Wirevpn-Unlimited vpn Proxy",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1615422104"
+    },
+    {
+      "appId": 1250312807,
+      "name": "X-VPN - Best VPN Proxy master",
+      "family": "X-VPN - Best VPN Proxy master",
+      "category": "VPN и приватность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1250312807"
+    },
+    {
+      "appId": 1537791988,
+      "name": "Ак Барс Лайф 2.0",
+      "family": "Ак Барс Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1537791988",
+      "origin": "russian",
+      "developer": "AK BARS BANK PAO"
+    },
+    {
+      "appId": 1274971646,
+      "name": "Ак Барс Мобильный для бизнеса",
+      "family": "Ак Барс Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1274971646",
+      "origin": "russian",
+      "developer": "AK BARS BANK PAO"
+    },
+    {
+      "appId": 1597945184,
+      "name": "АЭБ Бизнес",
+      "family": "Алмазэргиэнбанк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1597945184",
+      "version": "4.8.4.2",
+      "origin": "russian",
+      "developer": "JSB Almazergienbank"
+    },
+    {
+      "appId": 555970430,
+      "name": "Альфа-Бизнес Мобайл",
+      "family": "Альфа-Бизнес",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id555970430",
+      "origin": "russian",
+      "developer": "AO ALFA-BANK"
+    },
+    {
+      "appId": 6446245031,
+      "name": "Банк Открытие (Elixir)",
+      "family": "Банк Открытие",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6446245031",
+      "origin": "russian",
+      "alias": "Elixir",
+      "developer": "Polorsa UAB"
+    },
+    {
+      "appId": 1628810502,
+      "name": "Банк Открытие (Open Digital Wallet)",
+      "family": "Банк Открытие",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1628810502",
+      "origin": "russian",
+      "alias": "Open Digital Wallet",
+      "developer": "Otkritie Digital Solutions JSC"
+    },
+    {
+      "appId": 731900147,
+      "name": "Мобильный клиент ВТБ",
+      "family": "ВТБ",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id731900147",
+      "origin": "russian",
+      "developer": "VTB Bank (PJSC)"
+    },
+    {
+      "appId": 1478618457,
+      "name": "ВТБ Бизнес Lite",
+      "family": "ВТБ Бизнес",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1478618457",
+      "origin": "russian",
+      "developer": "VTB Bank (PJSC)"
+    },
+    {
+      "appId": 1499803108,
+      "name": "ВТБ Бизнес QR",
+      "family": "ВТБ Бизнес",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1499803108",
+      "origin": "russian",
+      "developer": "VTB Bank (PJSC)"
+    },
+    {
+      "appId": 1617271812,
+      "name": "ВТБ Онлайн (Баланс Онлайн)",
+      "family": "ВТБ Онлайн",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1617271812",
+      "origin": "russian",
+      "alias": "Баланс Онлайн"
+    },
+    {
+      "appId": 497905150,
+      "name": "МТС Банк",
+      "family": "МТС Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id497905150",
+      "origin": "russian",
+      "developer": "MTS-BANK PAO"
+    },
+    {
+      "appId": 1371351465,
+      "name": "Новый МТС Банк",
+      "family": "МТС Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1371351465",
+      "origin": "russian"
+    },
+    {
+      "appId": 1496310298,
+      "name": "МТС Банк Бизнес NEW",
+      "family": "МТС Банк Бизнес",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1496310298",
+      "origin": "russian",
+      "developer": "MTS-BANK PAO"
+    },
+    {
+      "appId": 982430195,
+      "name": "НБД-Банк",
+      "family": "НБД-Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id982430195",
+      "origin": "russian"
+    },
+    {
+      "appId": 1551580245,
+      "name": "НБД-Банк (Мобильная подпись)",
+      "family": "НБД-Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1551580245",
+      "origin": "russian",
+      "alias": "Мобильная подпись"
+    },
+    {
+      "appId": 1339106923,
+      "name": "Почта Банк Бизнес",
+      "family": "Почта Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1339106923",
+      "origin": "russian",
+      "developer": "Pochta Bank PJSC"
+    },
+    {
+      "appId": 1456582336,
+      "name": "Росбанк Малый бизнес",
+      "family": "Росбанк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1456582336",
+      "origin": "russian",
+      "developer": "Rosbank"
+    },
+    {
+      "appId": 1313692875,
+      "name": "Россельхозбанк Бизнес Онлайн",
+      "family": "Россельхозбанк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1313692875",
+      "origin": "russian"
+    },
+    {
+      "appId": 1407713839,
+      "name": "СберKids",
+      "family": "СберKids",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1407713839",
+      "origin": "russian",
+      "alias": "СберКидс"
+    },
+    {
+      "appId": 1313814838,
+      "name": "Сбербанк Идея",
+      "family": "Сбербанк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1313814838",
+      "origin": "russian",
+      "developer": "Сбербанк России"
+    },
+    {
+      "appId": 6446776885,
+      "name": "СберБанк Онлайн (SBOL)",
+      "family": "СберБанк Онлайн",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6446776885",
+      "origin": "russian",
+      "alias": "SBOL",
+      "developer": "LLC Open Digital Solutions"
+    },
+    {
+      "appId": 6443619924,
+      "name": "СберБанк Онлайн (СБОЛ (iOSPlatform))",
+      "family": "СберБанк Онлайн",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6443619924",
+      "origin": "russian",
+      "alias": "СБОЛ (iOSPlatform)",
+      "developer": "iOSPlatform"
+    },
+    {
+      "appId": 899525659,
+      "name": "СберСпасибо",
+      "family": "СберСпасибо",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id899525659",
+      "origin": "russian",
+      "developer": "Сбербанк России"
+    },
+    {
+      "appId": 1490584292,
+      "name": "СберСпасибо Х",
+      "family": "СберСпасибо",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1490584292",
+      "origin": "russian",
+      "developer": "Сбербанк России"
+    },
+    {
+      "appId": 1346445614,
+      "name": "СНГБ Онлайн",
+      "family": "Сургутнефтегазбанк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1346445614",
+      "origin": "russian"
+    },
+    {
+      "appId": 6451046063,
+      "name": "Т-Банк (DocStorage)",
+      "family": "Т-Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6451046063",
+      "origin": "russian",
+      "alias": "DocStorage"
+    },
+    {
+      "appId": 6747030510,
+      "name": "Т-Банк (Flavor InVault)",
+      "family": "Т-Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6747030510",
+      "origin": "russian",
+      "alias": "Flavor InVault"
+    },
+    {
+      "appId": 6743628763,
+      "name": "Т-Банк (Freelance Case)",
+      "family": "Т-Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6743628763",
+      "origin": "russian",
+      "alias": "Freelance Case",
+      "developer": "Vahan Gevorgyan"
+    },
+    {
+      "appId": 6450266172,
+      "name": "Т-Банк (Кстати)",
+      "family": "Т-Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6450266172",
+      "origin": "russian",
+      "alias": "Кстати"
+    },
+    {
+      "appId": 6475807912,
+      "name": "Т-Банк (Т-Помощь)",
+      "family": "Т-Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6475807912",
+      "origin": "russian",
+      "alias": "Т-Помощь"
+    },
+    {
+      "appId": 1556446996,
+      "name": "Тинькофф Подпись",
+      "family": "Т-Банк",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1556446996",
+      "origin": "russian",
+      "developer": "Tinkoff Bank"
+    },
+    {
+      "appId": 1447352042,
+      "name": "Уралсиб Бизнес",
+      "family": "Уралсиб",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1447352042",
+      "origin": "russian",
+      "developer": "УРАЛСИБ (URALSIB)"
+    },
+    {
+      "appId": 1445871345,
+      "name": "Финам Банк для Бизнеса",
+      "family": "Финам",
+      "category": "Банки",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1445871345",
+      "origin": "russian",
+      "developer": "FINAM Bank"
+    },
+    {
+      "appId": 324684580,
+      "name": "Spotify",
+      "family": "Spotify",
+      "category": "Видео и музыка",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id324684580",
+      "alias": "Spotify: Music and Podcasts",
+      "developer": "Spotify"
+    },
+    {
+      "appId": 897446215,
+      "name": "Canva",
+      "family": "Canva",
+      "category": "Дизайн",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id897446215",
+      "developer": "Canva"
+    },
+    {
+      "appId": 880047117,
+      "name": "Angry Birds 2",
+      "family": "Angry Birds 2",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id880047117",
+      "developer": "Rovio Entertainment Oyj"
+    },
+    {
+      "appId": 1432579280,
+      "name": "Angry Birds Dream Blast",
+      "family": "Angry Birds Dream Blast",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1432579280",
+      "developer": "Rovio Entertainment Oyj"
+    },
+    {
+      "appId": 1104911270,
+      "name": "Angry Birds Evolution",
+      "family": "Angry Birds Evolution",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1104911270",
+      "developer": "Rovio Entertainment Oyj"
+    },
+    {
+      "appId": 555936735,
+      "name": "Angry Birds Friends",
+      "family": "Angry Birds Friends",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id555936735",
+      "developer": "Rovio Entertainment Oyj"
+    },
+    {
+      "appId": 1493600877,
+      "name": "Angry Birds Journey",
+      "family": "Angry Birds Journey",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1493600877",
+      "developer": "Rovio Entertainment Oyj"
+    },
+    {
+      "appId": 1146847015,
+      "name": "Angry Birds Match",
+      "family": "Angry Birds Match",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1146847015",
+      "developer": "Rovio Entertainment Oyj"
+    },
+    {
+      "appId": 941438183,
+      "name": "Angry Birds POP!",
+      "family": "Angry Birds POP!",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id941438183",
+      "developer": "Rovio Entertainment Oyj"
+    },
+    {
+      "appId": 869231055,
+      "name": "Angry Birds Transformers",
+      "family": "Angry Birds Transformers",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id869231055",
+      "developer": "Rovio Entertainment Oyj"
+    },
+    {
+      "appId": 545229893,
+      "name": "Bad Piggies",
+      "family": "Bad Piggies",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id545229893",
+      "developer": "Rovio Entertainment Oyj"
+    },
+    {
+      "appId": 576505181,
+      "name": "Ingress",
+      "family": "Ingress",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id576505181",
+      "alias": "Ingress Prime"
+    },
+    {
+      "appId": 1556357398,
+      "name": "Pikmin Bloom",
+      "family": "Pikmin Bloom",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1556357398"
+    },
+    {
+      "appId": 1094591345,
+      "name": "Pokémon GO",
+      "family": "Pokémon GO",
+      "category": "Игры",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1094591345",
+      "alias": "Pokemon GO"
+    },
+    {
+      "appId": 1585936041,
+      "name": "БКС Бизнес",
+      "family": "БКС",
+      "category": "Инвестиции",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1585936041",
+      "origin": "russian",
+      "developer": "FG BCS"
+    },
+    {
+      "appId": 1628119822,
+      "name": "СберИнвестиции (Инвстр)",
+      "family": "СберИнвестиции",
+      "category": "Инвестиции",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1628119822",
+      "origin": "russian",
+      "alias": "Инвстр"
+    },
+    {
+      "appId": 1554633917,
+      "name": "СберИнвестор X",
+      "family": "СберИнвестиции",
+      "category": "Инвестиции",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1554633917",
+      "origin": "russian",
+      "developer": "Сбербанк России"
+    },
+    {
+      "appId": 1436860488,
+      "name": "СберСоветник",
+      "family": "СберИнвестиции",
+      "category": "Инвестиции",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1436860488",
+      "origin": "russian",
+      "developer": "Сбербанк России"
+    },
+    {
+      "appId": 434829194,
+      "name": "Финам Трейд (Инвестиции в акции)",
+      "family": "Финам",
+      "category": "Инвестиции",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id434829194",
+      "origin": "russian",
+      "developer": "FINAM Jsc"
+    },
+    {
+      "appId": 918148289,
+      "name": "Навальный",
+      "family": "Навальный",
+      "category": "Новости",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id918148289"
+    },
+    {
+      "appId": 1042221889,
+      "name": "Настоящее Время",
+      "family": "Настоящее Время",
+      "category": "Новости",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1042221889",
+      "alias": "Current Time",
+      "developer": "RFE/RL, Inc."
+    },
+    {
+      "appId": 1521472502,
+      "name": "Азаттык үналгысы",
+      "family": "Радио Азаттык",
+      "category": "Новости",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1521472502",
+      "developer": "RFE/RL, Inc."
+    },
+    {
+      "appId": 478861937,
+      "name": "Свобода",
+      "family": "Радио Свобода",
+      "category": "Новости",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id478861937",
+      "developer": "RFE/RL, Inc."
+    },
+    {
+      "appId": 578665578,
+      "name": "Threema. The Secure Messenger",
+      "family": "Threema",
+      "category": "Общение",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id578665578",
+      "developer": "Threema GmbH"
+    },
+    {
+      "appId": 1095459556,
+      "name": "Nike",
+      "family": "Nike",
+      "category": "Спорт и здоровье",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1095459556",
+      "developer": "Nike, Inc."
+    },
+    {
+      "appId": 387771637,
+      "name": "Nike Run Club",
+      "family": "Nike Run Club",
+      "category": "Спорт и здоровье",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id387771637",
+      "alias": "NRC",
+      "developer": "Nike, Inc."
+    },
+    {
+      "appId": 301521403,
+      "name": "Nike Training Club",
+      "family": "Nike Training Club",
+      "category": "Спорт и здоровье",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id301521403",
+      "alias": "NTC",
+      "developer": "Nike, Inc."
+    },
+    {
+      "appId": 580243869,
+      "name": "Аэрофлот",
+      "family": "Аэрофлот",
+      "category": "Транспорт",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id580243869",
+      "origin": "russian",
+      "developer": "Aeroflot"
+    },
+    {
+      "appId": 363590051,
+      "name": "Netflix",
+      "family": "Netflix",
+      "category": "Видео и музыка",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id363590051",
+      "developer": "Netflix, Inc."
+    },
+    {
+      "appId": 426826309,
+      "name": "Strava",
+      "family": "Strava",
+      "category": "Спорт и здоровье",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id426826309",
+      "alias": "Strava: Run, Bike, Hike",
+      "developer": "Strava, Inc."
+    },
+    {
+      "appId": 1232780281,
+      "name": "Notion",
+      "family": "Notion",
+      "category": "Продуктивность",
+      "storefronts": {
+        "ru": false
+      },
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1232780281",
+      "developer": "Notion Labs, Incorporated"
     }
   ],
   "summary": {
-    "candidates": 733,
-    "currentlyListedInRussia": 259,
-    "notListedInRussia": 474
+    "candidates": 877,
+    "currentlyListedInRussia": 256,
+    "notListedInRussia": 621
   },
   "license": "GPL-3.0"
 }

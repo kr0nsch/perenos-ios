@@ -13469,11 +13469,91 @@
       "appStoreCategory": "Utilities",
       "sizeBytes": 268778496,
       "metadataChecked": "2026-12-03"
+    },
+    {
+      "appId": 6764045766,
+      "bundleId": "ru.interrao.domres.mobile",
+      "name": "ДомРесурс",
+      "family": "ДомРесурс",
+      "alias": null,
+      "category": "Сервисы",
+      "ecosystem": "other",
+      "origin": "russian",
+      "developer": "SIGMA, LLC",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "1.0.11",
+      "minimumOSVersion": "13.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/%D0%B4%D0%BE%D0%BC%D1%80%D0%B5%D1%81%D1%83%D1%80%D1%81/id6764045766",
+      "appStoreName": "ДомРесурс",
+      "appStoreCategory": "Utilities",
+      "metadataChecked": "2026-12-03"
+    },
+    {
+      "appId": 1132469380,
+      "bundleId": "mapi.nts.su.mobile.app",
+      "name": "Мой NTS",
+      "family": "Мой NTS",
+      "alias": null,
+      "category": "Сервисы",
+      "ecosystem": "other",
+      "origin": "russian",
+      "developer": "NewTelesystems",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "2.2.0",
+      "minimumOSVersion": "15.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/%D0%BC%D0%BE%D0%B9-nts/id1132469380",
+      "appStoreName": "Мой NTS",
+      "appStoreCategory": "Business",
+      "metadataChecked": "2026-12-03"
+    },
+    {
+      "appId": 1329909108,
+      "bundleId": "com.warefly.CheckScan",
+      "name": "ЧекСкан: кэшбэк и скидки",
+      "family": "ЧекСкан: кэшбэк и скидки",
+      "alias": null,
+      "category": "Сервисы",
+      "ecosystem": "other",
+      "origin": "russian",
+      "developer": "CHEKSKAN, OOO",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "5.0.5",
+      "minimumOSVersion": "15.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/%D1%87%D0%B5%D0%BA%D1%81%D0%BA%D0%B0%D0%BD-%D0%BA%D1%8D%D1%88%D0%B1%D1%8D%D0%BA-%D0%B8-%D1%81%D0%BA%D0%B8%D0%B4%D0%BA%D0%B8/id1329909108",
+      "appStoreName": "ЧекСкан: кэшбэк и скидки",
+      "appStoreCategory": "Lifestyle",
+      "metadataChecked": "2026-12-03"
+    },
+    {
+      "appId": 6760909596,
+      "bundleId": "ru.superapp.plus",
+      "name": "Яндекс Плюс",
+      "family": "Яндекс Плюс",
+      "alias": null,
+      "category": "Видео и музыка",
+      "ecosystem": "yandex",
+      "origin": "russian",
+      "developer": "Direct Cursus Computer Systems Trading",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "1.22.0",
+      "minimumOSVersion": "18.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/%D1%8F%D0%BD%D0%B4%D0%B5%D0%BA%D1%81-%D0%BF%D0%BB%D1%8E%D1%81/id6760909596",
+      "appStoreName": "Яндекс Плюс",
+      "appStoreCategory": "Entertainment",
+      "metadataChecked": "2026-12-03"
     }
   ],
   "summary": {
-    "candidates": 732,
-    "currentlyListedInRussia": 259,
+    "candidates": 736,
+    "currentlyListedInRussia": 263,
     "notListedInRussia": 473
   },
   "license": "GPL-3.0"

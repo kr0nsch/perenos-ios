@@ -15144,11 +15144,28 @@
       "appStoreUrl": "https://apps.apple.com/ru/app/id6596777532",
       "minimumOSVersion": "15.0",
       "developer": "Holistic Resilience"
+    },
+    {
+      "appId": 6836889555,
+      "bundleId": "com.alex.petnear",
+      "name": "Вжух от Сбера (Вслед)",
+      "family": "Вжух от Сбера",
+      "alias": "Вслед",
+      "category": "Банки",
+      "ecosystem": "sber",
+      "origin": "russian",
+      "developer": "Alexander Ipatov",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "1.1",
+      "minimumOSVersion": "17.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/%D0%B2%D1%81%D0%BB%D0%B5%D0%B4/id6836889555"
     }
   ],
   "summary": {
-    "candidates": 886,
-    "currentlyListedInRussia": 256,
+    "candidates": 887,
+    "currentlyListedInRussia": 257,
     "notListedInRussia": 630
   },
   "license": "GPL-3.0"

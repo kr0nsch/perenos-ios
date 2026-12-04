@@ -15161,12 +15161,29 @@
       "version": "1.1",
       "minimumOSVersion": "17.0",
       "appStoreUrl": "https://apps.apple.com/ru/app/%D0%B2%D1%81%D0%BB%D0%B5%D0%B4/id6836889555"
+    },
+    {
+      "appId": 1536189561,
+      "bundleId": "ru.uchi.main",
+      "name": "Учи.ру: Учим и учимся читать",
+      "family": "Учи.ру",
+      "alias": null,
+      "category": "Образование",
+      "ecosystem": "other",
+      "origin": "russian",
+      "developer": "Учи.ру, OOO",
+      "storefronts": {
+        "ru": false
+      },
+      "version": "1.98",
+      "minimumOSVersion": "16.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1536189561"
     }
   ],
   "summary": {
-    "candidates": 887,
+    "candidates": 888,
     "currentlyListedInRussia": 257,
-    "notListedInRussia": 630
+    "notListedInRussia": 631
   },
   "license": "GPL-3.0"
 }

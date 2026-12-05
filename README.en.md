@@ -93,7 +93,7 @@ The [downloadable JSON catalog](https://kr0nsch.github.io/perenos-ios/catalog/ru
 
 ## What's new in 1.12
 
-- **Current catalog.** The Russian App Store catalog is refreshed daily. Save a selected IPA to the library directly from the restoration list.
+- **Current catalog.** The catalog is checked automatically against the Russian App Store: checks are scheduled every 30 minutes and when the source list changes. Save a selected IPA to the library directly from the restoration list.
 - **Apple Account session.** The first sign-in persists across app restarts.
 - **Downloads and updates.** Resuming a download keeps the selected build and shows progress. Auto-update waits for sign-in to finish and rechecks the checksum before installing a deferred package.
 
@@ -262,6 +262,8 @@ The solution is split into `Perenos.Core` (USB, Apple and IPA), `Perenos.Present
 [![Star history chart](https://api.star-history.com/svg?repos=kr0nsch/perenos-ios&type=Date)](https://star-history.com/#kr0nsch/perenos-ios&Date)
 
 ## Help and contribute
+
+If Perenos helped you, share [the project](https://github.com/kr0nsch/perenos-ios) with someone who could use it, or give it a star on GitHub. Thank you!
 
 [Report a bug](https://github.com/kr0nsch/perenos-ios/issues/new?template=bug_report.yml) · [Report compatibility](https://github.com/kr0nsch/perenos-ios/issues/new?template=compatibility_report.yml) · [Contributing guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Русский](README.md)
 

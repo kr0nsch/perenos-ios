@@ -15213,12 +15213,30 @@
       "appStoreUrl": "https://apps.apple.com/ru/app/id6812428354",
       "appStoreName": "Yaqin Messenger",
       "appStoreCategory": "Social Networking"
+    },
+    {
+      "appId": 6446581999,
+      "bundleId": "com.svoi.bank",
+      "name": "Свой Банк",
+      "family": "Свой Банк",
+      "alias": null,
+      "category": "Банки",
+      "ecosystem": "other",
+      "origin": "russian",
+      "developer": "SVOI BANK, AO",
+      "storefronts": {
+        "ru": false
+      },
+      "minimumOSVersion": "15.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6446581999",
+      "appStoreName": "Свой Банк",
+      "appStoreCategory": "Finance"
     }
   ],
   "summary": {
-    "candidates": 890,
+    "candidates": 891,
     "currentlyListedInRussia": 257,
-    "notListedInRussia": 633
+    "notListedInRussia": 634
   },
   "license": "GPL-3.0"
 }

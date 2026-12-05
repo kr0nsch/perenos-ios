@@ -15195,12 +15195,30 @@
       "appStoreUrl": "https://apps.apple.com/ru/app/id6841037006",
       "appStoreName": "Oscil — Звуки для фокуса",
       "appStoreCategory": "Productivity"
+    },
+    {
+      "appId": 6812428354,
+      "name": "Yaqin Messenger (клиент MAX)",
+      "family": "MAX",
+      "alias": "Yaqin Messenger",
+      "category": "Соцсети и мессенджеры",
+      "ecosystem": "vk",
+      "origin": "russian",
+      "developer": "INSTANT MESSAGING SERVICE, MChJ",
+      "storefronts": {
+        "ru": false
+      },
+      "version": "1.3.0",
+      "minimumOSVersion": "15.5",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6812428354",
+      "appStoreName": "Yaqin Messenger",
+      "appStoreCategory": "Social Networking"
     }
   ],
   "summary": {
-    "candidates": 889,
+    "candidates": 890,
     "currentlyListedInRussia": 257,
-    "notListedInRussia": 632
+    "notListedInRussia": 633
   },
   "license": "GPL-3.0"
 }

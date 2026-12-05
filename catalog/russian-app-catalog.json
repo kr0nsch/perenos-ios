@@ -15178,12 +15178,29 @@
       "version": "1.98",
       "minimumOSVersion": "16.0",
       "appStoreUrl": "https://apps.apple.com/ru/app/id1536189561"
+    },
+    {
+      "appId": 6841037006,
+      "name": "СберЗвук (Oscil)",
+      "family": "СберЗвук",
+      "alias": "Oscil",
+      "category": "Видео и музыка",
+      "ecosystem": "sber",
+      "origin": "russian",
+      "developer": "Timothy Martinez",
+      "storefronts": {
+        "ru": false
+      },
+      "minimumOSVersion": "17.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6841037006",
+      "appStoreName": "Oscil — Звуки для фокуса",
+      "appStoreCategory": "Productivity"
     }
   ],
   "summary": {
-    "candidates": 888,
+    "candidates": 889,
     "currentlyListedInRussia": 257,
-    "notListedInRussia": 631
+    "notListedInRussia": 632
   },
   "license": "GPL-3.0"
 }

@@ -181,6 +181,14 @@ Yes. Perenos keeps several Apple Accounts in isolated sessions and lets you swit
 
 Perenos is a free, open-source program focused on transferring apps between iPhones, restoring purchases removed from the Russian App Store and keeping an IPA library. It does not manage files, photos or device backups.
 
+### I had a website icon on my old iPhone. How do I get it back?
+
+If you added the icon from Safari, it won't appear in your App Store purchases. On your new iPhone, open the official website in Safari and choose Share → Add to Home Screen. [Apple's instructions](https://support.apple.com/en-lamr/guide/iphone/iphea86e5236/ios)
+
+### The app installed, but says this version is no longer supported. What can I do?
+
+Perenos can install an older version, but it can't make the service support it again. If the service has disabled that version, check its official website for the current app or a web version.
+
 ## Verify it yourself
 
 | What to verify | Where to look |

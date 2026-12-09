@@ -5,6 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Download for Windows</b></a> ·
+  <a href="https://kr0nsch.github.io/perenos-ios/guide/"><b>Beginner Guide (RU)</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/en/"><b>Project website</b></a> ·
   <a href="README.md">Русский</a>
 </p>
@@ -17,7 +18,7 @@
 </p>
 
 <p align="center"><img src="docs/media/demo-en-light.gif" alt="Perenos: selecting and installing apps on a new iPhone, real app window recording" width="942"></p>
-<p align="center"><sub>A recording of Perenos 1.10.0, not a mock-up. Devices and account are fictional; the lists show real Russian app titles. <a href="docs/media/full-en-light.mp4">Watch the full video</a>.</sub></p>
+<p align="center"><sub>A recording of Perenos 1.12.0, not a mock-up. Devices and account are fictional; the lists show real Russian app titles. <a href="docs/media/full-en-light.mp4">Watch the full video</a>.</sub></p>
 
 ## What is Perenos
 
@@ -36,7 +37,7 @@ Perenos (Russian: «Перенос», “transfer”) is a free, open-source pro
 
 ## Live screenshots
 
-The 1.6.0-style interface with a real iPhone: actual apps, icons and sizes from the connected device. The device name is hidden; apps and data were not modified.
+The 1.12.0 interface with a real iPhone: actual apps, icons, sizes and version picker button from the connected device. The device name is hidden; apps and data were not modified.
 
 <p align="center">
   <img src="docs/screenshots/real/real-apps-en-US-Light.png" alt="Real iPhone apps in the Perenos transfer list, light theme" width="720">
@@ -78,7 +79,7 @@ Connect the phone over USB, unlock it and tap **Trust**. You can connect the old
 To download or update apps, sign in to the purchaser's Apple Account **on the computer**. You do not need to change the account on the iPhone.
 
 <p align="center"><img src="docs/media/restore-en-light.gif" alt="Restoring App Store purchases unavailable in Russia with Perenos" width="942"></p>
-<p align="center"><sub>A real restoration workflow recorded in Perenos 1.10.0. Accounts and devices are fictional; apps are real Russian service titles.</sub></p>
+<p align="center"><sub>A real restoration workflow recorded in Perenos 1.12.0. Accounts and devices are fictional; apps are real Russian service titles.</sub></p>
 
 ## Restore VK Music, Avito and other App Store purchases
 
@@ -194,7 +195,7 @@ Perenos can install an older version, but it can't make the service support it a
 | What to verify | Where to look |
 |---|---|
 | Source code and license | [Repository](https://github.com/kr0nsch/perenos-ios) and [MIT](LICENSE) |
-| Tests and builds | [237 tests and Windows/macOS packages in CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
+| Tests and builds | [253 .NET tests, 14 catalog tests and Windows/macOS packages in CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
 | Package provenance | `SHA256SUMS.txt` and Sigstore attestations in [releases](https://github.com/kr0nsch/perenos-ios/releases) |
 | Demo authenticity | [Real window captures and verifiable source frames](docs/MEDIA.md), not edited mock-ups |
 

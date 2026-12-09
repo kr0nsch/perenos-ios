@@ -1,8 +1,6 @@
 # Скриншоты и демонстрации «Переноса»
 
-В README и на сайте используются **реальные кадры текущего Avalonia-интерфейса в
-деморежиме**. Телефоны, аккаунт и приложения вымышлены. Кадры показывают логику
-сценариев, а не скорость или совместимость с настоящими устройствами.
+В README, [инструкции для новичков](GUIDE.md) и на сайте используются **реальные кадры текущего Avalonia-интерфейса** — как с подключённого iPhone (см. «Реальные скриншоты»), так и из изолированного деморежима. В деморежиме устройства и аккаунт вымышлены, а в списках показаны реальные названия российских приложений. Кадры показывают логику сценариев, а не скорость или совместимость с настоящими устройствами.
 
 ## Правила
 
@@ -96,7 +94,7 @@ $env:PERENOS_LANGUAGE = 'ru-RU'
 $env:PERENOS_THEME = 'Light'
 $demo = Start-Process <путь-к-portable-Perenos.exe> -ArgumentList '--demo' -PassThru
 $recorder = (Resolve-Path ./build/Record-DemoWindow.ps1).Path
-$recordDir = 'artifacts/recordings-1.7.2/ru-light/demo'
+$recordDir = 'artifacts/recordings-1.12.0/ru-light/demo'
 $recordJob = Start-Job {
   & $using:recorder -ProcessId $using:demo.Id -OutDir $using:recordDir -IntervalMs 90 -MaxSeconds 240
 }
@@ -109,7 +107,7 @@ while (-not (Test-Path "$recordDir/f00000.png")) {
   Start-Sleep -Milliseconds 200
 }
 ./build/Demo-Check.ps1 -Mode Full -Language ru-RU -Theme Light `
-  -ProcessId $demo.Id -ExePath <путь-к-portable-Perenos.exe> -OutDir artifacts/shots-1.7.2/ru-light
+  -ProcessId $demo.Id -ExePath <путь-к-portable-Perenos.exe> -OutDir artifacts/shots-1.12.0/ru-light
 New-Item -ItemType File -Path "$recordDir/stop" -Force
 Wait-Job $recordJob -Timeout 30
 Receive-Job $recordJob
@@ -129,8 +127,8 @@ Remove-Job $recordJob
 из `Directory.Build.props`.
 
 ```bash
-python build/New-DemoTimeline.py --recordings-dir artifacts/recordings-1.7.2 --shots-dir artifacts/shots-1.7.2
-python build/generate-demo-media.py --recordings-dir artifacts/recordings-1.7.2 --languages ru en --themes light dark --flows demo restore save --width 960 --fps 8
+python build/New-DemoTimeline.py --recordings-dir artifacts/recordings-1.12.0 --shots-dir artifacts/shots-1.12.0
+python build/generate-demo-media.py --recordings-dir artifacts/recordings-1.12.0 --languages ru en --themes light dark --flows demo restore save --width 960 --fps 8
 ```
 
 Для обработки только одной серии исходников добавьте `--variants ru-light` (или `en-light`).
@@ -146,7 +144,7 @@ python build/generate-demo-media.py --recordings-dir artifacts/recordings-1.7.2 
 Для полного MP4 можно использовать исходную последовательность PNG без повторного рендера UI:
 
 ```bash
-ffmpeg -framerate 12 -i artifacts/recordings-1.7.2/ru-light/demo/f%05d.png -vf scale=960:-2 -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart docs/media/full-ru-light.mp4
+ffmpeg -framerate 12 -i artifacts/recordings-1.12.0/ru-light/demo/f%05d.png -vf scale=960:-2 -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart docs/media/full-ru-light.mp4
 ```
 
 Повторите команды для `en-light`, чтобы получить английские материалы. `site/build.py` копирует
@@ -156,14 +154,14 @@ GIF и MP4 в публикуемые assets и не принимает отсу�
 
 ## Реальные скриншоты
 
-Помимо вымышленных демокадров, в README и на сайте публикуются снимки интерфейса с
-**настоящего iPhone владельца проекта** (с его согласия): список переноса с реальными
-приложениями, иконками и размерами. Они лежат в `docs/screenshots/real` как
-`real-apps-<lang>-<Theme>.png` (956×739) и копируются сборкой сайта в `assets/real-apps*`.
+Помимо демокадров, в README, [инструкции для новичков](GUIDE.md) и на сайте публикуются снимки интерфейса с **настоящего iPhone владельца проекта** (с его согласия): главный экран, список переноса с популярными приложениями, недоступными в российском App Store (Авито, Binance, Вкусняшка, CapCut, VK, VK Видео, VK Музыка, Почта Mail, Instagram, Threads, ChatGPT), иконками, размерами и кнопкой выбора версии. Они лежат в `docs/screenshots/real`:
 
-- Полоса с именем устройства вырезана из кадра (единственное изменение изображения);
+- `real-apps-<lang>-<Theme>.png` (`940×731` для `ru-RU`, `940×751` для `en-US`) — список переноса с сортировкой по размеру (Авито, Binance, Вкусняшка, CapCut), копируются сборкой сайта в `assets/real-apps*`;
+- `real-start-ru-RU-<Theme>.png` (`940×780`), `real-search-vk-ru-RU-Light.png`, `real-search-instagram-ru-RU-Light.png` и `real-search-chatgpt-ru-RU-Light.png` (`940×731`) — используются в README и `docs/GUIDE.md`.
+
+- Полоса с именем устройства вырезана из кадров списка приложений (единственное изменение изображения);
   приложения, иконки, размеры и состояние выбора не редактировались.
-- Почта, UDID и другие личные данные в кадр не попадают: снимается только список приложений.
+- Почта, UDID и другие личные данные в кадр не попадают: съёмка ведётся в изолированной portable-копии без входа в Apple Account.
 - Светлые серии снимаются с явно выбранной светлой темой (системная тема владельца может быть тёмной).
 - Демоправила выше на эти кадры не распространяются в части вымышленности данных, но запрет
   на дорисовку интерфейса сохраняется.

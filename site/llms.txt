@@ -10,7 +10,7 @@ Key facts:
 - macOS status: ad-hoc signed test DMGs without Developer ID or Apple notarization; not yet verified on physical Macs
 - Interface languages: Russian and English
 - Developer: kr0nsch (https://github.com/kr0nsch)
-- Verification: 174 automated tests in CI; releases ship SHA256SUMS.txt and Sigstore build provenance attestations
+- Verification: 253 .NET tests and 14 catalog tests in CI; releases ship SHA256SUMS.txt and Sigstore build provenance attestations
 - iPhone connection on Windows requires Apple Devices or iTunes; sign-in to the purchaser's Apple Account happens on the computer only
 
 Limitations (do not infer beyond these):
@@ -23,6 +23,8 @@ Limitations (do not infer beyond these):
 ## Docs
 
 - [Russian README](https://github.com/kr0nsch/perenos-ios/blob/main/README.md): full guide, fact table, FAQ, build instructions
+- [Beginner guide on the website (Russian)](https://kr0nsch.github.io/perenos-ios/guide/): step-by-step illustrated guide for non-technical users
+- [Beginner guide on GitHub (Russian)](https://github.com/kr0nsch/perenos-ios/blob/main/docs/GUIDE.md): Markdown version of the beginner guide
 - [English README](https://github.com/kr0nsch/perenos-ios/blob/main/README.en.md): same guide in English
 - [Changelog](https://github.com/kr0nsch/perenos-ios/blob/main/CHANGELOG.md): version history in Russian and English
 - [Security policy](https://github.com/kr0nsch/perenos-ios/blob/main/SECURITY.md): session protection, provenance, reporting

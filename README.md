@@ -5,9 +5,14 @@
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Скачать для Windows</b></a> ·
+  <a href="https://kr0nsch.github.io/perenos-ios/guide/"><b>Инструкция на сайте</b></a> ·
+  <a href="docs/GUIDE.md"><b>Инструкция на GitHub</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/"><b>Сайт проекта</b></a> ·
   <a href="README.en.md">English</a>
 </p>
+
+> [!TIP]
+> **Впервые пользуетесь «Переносом»?** Откройте **[подробную пошаговую инструкцию для новичков на сайте](https://kr0nsch.github.io/perenos-ios/guide/)** (или [прямо здесь на GitHub](docs/GUIDE.md)) — простым языком со скриншотами каждого шага: установка, SmartScreen, подключение iPhone, перенос, восстановление банков и удалённых приложений, библиотека IPA и решение ошибок.
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><img src="https://img.shields.io/github/v/release/kr0nsch/perenos-ios?label=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F" alt="Последний релиз"></a>
@@ -17,7 +22,7 @@
 </p>
 
 <p align="center"><img src="docs/media/demo-ru-light.gif" alt="«Перенос»: выбор и установка приложений на новый iPhone, запись окна программы" width="942"></p>
-<p align="center"><sub>Не презентация, а запись приложения версии 1.10.0 в интерфейсе стиля 1.6.0. Устройства и аккаунт вымышленные; в списках — реальные названия российских приложений. <a href="docs/media/full-ru-light.mp4">Полное видео без остановки</a>.</sub></p>
+<p align="center"><sub>Не презентация, а запись окна «Переноса» версии 1.12.0. Устройства и аккаунт вымышленные; в списках — реальные названия российских приложений. <a href="docs/media/full-ru-light.mp4">Полное видео без остановки</a>.</sub></p>
 
 ## Что такое «Перенос»
 
@@ -31,24 +36,46 @@
 | Лицензия | [MIT](LICENSE), открытый исходный код |
 | Языки интерфейса | Русский и английский |
 | Актуальная версия | 1.12.0 от 2 декабря 2026 ([история изменений](CHANGELOG.md)) |
+| Инструкция | [На сайте (удобно читать)](https://kr0nsch.github.io/perenos-ios/guide/) · [На GitHub (docs/GUIDE.md)](docs/GUIDE.md) |
 | Разработчик | [kr0nsch](https://github.com/kr0nsch) |
 | Сайт | [kr0nsch.github.io/perenos-ios](https://kr0nsch.github.io/perenos-ios/) |
 
 ## Живые скриншоты
 
-Интерфейс в стиле 1.6.0 на реальном iPhone: настоящие приложения, иконки и размеры с подключённого устройства. Имя устройства скрыто, приложения и данные не изменялись.
+Интерфейс «Переноса» версии 1.12.0 на реальном iPhone с популярными приложениями, недоступными в российском App Store (**Авито**, **Binance**, **CapCut**, **VK**, **VK Видео**, **VK Музыка**, **Почта Mail**, **Instagram**, **Threads**, **ChatGPT**): настоящие иконки, размеры и кнопка выбора версии с подключённого устройства. Имя устройства скрыто, приложения и данные не изменялись.
 
 <p align="center">
-  <img src="docs/screenshots/real/real-apps-ru-RU-Light.png" alt="Реальные приложения iPhone в списке переноса «Переноса», светлая тема" width="720">
+  <img src="docs/screenshots/real/real-apps-ru-RU-Light.png" alt="Реальные приложения iPhone (Авито, Binance, Вкусняшка, CapCut) в списке переноса «Переноса» 1.12.0, светлая тема" width="720">
 </p>
 <p align="center">
-  <img src="docs/screenshots/real/real-apps-ru-RU-Dark.png" alt="Реальные приложения iPhone в списке переноса «Переноса», тёмная тема" width="720">
+  <img src="docs/screenshots/real/real-apps-ru-RU-Dark.png" alt="Реальные приложения iPhone (Авито, Binance, Вкусняшка, CapCut) в списке переноса «Переноса» 1.12.0, тёмная тема" width="720">
 </p>
+
+<details>
+<summary><b>Ещё живые скриншоты: главный экран и поиск заблокированных приложений (VK, Instagram, ChatGPT)</b></summary>
+
+<p align="center">
+  <img src="docs/screenshots/real/real-start-ru-RU-Light.png" alt="Главный экран «Переноса» 1.12.0, светлая тема" width="720">
+</p>
+<p align="center">
+  <img src="docs/screenshots/real/real-search-vk-ru-RU-Light.png" alt="Поиск приложений VK LLC (Почта Mail, VK, VK Видео, VK Музыка) на реальном iPhone в «Переносе» 1.12.0" width="720">
+</p>
+<p align="center">
+  <img src="docs/screenshots/real/real-search-instagram-ru-RU-Light.png" alt="Поиск Instagram и Threads на реальном iPhone в «Переносе» 1.12.0" width="720">
+</p>
+<p align="center">
+  <img src="docs/screenshots/real/real-search-chatgpt-ru-RU-Light.png" alt="Поиск ChatGPT на реальном iPhone в «Переносе» 1.12.0" width="720">
+</p>
+
+</details>
 
 > [!IMPORTANT]
 > «Перенос» скачивает **оригинальные приложения с серверов Apple**, а не копии с файлообменников. Нужны приложения, которые уже принадлежат вашему Apple Account. Программа не обходит FairPlay, не открывает чужие или платные покупки и не меняет регион или аккаунт на iPhone.
 
 ## Скачать и начать
+
+> [!TIP]
+> **Нужна пошаговая помощь?** Откройте **[инструкцию для новичков на сайте](https://kr0nsch.github.io/perenos-ios/guide/)** (или [docs/GUIDE.md](docs/GUIDE.md)) — там со скриншотами разобраны установка, предупреждение SmartScreen, подключение iPhone, перенос, восстановление удалённых из РФ приложений, библиотека IPA и решение частых ошибок.
 
 ### 1. Установите «Перенос»
 
@@ -78,7 +105,7 @@
 Для скачивания или обновления приложений войдите в Apple Account покупателя **на компьютере**. Менять аккаунт на iPhone не нужно.
 
 <p align="center"><img src="docs/media/restore-ru-light.gif" alt="Восстановление покупок App Store, недоступных в РФ, в программе «Перенос»" width="942"></p>
-<p align="center"><sub>Реальная запись восстановления в приложении версии 1.10.0. Аккаунт и устройства вымышленные; приложения — реальные названия российских сервисов.</sub></p>
+<p align="center"><sub>Реальная запись восстановления в приложении версии 1.12.0. Аккаунт и устройства вымышленные; приложения — реальные названия российских сервисов.</sub></p>
 
 ## Как восстановить VK Музыку, Авито и другие покупки App Store
 
@@ -194,7 +221,7 @@ iPhone с включённой синхронизацией по Wi-Fi обна�
 | Что можно проверить | Где посмотреть |
 |---|---|
 | Исходный код и лицензия | [Репозиторий](https://github.com/kr0nsch/perenos-ios) и [MIT](LICENSE) |
-| Автотесты и сборка | [237 тестов и упаковка для Windows и macOS в CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
+| Автотесты и сборка | [253 .NET-теста, 14 тестов каталога и упаковка для Windows и macOS в CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
 | Происхождение установщиков | `SHA256SUMS.txt` и Sigstore-аттестации в [релизах](https://github.com/kr0nsch/perenos-ios/releases) |
 | Подлинность демонстраций | [Записи реального окна и проверяемые исходные кадры](docs/MEDIA.md), а не отредактированные изображения |
 
@@ -273,7 +300,7 @@ npm run test:site
 
 Если «Перенос» вам пригодился, поделитесь [ссылкой на проект](https://github.com/kr0nsch/perenos-ios) с тем, кому он может помочь, или поставьте звезду на GitHub. Спасибо!
 
-[Сообщить об ошибке](https://github.com/kr0nsch/perenos-ios/issues/new?template=bug_report.yml) · [Проверить совместимость](https://github.com/kr0nsch/perenos-ios/issues/new?template=compatibility_report.yml) · [Руководство участника](CONTRIBUTING.md) · [История изменений](CHANGELOG.md) · [English](README.en.md)
+[Инструкция на сайте](https://kr0nsch.github.io/perenos-ios/guide/) · [Инструкция на GitHub](docs/GUIDE.md) · [Сообщить об ошибке](https://github.com/kr0nsch/perenos-ios/issues/new?template=bug_report.yml) · [Проверить совместимость](https://github.com/kr0nsch/perenos-ios/issues/new?template=compatibility_report.yml) · [Руководство участника](CONTRIBUTING.md) · [История изменений](CHANGELOG.md) · [English](README.en.md)
 
 Разработчик — [kr0nsch](https://github.com/kr0nsch). Основа: [.NET 10](https://dotnet.microsoft.com/), [Avalonia](https://avaloniaui.net/), [Netimobiledevice](https://github.com/artehe/Netimobiledevice), [ipatool](https://github.com/majd/ipatool). Лицензии: [MIT](LICENSE) и [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 

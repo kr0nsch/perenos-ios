@@ -37,7 +37,7 @@ internal sealed class DemoBackend : IAppStoreClient, IStorefrontCatalog, IDevice
     ];
 
     // Delisted from the Russian storefront in the demo, mirroring the real catalog.
-    private static readonly long[] Delisted = [492224193, 353127685, 472951966, 455652438];
+    private static readonly long[] Delisted = [492224193, 417281773, 564177498, 353127685, 472951966, 455652438, 1054372220, 6447614666];
 
     private readonly DateTime _started = DateTime.UtcNow;
     private readonly Timer _timer;

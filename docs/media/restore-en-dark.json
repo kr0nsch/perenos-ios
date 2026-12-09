@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
-  "version": "1.10.0",
+  "version": "1.12.0",
   "file": "restore-en-dark.gif",
   "width": 942,
   "height": 782,
-  "frames": 48,
+  "frames": 145,
   "fps": 8,
-  "duration_ms": 6010,
-  "bytes": 150354,
-  "sha256": "f6d9eb181e9adb54537b7e58890068aac41759ab5f9c74cb5ac7a77cf16b4d7c",
+  "duration_ms": 18130,
+  "bytes": 172654,
+  "sha256": "8973dc7bfc2cbd1bfc7787b1d247535d37c9f243fed4a5a65c732ebc2e424264",
   "cursor": "none",
   "encoding": {
     "scaling": "lanczos",
@@ -23,59 +23,59 @@
     "cursor_captured": false,
     "width": 942,
     "height": 782,
-    "frames": 400,
-    "first_timestamp_ms": 1795470092922,
-    "last_timestamp_ms": 1795470130826,
-    "capture_json_sha256": "246877b7d19743cc43adaf135ccefac853ec198dfe45b02d07c3b224d9b40205",
-    "frames_csv_sha256": "50c14b1bea862f3e98109357d1bff39723539d0bb959a8183d69234d6a4bdb11",
+    "frames": 1150,
+    "first_timestamp_ms": 1796824439003,
+    "last_timestamp_ms": 1796824547977,
+    "capture_json_sha256": "f80344b29aa8c27d6811256ce3ea9e06b5c2bf4d2a200ced385dd7b7ec9c6fac",
+    "frames_csv_sha256": "cf3adcc2fc5a422fae19823f59a105974f9e641f8ccbc520e72bd7c837158f11",
     "window_txt_sha256": "e1d68f2224dd31f65ef37932a38662cf70bb6846febb4e4faa6ea5a5604534bf",
-    "timeline_sha256": "7e0de28097ea14c28f14afec2e61c1ae6964d361a8af03b49d12cec83fb728e8",
-    "raw_frames_sha256": "68f0de61e17dd48bfa70a903c575dd02911c7466dfcdb23125a5fddb0eed2832",
+    "timeline_sha256": "eb88f441a98d02ae321aa2bc0d2ce6cda2525498014cbf4dce5f6aa941c4a752",
+    "raw_frames_sha256": "30126f4f3f58fb9c4ffbff5fd727e12b83f1c080a53f6b6369ac6e56a1a0c101",
     "raw_frames_hash_format": "SHA-256 of UTF-8 index,timestamp_ms,png_sha256\\n entries in frame order"
   },
   "segments": [
     {
-      "start_ms": 1795470115517,
-      "end_ms": 1795470121498,
-      "output_duration_ms": 5981
+      "start_ms": 1796824492100,
+      "end_ms": 1796824510191,
+      "output_duration_ms": 18091
     }
   ],
-  "sampled_frames_sha256": "1ad325a1401aa3b483040f43be68aa3d92e3ed69c41acffb7e432dc186be1e8f",
+  "sampled_frames_sha256": "449ecffb02115fad0a047af77f6c83ed7c8f825dec79de0bace070f057b1d688",
   "stills": [
     {
       "file": "en-dark/restore-1-apps.png",
-      "requested_timestamp_ms": 1795470116517,
-      "source_frame": "f00248.png",
-      "source_timestamp_ms": 1795470116506,
-      "sha256": "fcce769f25be1d55a1b14ab3e5750694bcfcc703aa7b6fd5029f4af26c199449"
+      "requested_timestamp_ms": 1796824493100,
+      "source_frame": "f00568.png",
+      "source_timestamp_ms": 1796824493011,
+      "sha256": "2cfab9a8fde81eabd9d75e42c1f996e7ac582906f7ec8818ccae0cd12a636fbe"
     },
     {
       "file": "en-dark/restore-2-sorted.png",
-      "requested_timestamp_ms": 1795470117206,
-      "source_frame": "f00255.png",
-      "source_timestamp_ms": 1795470117175,
-      "sha256": "339f21f6a6c78fa767b5d24484675a9da7b39cd67ef77426ce602c452fc69d1a"
+      "requested_timestamp_ms": 1796824495806,
+      "source_frame": "f00597.png",
+      "source_timestamp_ms": 1796824495788,
+      "sha256": "3797aeb77a88006fa487c1d0bb7c25ca43397aabb61dc49627c4ac813034670b"
     },
     {
       "file": "en-dark/restore-3-selected.png",
-      "requested_timestamp_ms": 1795470118274,
-      "source_frame": "f00266.png",
-      "source_timestamp_ms": 1795470118217,
-      "sha256": "81e4780c476c288a2c9877ed861a438e327072d42c3759d50fe762165afc8723"
+      "requested_timestamp_ms": 1796824502925,
+      "source_frame": "f00672.png",
+      "source_timestamp_ms": 1796824502899,
+      "sha256": "4150cde638ae1d95921cd452043dc39f44d7fa2e87118987bd02037d91f1642f"
     },
     {
       "file": "en-dark/restore-4-install.png",
-      "requested_timestamp_ms": 1795470118790,
-      "source_frame": "f00271.png",
-      "source_timestamp_ms": 1795470118695,
-      "sha256": "3f05bb97d3cbedb6e1776042f03de6bb1ae668b93febb64d27682ddb2c2c68cf"
+      "requested_timestamp_ms": 1796824505482,
+      "source_frame": "f00699.png",
+      "source_timestamp_ms": 1796824505460,
+      "sha256": "1bc0723ba611060e425af6060a25781602552cbccd6c33a2ba188849fb2f6124"
     },
     {
       "file": "en-dark/restore-5-done.png",
-      "requested_timestamp_ms": 1795470121498,
-      "source_frame": "f00300.png",
-      "source_timestamp_ms": 1795470121442,
-      "sha256": "d824244f93b7dd7bfba6c20734a0ad82ae85a1e7c3cb12c8e1b32ec82da12ddb"
+      "requested_timestamp_ms": 1796824510191,
+      "source_frame": "f00749.png",
+      "source_timestamp_ms": 1796824510191,
+      "sha256": "541c9167ba9d98acbaf6a627473fe36a8c2edb73ff28ab6a1d781063c7a046c0"
     }
   ]
 }

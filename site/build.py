@@ -46,12 +46,14 @@ def build(output: Path) -> None:
         shutil.rmtree(output)
     output.mkdir(parents=True)
     (output / "en").mkdir()
+    (output / "guide").mkdir()
     (output / "catalog").mkdir()
     for name in ("russian-app-catalog.json", "LICENSE"):
         shutil.copy2(ROOT / "catalog" / name, output / "catalog" / name)
     shutil.copy2(ROOT / "THIRD-PARTY-NOTICES.txt", output / "catalog" / "THIRD-PARTY-NOTICES.txt")
     shutil.copy2(SITE / "index.html", output / "index.html")
     shutil.copy2(SITE / "en.html", output / "en" / "index.html")
+    shutil.copy2(SITE / "guide.html", output / "guide" / "index.html")
     for name in ("styles.css", "app.js"):
         shutil.copy2(SITE / name, output / name)
     assets = output / "assets"
@@ -69,6 +71,33 @@ def build(output: Path) -> None:
             if not source.is_file():
                 raise FileNotFoundError(f"Missing real-device screenshot: {source}")
             shutil.copy2(source, assets / f"real-apps{suffix}-{theme}.png")
+    for theme in ("light", "dark"):
+        for src_dir, src_prefix, dst_prefix in (
+            (ROOT / "docs" / "screenshots" / "real", "real-start-ru-RU", "real-start"),
+            (ROOT / "docs" / "screenshots" / "avalonia", "settings-ru-RU", "settings"),
+            (ROOT / "docs" / "screenshots" / "avalonia", "library-ru-RU", "library"),
+        ):
+            source = src_dir / f"{src_prefix}-{theme.capitalize()}.png"
+            if not source.is_file():
+                raise FileNotFoundError(f"Missing screenshot: {source}")
+            shutil.copy2(source, assets / f"{dst_prefix}-{theme}.png")
+    guide_assets = assets / "guide"
+    guide_assets.mkdir()
+    for real_name in ("real-search-vk", "real-search-instagram", "real-search-chatgpt"):
+        source = ROOT / "docs" / "screenshots" / "real" / f"{real_name}-ru-RU-Light.png"
+        if not source.is_file():
+            raise FileNotFoundError(f"Missing real search screenshot: {source}")
+        shutil.copy2(source, guide_assets / f"{real_name}.png")
+    for step_name in (
+        "1-connect", "3-target", "4-sign-in", "5-ready", "6-installing", "7-done",
+        "restore-1-apps", "restore-3-selected", "restore-4-install", "restore-5-done",
+        "save-1-apps", "save-2-ready", "save-3-done",
+    ):
+        for theme in ("light", "dark"):
+            source = ROOT / "docs" / "screenshots" / f"ru-{theme}" / f"{step_name}.png"
+            if not source.is_file():
+                raise FileNotFoundError(f"Missing guide step screenshot: {source}")
+            shutil.copy2(source, guide_assets / f"{step_name}-{theme}.png")
     for flow in ("demo", "restore", "save"):
         for theme in ("light", "dark"):
             for language, suffix in (("ru-RU", ""), ("en-US", "-en")):
@@ -96,18 +125,31 @@ def build(output: Path) -> None:
     (output / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        f"<url><loc>{CANONICAL}</loc></url><url><loc>{CANONICAL}en/</loc></url></urlset>\n", encoding="utf-8")
-    for relative in (Path("index.html"), Path("en/index.html")):
+        f"<url><loc>{CANONICAL}</loc></url>"
+        f"<url><loc>{CANONICAL}guide/</loc></url>"
+        f"<url><loc>{CANONICAL}en/</loc></url></urlset>\n", encoding="utf-8")
+    page_ids: dict[Path, set[str]] = {}
+    page_refs: dict[Path, LocalReferences] = {}
+    for relative in (Path("index.html"), Path("guide/index.html"), Path("en/index.html")):
         references = LocalReferences()
         references.feed((output / relative).read_text(encoding="utf-8"))
+        page_refs[relative] = references
+        page_ids[relative] = references.ids
+    for relative, references in page_refs.items():
         missing = []
-        for path in references.paths:
-            candidate = output / relative.parent / path
+        missing_anchors = set(references.anchors - references.ids)
+        for ref in references.paths:
+            parts = urlsplit(ref)
+            target_path = parts.path
+            candidate = (output / relative.parent / target_path).resolve()
             if candidate.is_dir():
                 candidate = candidate / "index.html"
             if not candidate.is_file():
-                missing.append(path)
-        missing_anchors = references.anchors - references.ids
+                missing.append(ref)
+            elif parts.fragment:
+                target_rel = candidate.relative_to(output)
+                if target_rel in page_ids and parts.fragment not in page_ids[target_rel]:
+                    missing_anchors.add(ref)
         if missing or missing_anchors:
             raise ValueError(f"Broken references in {relative}: {missing}; anchors: {sorted(missing_anchors)}")
         print(f"Validated {relative}: {len(references.paths)} local references, {len(references.anchors)} anchors")

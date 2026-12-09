@@ -10,7 +10,7 @@ const ORIGIN = `http://127.0.0.1:${PORT}`;
 const PAGE = `${ORIGIN}/perenos-ios/`;
 const screenshots = resolve(ROOT, 'artifacts/site-check');
 mkdirSync(screenshots, { recursive: true });
-const report = { pages: [PAGE, `${PAGE}en/`], viewports: [], noJs: [], screenshots: [] };
+const report = { pages: [PAGE, `${PAGE}guide/`, `${PAGE}en/`], viewports: [], noJs: [], screenshots: [] };
 let server;
 let serverOutput = '';
 let browser;
@@ -202,6 +202,7 @@ try {
     assert.equal(faqSchema.mainEntity.length, await page.locator('.faq-items details').count());
     const names = await page.locator('.faq-items summary').allTextContents();
     assert.deepEqual(faqSchema.mainEntity.map(question => question.name), names.map(name => name.replace(/\+$/, '').trim()));
+    assert.ok((await (await fetch(`${PAGE}sitemap.xml`)).text()).includes('https://kr0nsch.github.io/perenos-ios/guide/</loc>'));
     assert.ok((await (await fetch(`${PAGE}sitemap.xml`)).text()).includes('https://kr0nsch.github.io/perenos-ios/en/</loc>'));
     assert.match(await (await fetch(`${PAGE}robots.txt`)).text(), /Sitemap: https:\/\/kr0nsch\.github\.io\/perenos-ios\/sitemap\.xml/);
     assert.deepEqual(errors, []);
@@ -251,6 +252,37 @@ try {
     assert.equal(await page.locator('#motion-toggle').getAttribute('aria-pressed'), 'true');
     await context.close();
     console.log('PASS live system theme and motion preferences');
+  }
+
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    for (const theme of ['light', 'dark']) {
+      const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme });
+      const page = await context.newPage();
+      page.setDefaultTimeout(15000);
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+      await page.goto(`${PAGE}guide/`, { waitUntil: 'domcontentloaded' });
+      assert.equal(await page.locator('#guide-title').isVisible(), true);
+      assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+      const overflow = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
+      assert.ok(overflow.document <= overflow.viewport + 1, `Guide overflow at ${width}: ${JSON.stringify(overflow)}`);
+      assert.ok(overflow.body <= overflow.viewport + 1, `Guide body overflow at ${width}: ${JSON.stringify(overflow)}`);
+      for (const image of await page.locator('img:visible').all()) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(img => img.decode());
+        assert.ok(await image.evaluate(img => img.naturalWidth > 0), `Broken image on /guide/: ${await image.getAttribute('src')}`);
+      }
+      await page.locator('#theme-toggle').click();
+      const toggled = theme === 'light' ? 'dark' : 'light';
+      assert.equal(await page.locator('html').getAttribute('data-theme'), toggled);
+      if (width === 1440 && theme === 'light') await capture(page, 'desktop-dark-guide');
+      if (width === 1440 && theme === 'dark') await capture(page, 'desktop-light-guide');
+      if (width === 390 && theme === 'dark') await capture(page, 'mobile-light-guide');
+      assert.deepEqual(errors, [], `Guide browser errors at ${width}x${height}/${theme}`);
+      await context.close();
+      console.log(`PASS guide ${width}x${height} ${theme} → ${toggled}`);
+    }
   }
 
   for (const theme of ['light', 'dark']) {

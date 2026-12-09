@@ -57,11 +57,14 @@
     const label = dark
       ? (english ? 'Switch to light theme' : 'Включить светлую тему')
       : (english ? 'Switch to dark theme' : 'Включить тёмную тему');
-    themeButton.setAttribute('aria-label', label);
-    themeButton.title = label;
+    if (themeButton) {
+      themeButton.setAttribute('aria-label', label);
+      themeButton.title = label;
+    }
   }
 
   function updateMotion() {
+    if (!demoAnimation || !demoPicture || !motionToggle || !motionIcon) return;
     const animate = motionTouched ? motionEnabled : !motionPreference.matches;
     root.dataset.motion = animate ? 'on' : 'off';
     const scenario = scenarios[selected];
@@ -100,36 +103,45 @@
     if (moveFocus) tab.focus();
   }
 
-  themeButton.addEventListener('click', () => {
-    explicitTheme = activeTheme() === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('perenos-site-theme', explicitTheme); } catch { /* The visit still works. */ }
-    applyTheme();
-  });
+  if (themeButton) {
+    themeButton.addEventListener('click', () => {
+      explicitTheme = activeTheme() === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('perenos-site-theme', explicitTheme); } catch { /* The visit still works. */ }
+      applyTheme();
+    });
+  }
   onMediaChange(systemTheme, () => {
     if (!explicitTheme) {
       applyTheme();
       updateMotion();
     }
   });
-  motionToggle.addEventListener('click', () => {
-    motionEnabled = !motionEnabled;
-    motionTouched = true;
-    try { localStorage.setItem('perenos-site-motion', String(motionEnabled)); } catch { /* The selection still works. */ }
-    updateMotion();
-  });
+  if (motionToggle) {
+    motionToggle.addEventListener('click', () => {
+      motionEnabled = !motionEnabled;
+      motionTouched = true;
+      try { localStorage.setItem('perenos-site-motion', String(motionEnabled)); } catch { /* The selection still works. */ }
+      updateMotion();
+    });
+  }
   onMediaChange(motionPreference, () => {
     if (!motionTouched) {
       motionEnabled = !motionPreference.matches;
       updateMotion();
     }
   });
-  demoAnimation.addEventListener('error', () => {
-    motionEnabled = false;
-    updateMotion();
-  });
-  document.querySelector('.full-demo').addEventListener('toggle', event => {
-    if (!event.target.open) fullVideo.pause();
-  });
+  if (demoAnimation) {
+    demoAnimation.addEventListener('error', () => {
+      motionEnabled = false;
+      updateMotion();
+    });
+  }
+  const fullDemo = document.querySelector('.full-demo');
+  if (fullDemo && fullVideo) {
+    fullDemo.addEventListener('toggle', event => {
+      if (!event.target.open) fullVideo.pause();
+    });
+  }
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => selectScenario(tab));
     tab.addEventListener('keydown', event => {
@@ -143,6 +155,7 @@
   });
 
   async function updateDownloads() {
+    if (!document.querySelector('[data-download]')) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 5000);
     try {
@@ -165,6 +178,7 @@
         const url = new URL(asset.browser_download_url);
         if (url.origin !== 'https://github.com' || !url.pathname.startsWith('/kr0nsch/perenos-ios/releases/download/') || url.username || url.password) continue;
         const link = document.querySelector(`[data-download="${kind}"]`);
+        if (!link) continue;
         link.href = url.href;
         link.removeAttribute('aria-disabled');
         if (kind.startsWith('macos-')) {
@@ -179,16 +193,19 @@
             : `macOS 15+, DMG${sizeText}`;
         }
       }
-      document.querySelector('#release-label').textContent = english
-        ? `Version ${release.tag_name.slice(1)}, Windows and macOS`
-        : `Версия ${release.tag_name.slice(1)}, Windows и macOS`;
+      const releaseLabel = document.querySelector('#release-label');
+      if (releaseLabel) {
+        releaseLabel.textContent = english
+          ? `Version ${release.tag_name.slice(1)}, Windows and macOS`
+          : `Версия ${release.tag_name.slice(1)}, Windows и macOS`;
+      }
     } catch { /* Static links and explicit Mac test labels remain available. */ }
     finally { clearTimeout(timeout); }
   }
 
   applyTheme();
-  themeButton.hidden = false;
-  motionToggle.hidden = false;
+  if (themeButton) themeButton.hidden = false;
+  if (motionToggle) motionToggle.hidden = false;
   root.classList.add('enhanced');
   const initialScenario = new URLSearchParams(location.search).get('scenario');
   const initialTab = tabs.find(tab => tab.dataset.scenario === initialScenario);

@@ -1,17 +1,17 @@
 # Перенос (Perenos)
 
-> Free, open-source program for Windows and macOS that transfers apps between iPhones over USB and restores App Store purchases unavailable in the Russian storefront (VK Music, Avito, SberBank Online, T-Bank and others). It downloads original packages from Apple's servers, works without jailbreak, and never changes the region or account on the iPhone.
+> Free, open-source program for Windows, Linux and macOS that transfers apps between iPhones over USB and restores App Store purchases unavailable in the Russian storefront (VK Music, Avito, SberBank Online, T-Bank and others). It downloads original packages from Apple's servers, works without jailbreak, and never changes the region or account on the iPhone.
 
 Key facts:
 
 - Current version: 1.12.0 (released 2026-12-02)
 - Price and license: free, MIT, open source; no ads, subscriptions or hidden telemetry
-- Platforms: Windows 10 version 2004+ and Windows 11 (x64); macOS 15+ on Apple Silicon and Intel
+- Platforms: Windows 10 version 2004+ and Windows 11 (x64); Linux x64 (.deb and portable .tar.gz, verified with a real iPhone over USB via usbmuxd); macOS 15+ on Apple Silicon and Intel
 - macOS status: ad-hoc signed test DMGs without Developer ID or Apple notarization; not yet verified on physical Macs
 - Interface languages: Russian and English
 - Developer: kr0nsch (https://github.com/kr0nsch)
-- Verification: 253 .NET tests and 14 catalog tests in CI; releases ship SHA256SUMS.txt and Sigstore build provenance attestations
-- iPhone connection on Windows requires Apple Devices or iTunes; sign-in to the purchaser's Apple Account happens on the computer only
+- Verification: 257 .NET tests and 14 catalog tests in CI; releases ship SHA256SUMS.txt and Sigstore build provenance attestations
+- iPhone connection requires Apple Devices or iTunes on Windows, or usbmuxd on Linux; sign-in to the purchaser's Apple Account happens on the computer only
 
 Limitations (do not infer beyond these):
 
@@ -31,7 +31,7 @@ Limitations (do not infer beyond these):
 
 ## Download
 
-- [Latest release](https://github.com/kr0nsch/perenos-ios/releases/latest): Windows installer and portable ZIP, macOS test DMGs
+- [Latest release](https://github.com/kr0nsch/perenos-ios/releases/latest): Windows installer and portable ZIP, Linux .deb and .tar.gz, macOS test DMGs
 - [All releases and checksums](https://github.com/kr0nsch/perenos-ios/releases)
 
 ## Project

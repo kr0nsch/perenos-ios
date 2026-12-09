@@ -11,6 +11,8 @@ public static class Shell
         {
             if (OperatingSystem.IsMacOS())
                 Process.Start(new ProcessStartInfo("open") { ArgumentList = { target } });
+            else if (OperatingSystem.IsLinux())
+                Process.Start(new ProcessStartInfo("xdg-open") { ArgumentList = { target } });
             else
                 Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
         }

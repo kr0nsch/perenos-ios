@@ -127,7 +127,7 @@
     <section class="guide-section container" id="prepare" aria-labelledby="prepare-title">
       <h2 id="prepare-title">2. Что нужно подготовить заранее</h2>
       <ol class="guide-steps">
-        <li><b>Компьютер:</b> Windows 10 (версия 2004+) или Windows 11 (64-бит), либо Mac с macOS 15+ (для Mac пока тестовые сборки).</li>
+        <li><b>Компьютер:</b> Windows 10 (версия 2004+) / Windows 11 (64-бит), <b>Linux x64</b> (Ubuntu, Debian, Mint, Fedora, Arch и др.) либо Mac с macOS 15+ (для Mac пока тестовые сборки).</li>
         <li><b>USB-кабель с передачей данных.</b> Подойдёт оригинальный кабель Apple или качественный аналог. Дешёвые кабели «только для зарядки» не подойдут — компьютер просто не увидит телефон. Подключайте кабель напрямую в порт компьютера, без переходников и USB-хабов.</li>
         <li><b>Интернет на компьютере.</b> Пакеты приложений загружаются напрямую с серверов Apple.</li>
         <li><b>Почта и пароль от вашего Apple Account (Apple ID)</b> — именно того аккаунта, на который вы раньше скачивали нужные приложения, плюс доступ к iPhone или доверенному номеру для получения <b>6-значного кода</b> от Apple.</li>
@@ -156,6 +156,15 @@
           это обычное предупреждение для бесплатных программ с открытым кодом без платной коммерческой подписи Microsoft. Нажмите <b>«Подробнее»</b> → <b>«Выполнить в любом случае»</b>.
         </li>
       </ol>
+
+      <h3>На Linux (Ubuntu, Debian, Fedora, Arch и др.)</h3>
+      <ol class="guide-steps">
+        <li><b>Для Ubuntu / Debian / Linux Mint (рекомендуется):</b> скачайте <code>Perenos-…-linux-x64.deb</code> и установите командой <code>sudo apt install ./Perenos-…-linux-x64.deb</code> — пакет автоматически подтянет службу <code>usbmuxd</code> и добавит ярлык в меню приложений.</li>
+        <li><b>Для других дистрибутивов (Fedora, Arch, Manjaro и др.):</b> скачайте <code>Perenos-…-linux-x64.tar.gz</code>, распакуйте и запускайте <code>./Perenos</code> (при желании выполните <code>./install-desktop-entry.sh</code> для ярлыка в меню). Убедитесь, что установлена служба <code>usbmuxd</code>.</li>
+      </ol>
+      <div class="guide-callout-box">
+        <b>Совет для Ubuntu GNOME:</b> если система автоматически смонтировала iPhone как фотокамеру и программа его не видит, нажмите «Извлечь» рядом с iPhone в боковой панели «Файлы» и переподключите кабель.
+      </div>
 
       <div class="guide-callout-box guide-callout-warn">
         <b>На Mac (macOS 15+):</b> доступны тестовые образы <code>macos-arm64-test.dmg</code> (Apple Silicon M1–M4) и <code>macos-x64-test.dmg</code> (Intel). Они пока с ad-hoc подписью без нотаризации Apple — Gatekeeper может предупредить о неизвестном разработчике, а при подключении iPhone нужно разрешить доступ в <b>Finder</b>.
@@ -399,6 +408,15 @@
           </picture>
           <figcaption class="feature-caption">3. Памятка, когда появится новый iPhone</figcaption>
         </figure>
+      </div>
+
+      <h3>На Linux (Ubuntu, Debian, Fedora, Arch и др.)</h3>
+      <ol class="guide-steps">
+        <li><b>Для Ubuntu / Debian / Linux Mint (рекомендуется):</b> скачайте <code>Perenos-…-linux-x64.deb</code> и установите командой <code>sudo apt install ./Perenos-…-linux-x64.deb</code> — пакет автоматически подтянет службу <code>usbmuxd</code> и добавит ярлык в меню приложений.</li>
+        <li><b>Для других дистрибутивов (Fedora, Arch, Manjaro и др.):</b> скачайте <code>Perenos-…-linux-x64.tar.gz</code>, распакуйте и запускайте <code>./Perenos</code> (при желании выполните <code>./install-desktop-entry.sh</code> для ярлыка в меню). Убедитесь, что установлена служба <code>usbmuxd</code>.</li>
+      </ol>
+      <div class="guide-callout-box">
+        <b>Совет для Ubuntu GNOME:</b> если система автоматически смонтировала iPhone как фотокамеру и программа его не видит, нажмите «Извлечь» рядом с iPhone в боковой панели «Файлы» и переподключите кабель.
       </div>
 
       <div class="guide-callout-box guide-callout-warn">

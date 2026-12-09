@@ -111,6 +111,8 @@ try {
           tag_name: 'v1.9.0', draft: false, prerelease: false, assets: [
             { name: 'Perenos-1.9.0-setup-x64.exe', size: 50 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-setup-x64.exe' },
             { name: 'Perenos-1.9.0-portable-x64.zip', size: 45 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-portable-x64.zip' },
+            { name: 'Perenos-1.9.0-linux-x64.deb', size: 55 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-linux-x64.deb' },
+            { name: 'Perenos-1.9.0-linux-x64.tar.gz', size: 65 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-linux-x64.tar.gz' },
             { name: 'Perenos-1.9.0-macos-arm64-test.dmg', size: 60 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-macos-arm64-test.dmg' },
             { name: 'Perenos-1.9.0-macos-x64-test.dmg', size: 61 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-macos-x64-test.dmg' },
           ],
@@ -145,6 +147,8 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-download="macos-arm64"]').href.includes('/releases/download/'));
       assert.ok((await page.locator('[data-download="installer"]').getAttribute('href')).endsWith('Perenos-1.9.0-setup-x64.exe'));
       assert.ok((await page.locator('[data-download="portable"]').getAttribute('href')).endsWith('Perenos-1.9.0-portable-x64.zip'));
+      assert.ok((await page.locator('[data-download="linux-deb"]').getAttribute('href')).endsWith('Perenos-1.9.0-linux-x64.deb'));
+      assert.ok((await page.locator('[data-download="linux-tar"]').getAttribute('href')).endsWith('Perenos-1.9.0-linux-x64.tar.gz'));
       assert.ok((await page.locator('[data-download="macos-arm64"]').getAttribute('href')).endsWith('Perenos-1.9.0-macos-arm64-test.dmg'));
       assert.ok((await page.locator('[data-download="macos-x64"]').getAttribute('href')).endsWith('Perenos-1.9.0-macos-x64-test.dmg'));
       assert.equal(await page.locator('[data-download="macos-arm64"]').getAttribute('aria-disabled'), null);

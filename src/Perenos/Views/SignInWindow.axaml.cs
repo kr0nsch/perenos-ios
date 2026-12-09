@@ -15,7 +15,7 @@ public sealed partial class SignInWindow : Window
     {
         DataContext = account;
         InitializeComponent();
-        if (OperatingSystem.IsMacOS())
+        if (!OperatingSystem.IsWindows())
         {
             ExtendClientAreaToDecorationsHint = false;
             DialogTitleBar.IsVisible = false;

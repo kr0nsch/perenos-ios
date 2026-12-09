@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -55,14 +56,27 @@ public sealed class UpdateChecker(HttpClient http)
     }
 
     /// <summary>Picks the package for this platform and install kind; null when the release has none.</summary>
-    public static ReleaseAsset? SelectAsset(AppRelease release, bool windows, bool portable, string architecture)
+    public static ReleaseAsset? SelectAsset(AppRelease release, bool windows, bool portable, string architecture) =>
+        SelectAsset(release, windows ? OSPlatform.Windows : OSPlatform.OSX, portable, architecture);
+
+    /// <summary>Picks the package for this operating system and install kind; null when the release has none.</summary>
+    public static ReleaseAsset? SelectAsset(AppRelease release, OSPlatform platform, bool portable, string architecture)
     {
         var arch = architecture.Equals("Arm64", StringComparison.OrdinalIgnoreCase) ? "arm64" : "x64";
-        if (windows)
+        if (platform == OSPlatform.Windows)
         {
             var suffix = portable ? $"portable-{arch}.zip" : $"setup-{arch}.exe";
             return release.Assets.FirstOrDefault(a => a.Name == $"Perenos-{release.Version}-{suffix}")
                 ?? release.Assets.FirstOrDefault(a => a.Name == $"Perenos-{release.Version}-{(portable ? "portable-x64.zip" : "setup-x64.exe")}");
+        }
+        if (platform == OSPlatform.Linux)
+        {
+            var tarGz = $"Perenos-{release.Version}-linux-{arch}.tar.gz";
+            var deb = $"Perenos-{release.Version}-linux-{arch}.deb";
+            if (portable)
+                return release.Assets.FirstOrDefault(a => a.Name.Equals(tarGz, StringComparison.OrdinalIgnoreCase));
+            return release.Assets.FirstOrDefault(a => a.Name.Equals(deb, StringComparison.OrdinalIgnoreCase))
+                ?? release.Assets.FirstOrDefault(a => a.Name.Equals(tarGz, StringComparison.OrdinalIgnoreCase));
         }
         var macPrefix = $"Perenos-{release.Version}-macos-{arch}";
         return release.Assets.FirstOrDefault(a => a.Name.Equals($"{macPrefix}.dmg", StringComparison.OrdinalIgnoreCase))

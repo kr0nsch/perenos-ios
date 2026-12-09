@@ -7,8 +7,8 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('win-x64', 'win-arm64', 'osx-x64', 'osx-arm64')]
-    [string] $RuntimeIdentifier = $(if ($IsMacOS) { 'osx-arm64' } else { 'win-x64' })
+    [ValidateSet('win-x64', 'win-arm64', 'osx-x64', 'osx-arm64', 'linux-x64', 'linux-arm64')]
+    [string] $RuntimeIdentifier = $(if ($IsMacOS) { 'osx-arm64' } elseif ($IsLinux) { 'linux-x64' } else { 'win-x64' })
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,6 +16,8 @@ $root = Split-Path -Parent $PSScriptRoot
 $manifest = Get-Content (Join-Path $PSScriptRoot 'ipatool.json') -Raw | ConvertFrom-Json
 $asset = $manifest.archive
 $windows = $RuntimeIdentifier.StartsWith('win-')
+$macos = $RuntimeIdentifier.StartsWith('osx-')
+$linux = $RuntimeIdentifier.StartsWith('linux-')
 $fileName = if ($windows) { 'ipatool.exe' } else { 'ipatool' }
 $targetDir = Join-Path $root "artifacts/tools/$RuntimeIdentifier"
 $target = Join-Path $targetDir $fileName
@@ -75,11 +77,14 @@ try {
     }
 
     $built = Join-Path $work $fileName
-    if (-not $windows) {
-        if ($onWindows) { throw 'macOS ipatool must be built on macOS with Xcode Command Line Tools.' }
+    if ($macos) {
+        if ($onWindows -or $IsLinux) { throw 'macOS ipatool must be built on macOS with Xcode Command Line Tools.' }
         $env:CC = if ($RuntimeIdentifier -eq 'osx-arm64') { 'clang -arch arm64' } else { 'clang -arch x86_64' }
     }
-    $env:GOOS = if ($windows) { 'windows' } else { 'darwin' }
+    elseif ($linux -and -not $IsLinux) {
+        throw 'Linux ipatool requires native CGO and must be built on Linux (use build/get-ipatool.sh).'
+    }
+    $env:GOOS = if ($windows) { 'windows' } elseif ($linux) { 'linux' } else { 'darwin' }
     $env:GOARCH = if ($RuntimeIdentifier.EndsWith('arm64')) { 'arm64' } else { 'amd64' }
     $env:CGO_ENABLED = if ($windows) { '0' } else { '1' }
     $env:GOTOOLCHAIN = 'local'
@@ -96,7 +101,7 @@ try {
 
     New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
     Copy-Item $built $target -Force
-    if (-not $windows) { chmod +x $target }
+    if (-not $windows -and -not $onWindows) { chmod +x $target }
     Set-Content -Path $stamp -Value $stampValue -NoNewline
     Write-Host "ipatool $($manifest.version) ($RuntimeIdentifier) built from $($manifest.commit) and saved to $target"
 }

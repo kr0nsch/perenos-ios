@@ -85,7 +85,11 @@ public sealed partial class MainViewModel : ObservableObject
             services.Paths,
             services.AppVersion,
             () => Install.IsRunning || Apps.IsLoading || Restore.IsLoading || Account.IsBusy,
-            OperatingSystem.IsWindows() ? new WindowsUpdateApplier(services.Paths) : new MacUpdateApplier());
+            OperatingSystem.IsWindows()
+                ? new WindowsUpdateApplier(services.Paths)
+                : OperatingSystem.IsLinux()
+                    ? new LinuxUpdateApplier(services.Paths)
+                    : new MacUpdateApplier());
         if (!services.IsDemo)
             _ = RunUpdateLoopAsync(dispatcher);
         _ = Library.RefreshAsync();
@@ -190,11 +194,20 @@ public sealed partial class MainViewModel : ObservableObject
         _ => StepCaption,
     };
 
-    public string ServiceTitle => Loc.Get(OperatingSystem.IsMacOS() ? "Service_MacTitle" : "Service_Title");
+    public string ServiceTitle => Loc.Get(
+        OperatingSystem.IsMacOS() ? "Service_MacTitle"
+        : OperatingSystem.IsLinux() ? "Service_LinuxTitle"
+        : "Service_Title");
 
-    public string ServiceBody => Loc.Get(OperatingSystem.IsMacOS() ? "Service_MacBody" : "Service_Body");
+    public string ServiceBody => Loc.Get(
+        OperatingSystem.IsMacOS() ? "Service_MacBody"
+        : OperatingSystem.IsLinux() ? "Service_LinuxBody"
+        : "Service_Body");
 
-    public string ServiceHelp => Loc.Get(OperatingSystem.IsMacOS() ? "Service_MacHelp" : "Help_AppleDevices");
+    public string ServiceHelp => Loc.Get(
+        OperatingSystem.IsMacOS() ? "Service_MacHelp"
+        : OperatingSystem.IsLinux() ? "Service_LinuxHelp"
+        : "Help_AppleDevices");
 
     public bool ShowGetAppleDevices => OperatingSystem.IsWindows();
 

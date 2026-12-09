@@ -38,4 +38,16 @@ public class AutoUpdateApplierTests
         Assert.Contains("while kill -0 4321 2>/dev/null; do sleep 0.3; done", script);
         Assert.Contains("hdiutil attach -nobrowse -readonly", script);
     }
+
+    [Fact]
+    public void LinuxPortableSwapUsesTarRootAndKeepsRollback()
+    {
+        var script = LinuxUpdateApplier.BuildPortableScript("/home/user/Perenos", "/tmp/stage/update.tar.gz", "/tmp/stage", 4321);
+
+        Assert.Contains("while kill -0 4321 2>/dev/null; do sleep 0.3; done", script);
+        Assert.Contains("tar -xzf \"/tmp/stage/update.tar.gz\" -C \"$extracted\"", script);
+        Assert.Contains("mv \"/home/user/Perenos\" \"/home/user/Perenos.old\"", script);
+        Assert.Contains("mv \"/home/user/Perenos.old\" \"/home/user/Perenos\"", script);
+        Assert.Contains("if [ -d \"/home/user/Perenos/Data\" ]; then mv \"/home/user/Perenos/Data\" \"$src/Data\"; fi", script);
+    }
 }

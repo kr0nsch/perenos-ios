@@ -19,7 +19,7 @@ public sealed partial class MessageWindow : Window
         Body.Text = body;
         ConfirmButton.Content = confirm;
         ContinueButton.Content = cancel;
-        if (OperatingSystem.IsMacOS())
+        if (!OperatingSystem.IsWindows())
         {
             ExtendClientAreaToDecorationsHint = false;
             DialogTitleBar.IsVisible = false;

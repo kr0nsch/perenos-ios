@@ -67,7 +67,10 @@ public sealed class AutoUpdateService(
             if (release is null)
                 return Finish(UpdateOutcome.UpToDate);
 
-            var asset = UpdateChecker.SelectAsset(release, OperatingSystem.IsWindows(), paths.IsPortable, RuntimeInformation.ProcessArchitecture.ToString());
+            var platform = OperatingSystem.IsWindows() ? OSPlatform.Windows
+                : OperatingSystem.IsLinux() ? OSPlatform.Linux
+                : OSPlatform.OSX;
+            var asset = UpdateChecker.SelectAsset(release, platform, paths.IsPortable, RuntimeInformation.ProcessArchitecture.ToString());
             if (asset is null)
                 return Finish(UpdateOutcome.NoAsset);
             if (asset == _openedAsset)
@@ -298,4 +301,70 @@ public sealed class MacUpdateApplier : IUpdateApplier
         var bundle = contents?.Parent;
         return bundle is not null && bundle.Name.EndsWith(".app", StringComparison.OrdinalIgnoreCase) ? bundle.FullName : null;
     }
+}
+
+/// <summary>Linux: swaps a portable tar.gz installation in place or opens a system package for manual install.</summary>
+public sealed class LinuxUpdateApplier : IUpdateApplier
+{
+    private readonly AppPaths _paths;
+    private readonly Action<string> _openPackage;
+
+    public LinuxUpdateApplier(AppPaths paths) : this(paths, OpenPackage)
+    {
+    }
+
+    internal LinuxUpdateApplier(AppPaths paths, Action<string> openPackage)
+    {
+        _paths = paths;
+        _openPackage = openPackage;
+    }
+
+    public Task<UpdateOutcome> ApplyAsync(ReleaseAsset asset, string stagedPath, CancellationToken cancellationToken = default)
+    {
+        if (!_paths.IsPortable || !asset.Name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase))
+        {
+            _openPackage(stagedPath);
+            return Task.FromResult(UpdateOutcome.FallbackOpened);
+        }
+
+        var staging = Path.GetDirectoryName(stagedPath)!;
+        var scriptPath = Path.Combine(Path.GetDirectoryName(staging)!, $"apply-{Path.GetFileName(staging)}.sh");
+        var script = BuildPortableScript(_paths.AppDirectory, stagedPath, staging, Environment.ProcessId);
+        File.WriteAllText(scriptPath, script);
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = "/bin/sh",
+            ArgumentList = { scriptPath },
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        });
+        return Task.FromResult(UpdateOutcome.RestartRequested);
+    }
+
+    internal static string BuildPortableScript(string app, string archive, string staging, int pid) => $"""
+        #!/bin/sh
+        while kill -0 {pid} 2>/dev/null; do sleep 0.3; done
+        extracted="{staging}/app"
+        rm -rf "$extracted"
+        mkdir -p "$extracted"
+        tar -xzf "{archive}" -C "$extracted" || exit 1
+        src="$extracted/Perenos"
+        if [ ! -x "$src/Perenos" ]; then exit 1; fi
+        if [ -d "{app}/Data" ]; then mv "{app}/Data" "$src/Data"; fi
+        if [ -f "{app}/portable.txt" ] && [ ! -f "$src/portable.txt" ]; then cp "{app}/portable.txt" "$src/portable.txt"; fi
+        mv "{app}" "{app}.old" || exit 1
+        if mv "$src" "{app}"; then
+          rm -rf "{app}.old"
+        else
+          mv "{app}.old" "{app}"
+          "{app}/Perenos" >/dev/null 2>&1 &
+          exit 1
+        fi
+        "{app}/Perenos" >/dev/null 2>&1 &
+        rm -rf "{staging}"
+        rm -f "$0"
+        """;
+
+    private static void OpenPackage(string path) =>
+        Process.Start(new ProcessStartInfo { FileName = "xdg-open", ArgumentList = { path }, UseShellExecute = false });
 }

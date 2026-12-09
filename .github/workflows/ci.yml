@@ -126,3 +126,39 @@ jobs:
           name: Perenos-ci-macos
           path: artifacts/release/*.dmg
           retention-days: 3
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.5"
+          cache: false
+
+      - name: Build ipatool (checksum-verified source)
+        run: bash build/get-ipatool.sh linux-x64
+
+      - name: Sanity-check built engine binary
+        run: ./artifacts/tools/linux-x64/ipatool --version
+
+      - name: Test cross-platform core
+        run: dotnet test tests/Perenos.Core.Tests/Perenos.Core.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Test view models and platform services
+        run: dotnet test tests/Perenos.ViewModel.Tests/Perenos.ViewModel.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Test Avalonia UI
+        run: dotnet test tests/Perenos.Ui.Tests/Perenos.Ui.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Build and package Linux app (linux-x64)
+        run: bash build/build-linux.sh 0.0.0 linux-x64

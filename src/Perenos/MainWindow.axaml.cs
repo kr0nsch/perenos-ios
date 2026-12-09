@@ -29,9 +29,9 @@ public sealed partial class MainWindow : Window
         };
         DataContext = ViewModel;
         InitializeComponent();
-        // Windows draws its own caption buttons in the title bar row; macOS keeps the native
-        // title bar with traffic lights, so the custom brand and captions stay hidden there.
-        if (OperatingSystem.IsMacOS())
+        // Windows draws its own caption buttons in the title bar row; macOS and Linux keep the
+        // native window title bar, so the custom brand and captions stay hidden there.
+        if (!OperatingSystem.IsWindows())
         {
             ExtendClientAreaToDecorationsHint = false;
             BrandPanel.IsVisible = false;

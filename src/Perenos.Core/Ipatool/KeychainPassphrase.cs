@@ -17,7 +17,9 @@ internal static class KeychainPassphrase
             return GetOrCreateMac(ipatoolHome);
         if (OperatingSystem.IsWindows())
             return GetOrCreateWindows(ipatoolHome);
-        throw new PlatformNotSupportedException("This build supports Windows and macOS.");
+        if (OperatingSystem.IsLinux())
+            return LinuxKeyring.GetOrCreate(ipatoolHome);
+        throw new PlatformNotSupportedException("This build supports Windows, macOS and Linux.");
     }
 
     [SupportedOSPlatform("windows")]

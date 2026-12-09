@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/logo.png" width="72" alt="Логотип «Переноса» — программы переноса приложений на iPhone"></p>
 <h1 align="center">Перенос (Perenos) — перенос приложений на новый iPhone</h1>
 <p align="center"><b>Привычные приложения — на вашем новом iPhone.</b></p>
-<p align="center">Восстановление покупок App Store, недоступных в РФ, и своя библиотека IPA.<br>Бесплатно, без джейлбрейка, с открытым кодом для Windows и macOS.</p>
+<p align="center">Восстановление покупок App Store, недоступных в РФ, и своя библиотека IPA.<br>Бесплатно, без джейлбрейка, с открытым кодом для Windows, Linux и macOS.</p>
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Скачать для Windows</b></a> ·
@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><img src="https://img.shields.io/github/v/release/kr0nsch/perenos-ios?label=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F" alt="Последний релиз"></a>
   <a href="https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml"><img src="https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml/badge.svg" alt="Сборка и тесты"></a>
-  <img src="https://img.shields.io/badge/Windows%2010%2B%20%C2%B7%20macOS%2015%2B-Avalonia-7053d9" alt="Windows 10+, macOS 15+, Avalonia">
+  <img src="https://img.shields.io/badge/Windows%2010%2B%20%C2%B7%20Linux%20%C2%B7%20macOS%2015%2B-Avalonia-7053d9" alt="Windows 10+, Linux, macOS 15+, Avalonia">
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-open%20source-27765e" alt="Открытый код по лицензии MIT"></a>
 </p>
 
@@ -26,12 +26,12 @@
 
 ## Что такое «Перенос»
 
-«Перенос» (Perenos) — бесплатная программа с открытым исходным кодом для Windows и macOS, которая переносит приложения между iPhone через USB и восстанавливает покупки App Store, недоступные в российской витрине: VK Музыку, Авито, СберБанк Онлайн, Т-Банк, LinkedIn, Spotify и другие. Программа скачивает оригинальные пакеты с серверов Apple, сохраняет IPA в библиотеку на компьютере, работает без джейлбрейка и не меняет регион или аккаунт на iPhone.
+«Перенос» (Perenos) — бесплатная программа с открытым исходным кодом для Windows, Linux и macOS, которая переносит приложения между iPhone через USB и восстанавливает покупки App Store, недоступные в российской витрине: VK Музыку, Авито, СберБанк Онлайн, Т-Банк, LinkedIn, Spotify и другие. Программа скачивает оригинальные пакеты с серверов Apple, сохраняет IPA в библиотеку на компьютере, работает без джейлбрейка и не меняет регион или аккаунт на iPhone.
 
 | Параметр | Значение |
 |---|---|
 | Назначение | Перенос приложений между iPhone, восстановление покупок, удалённых из российского App Store, библиотека IPA |
-| Платформы | Windows 10 (2004+) и Windows 11; macOS 15+ на Apple Silicon и Intel |
+| Платформы | Windows 10 (2004+) и Windows 11; Linux (x64, `.deb` и `.tar.gz`); macOS 15+ на Apple Silicon и Intel |
 | Цена | Бесплатно, без рекламы и подписок |
 | Лицензия | [MIT](LICENSE), открытый исходный код |
 | Языки интерфейса | Русский и английский |
@@ -85,6 +85,11 @@
 - **`Perenos-<версия>-portable-x64.zip`** — версия без установки. Распакуйте и запустите `Perenos.exe`; настройки хранятся в папке `Data` рядом с программой.
 
 Для связи с iPhone на Windows установите [«Устройства Apple»](https://apps.microsoft.com/detail/9NP83LWLPZ9K) или iTunes.
+
+**На Linux (x64):** проверено на Ubuntu с реальным iPhone по USB. В релизе выберите:
+
+- **`Perenos-<версия>-linux-x64.deb`** — пакет для Ubuntu, Debian и Linux Mint (`sudo apt install ./Perenos-<версия>-linux-x64.deb`), автоматически подтягивает `usbmuxd` и добавляет ярлык в меню приложений.
+- **`Perenos-<версия>-linux-x64.tar.gz`** — универсальный portable-архив для любых дистрибутивов (Fedora, Arch, Manjaro, Ubuntu и др.): распакуйте и запустите `./Perenos` (для связи с iPhone нужна служба `usbmuxd`).
 
 **На Mac:** поддерживаются macOS 15+ на Apple Silicon и Intel. В релизе выберите `Perenos-<версия>-macos-arm64-test.dmg` для Apple Silicon или `Perenos-<версия>-macos-x64-test.dmg` для Intel.
 
@@ -221,7 +226,7 @@ iPhone с включённой синхронизацией по Wi-Fi обна�
 | Что можно проверить | Где посмотреть |
 |---|---|
 | Исходный код и лицензия | [Репозиторий](https://github.com/kr0nsch/perenos-ios) и [MIT](LICENSE) |
-| Автотесты и сборка | [253 .NET-теста, 14 тестов каталога и упаковка для Windows и macOS в CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
+| Автотесты и сборка | [257 .NET-тестов, 14 тестов каталога и упаковка для Windows, Linux и macOS в CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
 | Происхождение установщиков | `SHA256SUMS.txt` и Sigstore-аттестации в [релизах](https://github.com/kr0nsch/perenos-ios/releases) |
 | Подлинность демонстраций | [Записи реального окна и проверяемые исходные кадры](docs/MEDIA.md), а не отредактированные изображения |
 
@@ -229,7 +234,7 @@ iPhone с включённой синхронизацией по Wi-Fi обна�
 
 - Нет своего сервера, рекламы, подписки и скрытой телеметрии.
 - Вход и скачивание выполняет открытый **ipatool**, собранный из закреплённого исходного кода с проверкой SHA-256.
-- Пароль не сохраняется «Переносом». Сессия защищена **Windows DPAPI**; на macOS — зашифрованным файлом, ключ которого лежит в связке ключей «Вход».
+- Пароль не сохраняется «Переносом». Сессия защищена **Windows DPAPI**, на macOS — зашифрованным файлом с ключом в связке ключей «Вход», на Linux — freedesktop Secret Service (`secret-tool`) с откатом на файл с правами `0600`.
 - Первый вход может занять несколько минут: ipatool подготавливает компоненты Apple для локальной проверки подлинности.
 - Автообновление фоном проверяет GitHub и бесшовно ставит новые версии: пакет сверяется с SHA-256 из `SHA256SUMS.txt` релиза, установка идёт в простое с перезапуском; тумблер «Автообновление» — в настройках.
 - IPA может содержать почту покупателя — **не публикуйте свои IPA**.
@@ -255,6 +260,14 @@ git clone https://github.com/kr0nsch/perenos-ios.git
 cd perenos-ios
 ./build/Get-Ipatool.ps1
 dotnet run --project src/Perenos -- --demo
+```
+
+На Linux (Ubuntu / Debian / Fedora / Arch) нужны **.NET 10 SDK**, **Go 1.26.5**, `gcc`, `usbmuxd` и `dpkg-deb` (для сборки `.deb`):
+
+```bash
+bash build/get-ipatool.sh linux-x64
+dotnet run --project src/Perenos -- --demo
+bash build/build-linux.sh 1.12.0 linux-x64
 ```
 
 На macOS 15+ дополнительно нужны Xcode Command Line Tools и PowerShell 7. Движок собирается с нативным CGO; macOS ipatool не собирается из Windows.

@@ -13,9 +13,13 @@ public class AutoUpdateServiceTests
     private const string WindowsAsset = "Perenos-1.11.0-setup-x64.exe";
     private const string MacArm64Asset = "Perenos-1.11.0-macos-arm64.dmg";
     private const string MacX64Asset = "Perenos-1.11.0-macos-x64.dmg";
+    private const string LinuxArm64Asset = "Perenos-1.11.0-linux-arm64.deb";
+    private const string LinuxX64Asset = "Perenos-1.11.0-linux-x64.deb";
     private static readonly string ExpectedAsset = OperatingSystem.IsWindows()
         ? WindowsAsset
-        : RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? MacArm64Asset : MacX64Asset;
+        : OperatingSystem.IsLinux()
+            ? (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? LinuxArm64Asset : LinuxX64Asset)
+            : (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? MacArm64Asset : MacX64Asset);
 
     [Fact]
     public async Task DownloadsVerifiesAndAppliesWhenIdle()
@@ -66,7 +70,7 @@ public class AutoUpdateServiceTests
     [InlineData(true)]
     public async Task TestDmgUsesManualInstallEvenAfterDeferral(bool busy)
     {
-        if (OperatingSystem.IsWindows())
+        if (!OperatingSystem.IsMacOS())
             return;
 
         string? opened = null;
@@ -194,14 +198,16 @@ public class AutoUpdateServiceTests
                 var assets = $$"""
                     [{"name":"{{WindowsAsset}}","browser_download_url":"https://example/setup.exe","size":{{Payload.Length}}},
                      {"name":"{{_macArm64Asset}}","browser_download_url":"https://example/mac-arm64.dmg","size":{{Payload.Length}}},
-                     {"name":"{{_macX64Asset}}","browser_download_url":"https://example/mac-x64.dmg","size":{{Payload.Length}}}
+                     {"name":"{{_macX64Asset}}","browser_download_url":"https://example/mac-x64.dmg","size":{{Payload.Length}}},
+                     {"name":"{{LinuxArm64Asset}}","browser_download_url":"https://example/linux-arm64.deb","size":{{Payload.Length}}},
+                     {"name":"{{LinuxX64Asset}}","browser_download_url":"https://example/linux-x64.deb","size":{{Payload.Length}}}
                      {{(sums ? ",{\"name\":\"SHA256SUMS.txt\",\"browser_download_url\":\"https://example/sums.txt\",\"size\":100}" : "")}}]
                     """;
                 response = Json($$"""{"tag_name":"{{tag}}","assets":{{assets}}}""");
             }
             else if (url.Contains("sums.txt"))
             {
-                response = Text($"{PayloadSha}  {WindowsAsset}\n{PayloadSha}  {_macArm64Asset}\n{PayloadSha}  {_macX64Asset}\n");
+                response = Text($"{PayloadSha}  {WindowsAsset}\n{PayloadSha}  {_macArm64Asset}\n{PayloadSha}  {_macX64Asset}\n{PayloadSha}  {LinuxArm64Asset}\n{PayloadSha}  {LinuxX64Asset}\n");
             }
             else
             {

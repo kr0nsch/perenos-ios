@@ -193,7 +193,45 @@ public sealed class AppPaths
             }
         }
 
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (OperatingSystem.IsLinux() && TryReadXdgDownloadDirectory(Environment.GetEnvironmentVariable("XDG_CONFIG_HOME"), userProfile) is { } xdgDownloads)
+            return xdgDownloads;
+
+        return Path.Combine(userProfile, "Downloads");
+    }
+
+    internal static string? TryReadXdgDownloadDirectory(string? xdgConfigHome, string userProfile)
+    {
+        if (string.IsNullOrWhiteSpace(userProfile))
+            return null;
+        var configRoot = string.IsNullOrWhiteSpace(xdgConfigHome)
+            ? Path.Combine(userProfile, ".config")
+            : xdgConfigHome;
+        var userDirsFile = Path.Combine(configRoot, "user-dirs.dirs");
+        if (!File.Exists(userDirsFile))
+            return null;
+        try
+        {
+            foreach (var rawLine in File.ReadLines(userDirsFile))
+            {
+                var line = rawLine.Trim();
+                if (!line.StartsWith("XDG_DOWNLOAD_DIR=", StringComparison.Ordinal))
+                    continue;
+                var value = line["XDG_DOWNLOAD_DIR=".Length..].Trim();
+                if (value.Length >= 2 && value[0] == '"' && value[^1] == '"')
+                    value = value[1..^1];
+                if (value.StartsWith("$HOME/", StringComparison.Ordinal))
+                    value = Path.Combine(userProfile, value["$HOME/".Length..]);
+                else if (value == "$HOME")
+                    value = userProfile;
+                if (!string.IsNullOrWhiteSpace(value) && Path.IsPathRooted(value))
+                    return value;
+            }
+        }
+        catch (IOException)
+        {
+        }
+        return null;
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]

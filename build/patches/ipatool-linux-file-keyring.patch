@@ -1,0 +1,11 @@
+--- a/cmd/common.go
++++ b/cmd/common.go
+@@ -69,7 +69,7 @@
+ 	// Ad-hoc signed macOS builds change code signature on every release; keychain
+ 	// ACLs bound to the old signature raise authorization prompts (OSStatus -60006).
+ 	// The encrypted file backend keeps sessions usable across updates, as on Windows.
+-	if runtime.GOOS == "darwin" {
++	if runtime.GOOS == "darwin" || runtime.GOOS == "linux" {
+ 		backends = []keyring.BackendType{keyring.FileBackend}
+ 	}
+ 	ring := util.Must(openKeyring(keyring.Config{

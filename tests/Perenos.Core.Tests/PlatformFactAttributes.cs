@@ -28,3 +28,12 @@ internal sealed class MacKeychainFactAttribute : FactAttribute
             Skip = "Keychain writes block security(1) on headless CI runners; run this test locally on a Mac.";
     }
 }
+
+internal sealed class LinuxFactAttribute : FactAttribute
+{
+    public LinuxFactAttribute()
+    {
+        if (!OperatingSystem.IsLinux())
+            Skip = "This test exercises the Linux platform adapter.";
+    }
+}

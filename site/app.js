@@ -168,6 +168,8 @@
       const patterns = {
         installer: /^Perenos-\d+\.\d+\.\d+-setup-x64\.exe$/,
         portable: /^Perenos-\d+\.\d+\.\d+-portable-x64\.zip$/,
+        'linux-deb': /^Perenos-\d+\.\d+\.\d+-linux-x64\.deb$/,
+        'linux-tar': /^Perenos-\d+\.\d+\.\d+-linux-x64\.tar\.gz$/,
         'macos-arm64': /^Perenos-\d+\.\d+\.\d+-macos-arm64(?:-test)?\.dmg$/,
         'macos-x64': /^Perenos-\d+\.\d+\.\d+-macos-x64(?:-test)?\.dmg$/,
       };
@@ -196,8 +198,8 @@
       const releaseLabel = document.querySelector('#release-label');
       if (releaseLabel) {
         releaseLabel.textContent = english
-          ? `Version ${release.tag_name.slice(1)}, Windows and macOS`
-          : `Версия ${release.tag_name.slice(1)}, Windows и macOS`;
+          ? `Version ${release.tag_name.slice(1)}, Windows, Linux and macOS`
+          : `Версия ${release.tag_name.slice(1)}, Windows, Linux и macOS`;
       }
     } catch { /* Static links and explicit Mac test labels remain available. */ }
     finally { clearTimeout(timeout); }

@@ -14,6 +14,11 @@
       "file": "patches/ipatool-macos-file-keyring.patch",
       "sha256": "609ee4cb8cf98429eb8f487336f74f63cd69781839fdda2db4e9fa2482525486",
       "reason": "macOS: encrypted file keyring instead of the system keychain, whose app-bound ACLs break ad-hoc re-signed updates (OSStatus -60006)"
+    },
+    {
+      "file": "patches/ipatool-linux-file-keyring.patch",
+      "sha256": "8df3bcda9992669f9b3335c6930d09dea0a298a3e8617ccbc949209b2070277b",
+      "reason": "Linux: encrypted file keyring inside isolated HOME directories so multi-account isolation works without D-Bus Secret Service conflicts or prompts"
     }
   ]
 }

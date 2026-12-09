@@ -24,15 +24,20 @@ reproduce it. You should get a reply within a week.
   re-signed updates keep working. The passphrase travels as a short-lived argument of the
   Apple-signed `security` tool and can briefly appear in the process list to other local
   users; the exposure window is short and the item is ACL-protected at rest.
-- On macOS the encrypted ipatool session itself lives in a file keyring inside the ipatool
-  state directory (pinned engine patch `build/patches/ipatool-macos-file-keyring.patch`),
-  not in the system keychain: system-keychain ACLs are bound to the app code signature and
-  break ad-hoc re-signed updates with authorization dialogs (OSStatus -60006).
+- On macOS and Linux the encrypted ipatool session itself lives in a file keyring inside the
+  ipatool state directory (pinned engine patches `build/patches/ipatool-macos-file-keyring.patch`
+  and `build/patches/ipatool-linux-file-keyring.patch`), not in the system keychain: on macOS
+  system-keychain ACLs break ad-hoc re-signed updates (`OSStatus -60006`), and on Linux a file
+  keyring keeps multi-account isolation independent of D-Bus Secret Service availability.
+- On Linux, the random passphrase encrypting that session file is stored via the freedesktop
+  Secret Service (`secret-tool`) when an unlocked user keyring is available, falling back to a
+  mode-`0600` key file (`keychain.key`) inside a mode-`0700` directory under
+  `~/.local/share/Perenos/ipatool` (or portable `Data`) on headless or minimal desktops.
 - Diagnostic logs never intentionally contain passwords, verification codes or passphrases;
   device identifiers are shortened. Review any log before sharing it.
 - The bundled ipatool binary is built from an upstream snapshot pinned by full commit and
   SHA-256 (`build/ipatool.json`) with a fixed Go toolchain. Local patches listed in the same
-  manifest are checksum-verified and applied before building. macOS requires native CGO.
+  manifest are checksum-verified and applied before building. macOS and Linux require native CGO.
 - Release files are built by GitHub Actions from the tagged commit and carry Sigstore build
   provenance: `gh attestation verify <file> -R kr0nsch/perenos-ios`.
 - The built-in auto-updater only installs packages whose SHA-256 matches the release
@@ -46,7 +51,8 @@ reproduce it. You should get a reply within a week.
   from CI are for development checks only, not a substitute for notarized releases.
 
 Windows stores application data in `%LOCALAPPDATA%\Perenos`; macOS uses
-`~/Library/Application Support/Perenos`. The default saved-app folder is
-`Downloads/Perenos`. Existing Windows settings, sessions, pair records and saved apps
-migrate automatically from earlier versions without overwriting newer files or moving
-custom download folders. The old DPAPI encryption contract is preserved.
+`~/Library/Application Support/Perenos`; Linux uses `$XDG_DATA_HOME/Perenos` (typically
+`~/.local/share/Perenos`). The default saved-app folder is `Downloads/Perenos` (respecting
+`XDG_DOWNLOAD_DIR` from `~/.config/user-dirs.dirs` on Linux). Existing Windows settings, sessions,
+pair records and saved apps migrate automatically from earlier versions without overwriting newer
+files or moving custom download folders. The old DPAPI encryption contract is preserved.

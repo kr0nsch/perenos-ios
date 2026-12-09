@@ -29,7 +29,7 @@ public sealed partial class SettingsWindow : Window
         AccountBox.SelectedItem = viewModel.Services.Settings.Current.KnownAccounts
             .FirstOrDefault(a => string.Equals(a, viewModel.Services.Settings.Current.ActiveAccount, StringComparison.OrdinalIgnoreCase));
         _loading = false;
-        if (OperatingSystem.IsMacOS())
+        if (!OperatingSystem.IsWindows())
         {
             ExtendClientAreaToDecorationsHint = false;
             DialogTitleBar.IsVisible = false;

@@ -109,6 +109,16 @@ public class UpdateCheckerTests
             new ReleaseAsset("Perenos-1.11.0-macos-arm64.dmg", "https://example/stable", 2),
         ]);
         Assert.Equal("Perenos-1.11.0-macos-arm64.dmg", UpdateChecker.SelectAsset(withStable, false, false, "Arm64")!.Name);
+
+        var withLinux = new AppRelease("1.12.0",
+        [
+            new ReleaseAsset("Perenos-1.12.0-linux-x64.deb", "https://example/deb", 1),
+            new ReleaseAsset("Perenos-1.12.0-linux-x64.tar.gz", "https://example/tar", 2),
+            new ReleaseAsset("Perenos-1.12.0-linux-arm64.tar.gz", "https://example/arm-tar", 3),
+        ]);
+        Assert.Equal("Perenos-1.12.0-linux-x64.deb", UpdateChecker.SelectAsset(withLinux, System.Runtime.InteropServices.OSPlatform.Linux, false, "X64")!.Name);
+        Assert.Equal("Perenos-1.12.0-linux-x64.tar.gz", UpdateChecker.SelectAsset(withLinux, System.Runtime.InteropServices.OSPlatform.Linux, true, "X64")!.Name);
+        Assert.Equal("Perenos-1.12.0-linux-arm64.tar.gz", UpdateChecker.SelectAsset(withLinux, System.Runtime.InteropServices.OSPlatform.Linux, false, "Arm64")!.Name);
     }
 
     [Fact]

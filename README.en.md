@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/logo.png" width="72" alt="Perenos logo — an iPhone app transfer tool"></p>
 <h1 align="center">Perenos — transfer apps to a new iPhone</h1>
 <p align="center"><b>Your familiar apps, on your new iPhone.</b></p>
-<p align="center">Restore App Store purchases unavailable in Russia and keep your own IPA library.<br>Free, open-source software for Windows and macOS, without jailbreak.</p>
+<p align="center">Restore App Store purchases unavailable in Russia and keep your own IPA library.<br>Free, open-source software for Windows, Linux and macOS, without jailbreak.</p>
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Download for Windows</b></a> ·
@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><img src="https://img.shields.io/github/v/release/kr0nsch/perenos-ios?label=Release" alt="Latest release"></a>
   <a href="https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml"><img src="https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml/badge.svg" alt="Build and tests"></a>
-  <img src="https://img.shields.io/badge/Windows%2010%2B%20%C2%B7%20macOS%2015%2B-Avalonia-7053d9" alt="Windows 10+, macOS 15+, Avalonia">
+  <img src="https://img.shields.io/badge/Windows%2010%2B%20%C2%B7%20Linux%20%C2%B7%20macOS%2015%2B-Avalonia-7053d9" alt="Windows 10+, Linux, macOS 15+, Avalonia">
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-open%20source-27765e" alt="MIT open-source license"></a>
 </p>
 
@@ -22,12 +22,12 @@
 
 ## What is Perenos
 
-Perenos (Russian: «Перенос», “transfer”) is a free, open-source program for Windows and macOS that transfers apps between iPhones over USB and restores App Store purchases unavailable in the Russian storefront — VK Music, Avito, SberBank Online, T-Bank, LinkedIn, Spotify and others. It downloads original packages from Apple's servers, saves IPAs to a library on your computer, works without jailbreak, and never changes the region or account on your iPhone.
+Perenos (Russian: «Перенос», “transfer”) is a free, open-source program for Windows, Linux and macOS that transfers apps between iPhones over USB and restores App Store purchases unavailable in the Russian storefront — VK Music, Avito, SberBank Online, T-Bank, LinkedIn, Spotify and others. It downloads original packages from Apple's servers, saves IPAs to a library on your computer, works without jailbreak, and never changes the region or account on your iPhone.
 
 | Item | Value |
 |---|---|
 | Purpose | Transfer apps between iPhones, restore purchases removed from the Russian App Store, keep an IPA library |
-| Platforms | Windows 10 (2004+) and Windows 11; macOS 15+ on Apple Silicon and Intel |
+| Platforms | Windows 10 (2004+) and Windows 11; Linux (x64, `.deb` and `.tar.gz`); macOS 15+ on Apple Silicon and Intel |
 | Price | Free, no ads or subscriptions |
 | License | [MIT](LICENSE), open source |
 | Interface languages | Russian and English |
@@ -59,6 +59,11 @@ Choose a package from the [latest release](https://github.com/kr0nsch/perenos-io
 - **`Perenos-<version>-portable-x64.zip`** — no installation required. Extract it and run `Perenos.exe`; settings stay in `Data` beside the app.
 
 To connect an iPhone on Windows, install [Apple Devices](https://apps.microsoft.com/detail/9NP83LWLPZ9K) or iTunes.
+
+**On Linux (x64):** verified on Ubuntu with a real iPhone over USB. Choose:
+
+- **`Perenos-<version>-linux-x64.deb`** — package for Ubuntu, Debian and Linux Mint (`sudo apt install ./Perenos-<version>-linux-x64.deb`), pulls in `usbmuxd` and adds an application launcher.
+- **`Perenos-<version>-linux-x64.tar.gz`** — universal portable archive for any Linux distribution (Fedora, Arch, Ubuntu, etc.): extract and run `./Perenos` (requires `usbmuxd` for USB iPhone access).
 
 **On Mac:** Perenos supports macOS 15+ on Apple Silicon and Intel. Choose `Perenos-<version>-macos-arm64-test.dmg` for Apple Silicon or `Perenos-<version>-macos-x64-test.dmg` for Intel.
 
@@ -195,7 +200,7 @@ Perenos can install an older version, but it can't make the service support it a
 | What to verify | Where to look |
 |---|---|
 | Source code and license | [Repository](https://github.com/kr0nsch/perenos-ios) and [MIT](LICENSE) |
-| Tests and builds | [253 .NET tests, 14 catalog tests and Windows/macOS packages in CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
+| Tests and builds | [257 .NET tests, 14 catalog tests and Windows/Linux/macOS packages in CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
 | Package provenance | `SHA256SUMS.txt` and Sigstore attestations in [releases](https://github.com/kr0nsch/perenos-ios/releases) |
 | Demo authenticity | [Real window captures and verifiable source frames](docs/MEDIA.md), not edited mock-ups |
 

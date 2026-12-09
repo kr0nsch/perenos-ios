@@ -179,10 +179,72 @@ jobs:
           name: Perenos-${{ steps.version.outputs.value }}-${{ matrix.rid }}
           path: artifacts/release/*
 
+  release-linux:
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            runner: ubuntu-latest
+          - rid: linux-arm64
+            runner: ubuntu-24.04-arm
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.5"
+          cache: false
+
+      - name: Determine version
+        id: version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            VERSION="$REQUESTED_VERSION"
+          else
+            VERSION="$GITHUB_REF_NAME"
+            VERSION="${VERSION#v}"
+          fi
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "Invalid version" >&2; exit 1; fi
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build Linux packages (${{ matrix.rid }})
+        run: |
+          bash build/build-linux.sh ${{ steps.version.outputs.value }} ${{ matrix.rid }}
+          mv artifacts/release/SHA256SUMS.txt "artifacts/release/SHA256SUMS-${{ matrix.rid }}.txt"
+          (cd artifacts/release && sha256sum -c "SHA256SUMS-${{ matrix.rid }}.txt")
+
+      - name: Sign Linux build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            artifacts/release/Perenos-*.tar.gz
+            artifacts/release/Perenos-*.deb
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: Perenos-${{ steps.version.outputs.value }}-${{ matrix.rid }}
+          path: artifacts/release/*
+
   publish:
-    needs: [release-windows, release-macos]
-    # Both Windows and the signed or explicitly marked test Mac packages must succeed.
-    if: ${{ always() && needs.release-windows.result == 'success' && needs.release-macos.result != 'failure' && needs.release-macos.result != 'cancelled' }}
+    needs: [release-windows, release-macos, release-linux]
+    # Windows, Linux, and the signed or explicitly marked test Mac packages must succeed.
+    if: ${{ always() && needs.release-windows.result == 'success' && needs.release-macos.result != 'failure' && needs.release-macos.result != 'cancelled' && needs.release-linux.result != 'failure' && needs.release-linux.result != 'cancelled' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -220,6 +282,16 @@ jobs:
           $enDownloads = @(
             "- **Perenos-$version-setup-x64.exe** — Windows installer (recommended)",
             "- **Perenos-$version-portable-x64.zip** — portable Windows version")
+          foreach ($arch in @("x64", "arm64")) {
+            if (Test-Path "artifacts/release/Perenos-$version-linux-$arch.deb") {
+              $ruDownloads += "- **Perenos-$version-linux-$arch.deb** — пакет для Ubuntu / Debian / Mint ($arch)"
+              $enDownloads += "- **Perenos-$version-linux-$arch.deb** — Ubuntu / Debian / Mint package ($arch)"
+            }
+            if (Test-Path "artifacts/release/Perenos-$version-linux-$arch.tar.gz") {
+              $ruDownloads += "- **Perenos-$version-linux-$arch.tar.gz** — универсальный portable-архив для Linux ($arch)"
+              $enDownloads += "- **Perenos-$version-linux-$arch.tar.gz** — universal portable Linux archive ($arch)"
+            }
+          }
           $signedMac = $false
           foreach ($arch in @("arm64", "x64")) {
             $platform = if ($arch -eq "arm64") { "Apple Silicon" } else { "Intel" }

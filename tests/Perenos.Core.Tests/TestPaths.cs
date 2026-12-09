@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Perenos.Core.Tests;
 
 internal static class TestPaths
@@ -15,7 +17,11 @@ internal static class TestPaths
 
     public static string? Ipatool()
     {
-        var path = Path.Combine(RepositoryRoot, "artifacts", "tools", "win-x64", "ipatool.exe");
+        var arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+        var (rid, file) = OperatingSystem.IsWindows() ? ($"win-{arch}", "ipatool.exe")
+            : OperatingSystem.IsMacOS() ? ($"osx-{arch}", "ipatool")
+            : ($"linux-{arch}", "ipatool");
+        var path = Path.Combine(RepositoryRoot, "artifacts", "tools", rid, file);
         return File.Exists(path) ? path : null;
     }
 

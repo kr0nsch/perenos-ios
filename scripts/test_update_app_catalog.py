@@ -46,7 +46,7 @@ class CatalogUpdateTests(unittest.TestCase):
               patch.object(updater, "get", side_effect=[json.dumps(new_apps).encode(), json.dumps(foreign).encode()])):
             self.assertEqual({123}, updater.discover_ids())
 
-    def test_discovery_requires_a_live_card_then_two_separated_misses(self):
+    def test_discovery_stays_in_observations_after_repeated_misses(self):
         seed = snapshot(candidate(1, "Known", storefronts={"ru": True}))
         listed = {"trackId": 1}
         new_app = {"trackId": 2, "trackName": "New app", "bundleId": "example.new", "version": "1.1"}
@@ -66,27 +66,51 @@ class CatalogUpdateTests(unittest.TestCase):
             confirmed = updater.refresh(seed, early_retry, "2026-12-03", set(), start + timedelta(minutes=60))
         lookup.assert_called_with([1, 2])
         self.assertEqual([1], [app["appId"] for app in early_retry["apps"]])
-        self.assertEqual([2], confirmed["discoveredAppIds"])
-        self.assertEqual([], confirmed["observedApps"])
-        discovered = confirmed["apps"][1]
-        self.assertEqual((2, "1.1", {"ru": False}), (discovered["appId"], discovered["version"], discovered["storefronts"]))
+        self.assertNotIn("confirmedMissingInRussia", early_retry["observedApps"][0])
+        confirmed = updater.read_catalog(json.dumps(confirmed).encode())
+        self.assertEqual([1], [app["appId"] for app in confirmed["apps"]])
+        self.assertEqual([], confirmed["discoveredAppIds"])
+        observation = confirmed["observedApps"][0]
+        self.assertEqual((2, "1.1"), (observation["appId"], observation["version"]))
+        self.assertEqual("2026-12-03T10:00:00+00:00", observation["lastSeenInRussia"])
+        self.assertEqual("2026-12-03T10:30:00+00:00", observation["firstMissingInRussia"])
+        self.assertEqual("2026-12-03T11:00:00+00:00", observation["confirmedMissingInRussia"])
 
         with patch.object(updater, "lookup_batch", return_value={1: listed, 2: new_app}):
             returned = updater.refresh(seed, confirmed, "2026-12-03", set(), start + timedelta(minutes=90))
-        self.assertEqual([2], returned["discoveredAppIds"])
-        self.assertTrue(returned["apps"][1]["storefronts"]["ru"])
+            reviewed = updater.refresh(snapshot(*seed["apps"], candidate(2, "Reviewed")), returned,
+                                       "2026-12-03", {2}, start + timedelta(minutes=120))
+        self.assertNotIn("firstMissingInRussia", returned["observedApps"][0])
+        self.assertNotIn("confirmedMissingInRussia", returned["observedApps"][0])
+        self.assertEqual([1, 2], [app["appId"] for app in reviewed["apps"]])
+        self.assertEqual([], reviewed["observedApps"])
+        self.assertEqual([], reviewed["discoveredAppIds"])
 
-    def test_failed_refresh_retains_confirmed_discoveries_and_observations(self):
+    def test_successful_refresh_retains_only_explicit_legacy_ids(self):
+        seed = snapshot(candidate(1, "Maintained"), candidate(2, "Reviewed"))
+        previous = snapshot(candidate(1, "Maintained"), candidate(2, "Former discovery"),
+                            candidate(3, "Preserved legacy"), candidate(4, "Unreviewed legacy"))
+        previous["discoveredAppIds"] = [2, 3, 4]
+        with patch.object(updater, "lookup_batch", return_value={}) as lookup:
+            updated = updater.refresh(seed, previous, "2026-12-03", legacy_ids={2, 3})
+        lookup.assert_called_once_with([1, 2, 3])
+        self.assertEqual([(1, "Maintained"), (2, "Reviewed"), (3, "Preserved legacy")],
+                         [(app["appId"], app["name"]) for app in updated["apps"]])
+        self.assertEqual([3], updated["discoveredAppIds"])
+
+    def test_failed_refresh_retains_only_explicit_legacy_ids_and_observations(self):
         seed = snapshot(candidate(1, "Seed"), candidate(3, "New maintained ID"))
         observed = candidate(4, "Observed", storefronts={"ru": True},
                              lastSeenInFeed="2026-11-25T10:00:00+00:00", lastSeenInRussia="2026-11-25T10:00:00+00:00")
-        previous = snapshot(candidate(1, "Seed", version="2.0"), candidate(2, "Discovered"), checked="2026-11-25")
-        previous.update(discoveredAppIds=[2], observedApps=[observed])
+        previous = snapshot(candidate(1, "Seed", version="2.0"), candidate(2, "Preserved legacy"),
+                            candidate(5, "Unreviewed legacy"), checked="2026-11-25")
+        previous.update(discoveredAppIds=[2, 5], observedApps=[observed])
         with tempfile.TemporaryDirectory() as directory:
             seed_path = Path(directory) / "seed.json"
             output = Path(directory) / "catalog.json"
             updater.write_catalog(seed_path, seed)
             with (redirect_stderr(StringIO()), patch.object(updater, "SEED", seed_path),
+                  patch.object(updater, "read_legacy_discoveries", return_value={2}),
                   patch.object(updater, "get", side_effect=[json.dumps(previous).encode(), b"invalid"])):
                 self.assertEqual(1, updater.update(output))
             retained = updater.read_catalog(output.read_bytes())

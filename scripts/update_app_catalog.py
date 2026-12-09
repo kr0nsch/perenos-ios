@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "catalog" / "russian-app-catalog.json"
+LEGACY_DISCOVERIES = ROOT / "catalog" / "legacy-auto-app-ids.json"
 PUBLISHED_URL = "https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.json"
 LOOKUP_URL = "https://itunes.apple.com/lookup"
 NEW_APPS_URL = "https://itunes.apple.com/ru/rss/newapplications/limit=100/json"
@@ -109,8 +110,13 @@ def read_catalog(body: bytes) -> dict:
     for app in observed:
         observation_time(app.get("lastSeenInFeed"))
         last_seen = observation_time(app.get("lastSeenInRussia"))
-        if "firstMissingInRussia" in app and observation_time(app["firstMissingInRussia"]) <= last_seen:
+        first_missing = app.get("firstMissingInRussia")
+        if first_missing is not None and observation_time(first_missing) <= last_seen:
             raise ValueError("Missing timestamp predates a live observation")
+        if "confirmedMissingInRussia" in app and (
+                first_missing is None or observation_time(app["confirmedMissingInRussia"])
+                - observation_time(first_missing) < CONFIRMATION_INTERVAL):
+            raise ValueError("Missing confirmation requires a separate storefront check")
     discovered = catalog.get("discoveredAppIds", [])
     if (not isinstance(discovered, list) or any(type(app_id) is not int or app_id not in ids for app_id in discovered)
             or len(discovered) != len(set(discovered))):
@@ -129,7 +135,21 @@ def read_published_catalog() -> dict | None:
         return None
 
 
-def merge_candidates(seed: dict, previous: dict | None) -> dict[int, dict]:
+def read_legacy_discoveries() -> set[int]:
+    ids = json.loads(LEGACY_DISCOVERIES.read_bytes())
+    if (not isinstance(ids, list)
+            or any(type(app_id) is not int or positive_integer(app_id) is None for app_id in ids)
+            or len(ids) != len(set(ids))):
+        raise ValueError("Invalid legacy discovery IDs")
+    return set(ids)
+
+
+def retained_discovery_ids(seed: dict, previous: dict, legacy_ids) -> set[int]:
+    return ((set(previous.get("discoveredAppIds", [])) & legacy_ids)
+            - {app["appId"] for app in seed["apps"]})
+
+
+def merge_candidates(seed: dict, previous: dict | None, legacy_ids=frozenset()) -> dict[int, dict]:
     apps = {}
     prefer_previous_metadata = previous is not None and previous["lastChecked"] >= seed["lastChecked"]
     previous_apps = {app["appId"]: app for app in previous["apps"]} if previous is not None else {}
@@ -143,8 +163,8 @@ def merge_candidates(seed: dict, previous: dict | None) -> dict[int, dict]:
             if value is not None and (app.get(key) is None or prefer_previous_metadata):
                 app[key] = value
         apps[app_id] = app
-    for app_id in (previous or {}).get("discoveredAppIds", []):
-        apps.setdefault(app_id, dict(previous_apps[app_id]))
+    for app_id in sorted(retained_discovery_ids(seed, previous or {}, legacy_ids)):
+        apps[app_id] = dict(previous_apps[app_id])
     return apps
 
 
@@ -202,12 +222,13 @@ def update_metadata(app: dict, item: dict, checked: str) -> None:
     app["metadataChecked"] = checked
 
 
-def refresh(seed: dict, previous: dict | None, checked: str, feed_ids=(), now: datetime | None = None) -> dict:
+def refresh(seed: dict, previous: dict | None, checked: str, feed_ids=(),
+            now: datetime | None = None, legacy_ids=frozenset()) -> dict:
     previous = previous or {}
     now = (now or datetime.now(timezone.utc)).replace(microsecond=0)
     timestamp = now.isoformat(timespec="seconds")
-    apps = merge_candidates(seed, previous or None)
-    discovered = set(previous.get("discoveredAppIds", [])) - {app["appId"] for app in seed["apps"]}
+    apps = merge_candidates(seed, previous or None, legacy_ids)
+    discovered = retained_discovery_ids(seed, previous, legacy_ids)
     observed = {app["appId"]: dict(app) for app in previous.get("observedApps", [])
                 if app["appId"] not in apps and observation_time(app["lastSeenInFeed"]) >= now - OBSERVATION_WINDOW}
     new_ids = set(feed_ids) - apps.keys()
@@ -258,17 +279,13 @@ def refresh(seed: dict, previous: dict | None, checked: str, feed_ids=(), now: d
             update_metadata(record, item, checked)
             record["lastSeenInRussia"] = timestamp
             record.pop("firstMissingInRussia", None)
+            record.pop("confirmedMissingInRussia", None)
         elif record is not None and now > observation_time(record["lastSeenInRussia"]):
-            missing_since = observation_time(record.setdefault("firstMissingInRussia", timestamp))
-            if now - missing_since >= CONFIRMATION_INTERVAL and len(apps) < MAX_APPS:
-                discovered.add(app_id)
-                apps[app_id] = {
-                    **{key: value for key, value in record.items()
-                       if key not in ("lastSeenInFeed", "firstMissingInRussia")},
-                    "storefronts": {"ru": False},
-                }
-                del observed[app_id]
-                continue
+            # Store the storefront evidence, not a new public catalog entry.
+            # Only the maintained seed can admit a newly reviewed app.
+            first_missing = observation_time(record.setdefault("firstMissingInRussia", timestamp))
+            if now - first_missing >= CONFIRMATION_INTERVAL:
+                record.setdefault("confirmedMissingInRussia", timestamp)
         if record is not None and app_id in new_ids:
             record["lastSeenInFeed"] = timestamp
 
@@ -305,11 +322,11 @@ def update(output: Path, discover: bool = False) -> int:
             raise ValueError("Choose a separate output path for the refreshed catalog")
         seed = read_catalog(SEED.read_bytes())
         previous = read_published_catalog()
+        legacy_ids = read_legacy_discoveries()
         fallback = seed
         if previous is not None:
-            merged = merge_candidates(seed, previous)
-            seed_ids = {app["appId"] for app in seed["apps"]}
-            discovered = set(previous.get("discoveredAppIds", [])) - seed_ids
+            merged = merge_candidates(seed, previous, legacy_ids)
+            discovered = retained_discovery_ids(seed, previous, legacy_ids)
             apps = list(merged.values())
             fallback = {
                 **seed, "lastChecked": max(seed["lastChecked"], previous["lastChecked"]),
@@ -327,7 +344,7 @@ def update(output: Path, discover: bool = False) -> int:
     try:
         now = datetime.now(timezone.utc)
         checked = now.date().isoformat()
-        catalog = refresh(seed, previous, checked, discover_ids() if discover else (), now)
+        catalog = refresh(seed, previous, checked, discover_ids() if discover else (), now, legacy_ids)
         write_catalog(output, catalog)
     except (OSError, ValueError) as exc:
         print(f"Catalog refresh failed; publishing the saved snapshot: {exc}", file=sys.stderr)
@@ -335,7 +352,7 @@ def update(output: Path, discover: bool = False) -> int:
 
     print(f"Checked {len(catalog['apps'])} Russian App Store candidates on {checked}.")
     print(f"Tracking {len(catalog['observedApps'])} additional Russian App Store IDs; "
-          f"{len(catalog['discoveredAppIds'])} discoveries in the published catalog.")
+          f"{len(catalog['discoveredAppIds'])} retained legacy discoveries in the published catalog.")
     return 0
 
 

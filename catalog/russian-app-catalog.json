@@ -4861,6 +4861,23 @@
       "appStoreUrl": "https://apps.apple.com/app/id6774584229"
     },
     {
+      "appId": 6832936660,
+      "bundleId": "com.aarena.app",
+      "name": "Альфа-Банк (Арена: Шпионский детектив)",
+      "family": "Альфа-Банк",
+      "alias": "Арена: Шпионский детектив",
+      "category": "Банки",
+      "ecosystem": "alfa-bank",
+      "origin": "russian",
+      "developer": "TELESFOR BOGDANOWICZ",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "1.2.0",
+      "minimumOSVersion": "16.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6832936660"
+    },
+    {
       "appId": 6444695749,
       "bundleId": null,
       "name": "Альфа-Банк (Деньги всем)",
@@ -15234,8 +15251,8 @@
     }
   ],
   "summary": {
-    "candidates": 891,
-    "currentlyListedInRussia": 257,
+    "candidates": 892,
+    "currentlyListedInRussia": 258,
     "notListedInRussia": 634
   },
   "license": "GPL-3.0"

@@ -15248,12 +15248,31 @@
       "appStoreUrl": "https://apps.apple.com/ru/app/id6446581999",
       "appStoreName": "Свой Банк",
       "appStoreCategory": "Finance"
+    },
+    {
+      "appId": 6827105501,
+      "bundleId": null,
+      "name": "Т-Банк (Strata Archeology)",
+      "family": "Т-Банк",
+      "alias": "Strata Archeology",
+      "category": "Банки",
+      "ecosystem": "t-bank",
+      "origin": "russian",
+      "developer": "DARIO DENIS KRSTICEVIC",
+      "storefronts": {
+        "ru": false
+      },
+      "version": "1.4.1",
+      "minimumOSVersion": null,
+      "appStoreUrl": "https://apps.apple.com/ru/app/strata-archeology/id6827105501",
+      "appStoreName": "Strata Archeology",
+      "appStoreCategory": "Productivity"
     }
   ],
   "summary": {
-    "candidates": 892,
+    "candidates": 893,
     "currentlyListedInRussia": 258,
-    "notListedInRussia": 634
+    "notListedInRussia": 635
   },
   "license": "GPL-3.0"
 }

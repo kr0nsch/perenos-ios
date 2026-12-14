@@ -15267,11 +15267,32 @@
       "appStoreUrl": "https://apps.apple.com/ru/app/strata-archeology/id6827105501",
       "appStoreName": "Strata Archeology",
       "appStoreCategory": "Productivity"
+    },
+    {
+      "appId": 6836433658,
+      "bundleId": "ru.teens.app",
+      "name": "MAX (Teens)",
+      "family": "MAX",
+      "alias": "Teens",
+      "category": "Соцсети и мессенджеры",
+      "ecosystem": "vk",
+      "origin": "russian",
+      "developer": "IVY APPS",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "1.0",
+      "minimumOSVersion": "15.5",
+      "appStoreUrl": "https://apps.apple.com/ru/app/teens/id6836433658",
+      "appStoreName": "Teens",
+      "appStoreCategory": "Entertainment",
+      "sizeBytes": 79665152,
+      "metadataChecked": "2026-12-14"
     }
   ],
   "summary": {
-    "candidates": 893,
-    "currentlyListedInRussia": 258,
+    "candidates": 894,
+    "currentlyListedInRussia": 259,
     "notListedInRussia": 635
   },
   "license": "GPL-3.0"

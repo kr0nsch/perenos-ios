@@ -2,10 +2,14 @@
 from __future__ import annotations
 
 import argparse
+import re
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 import shutil
 from urllib.parse import urlsplit
+
+from articles import render_articles
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -122,15 +126,25 @@ def build(output: Path) -> None:
     (output / ".nojekyll").write_text("", encoding="utf-8")
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {CANONICAL}sitemap.xml\n", encoding="utf-8")
     shutil.copy2(SITE / "llms.txt", output / "llms.txt")
-    (output / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        f"<url><loc>{CANONICAL}</loc></url>"
-        f"<url><loc>{CANONICAL}guide/</loc></url>"
-        f"<url><loc>{CANONICAL}en/</loc></url></urlset>\n", encoding="utf-8")
+    render_articles(output, CANONICAL)
+    key = (SITE / "indexnow-key.txt").read_text(encoding="utf-8").strip()
+    if not re.fullmatch(r"[a-zA-Z0-9-]{8,128}", key):
+        raise ValueError("Invalid public IndexNow key")
+    (output / f"{key}.txt").write_text(key, encoding="utf-8")
+
+    pages = sorted(path.relative_to(output) for path in output.rglob("index.html"))
+    sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for relative in pages:
+        url = CANONICAL + relative.as_posix().removesuffix("index.html")
+        content = (output / relative).read_text(encoding="utf-8")
+        if content.count('rel="canonical"') != 1 or f'rel="canonical" href="{url}"' not in content:
+            raise ValueError(f"Incorrect canonical URL in {relative}: expected {url}")
+        ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
+    ET.indent(sitemap)
+    ET.ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     page_ids: dict[Path, set[str]] = {}
     page_refs: dict[Path, LocalReferences] = {}
-    for relative in (Path("index.html"), Path("guide/index.html"), Path("en/index.html")):
+    for relative in pages:
         references = LocalReferences()
         references.feed((output / relative).read_text(encoding="utf-8"))
         page_refs[relative] = references

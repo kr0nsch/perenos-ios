@@ -11,6 +11,8 @@
   <a href="README.en.md">English</a>
 </p>
 
+[Как вернуть приложение из App Store](https://kr0nsch.github.io/perenos-ios/restore/) · [Как сохранить и установить IPA](https://kr0nsch.github.io/perenos-ios/ipa/)
+
 > [!TIP]
 > **Впервые пользуетесь «Переносом»?** Откройте **[подробную пошаговую инструкцию для новичков на сайте](https://kr0nsch.github.io/perenos-ios/guide/)** (или [прямо здесь на GitHub](docs/GUIDE.md)) — простым языком со скриншотами каждого шага: установка, SmartScreen, подключение iPhone, перенос, восстановление банков и удалённых приложений, библиотека IPA и решение ошибок.
 

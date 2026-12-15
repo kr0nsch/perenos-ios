@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title</title>
+  <meta name="description" content="$description">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="asset-prefix" content="$prefix">
+  <link rel="canonical" href="$canonical">
+  <link rel="alternate" hreflang="ru" href="$ru_url">
+  <link rel="alternate" hreflang="en" href="$en_url">
+  <link rel="alternate" hreflang="x-default" href="$ru_url">
+  <link rel="sitemap" type="application/xml" href="${prefix}sitemap.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="$locale">
+  <meta property="og:site_name" content="$name">
+  <meta property="og:url" content="$canonical">
+  <meta property="og:title" content="$title">
+  <meta property="og:description" content="$description">
+  <meta property="og:image" content="$image">
+  <meta property="og:image:alt" content="$alt">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="$title">
+  <meta name="twitter:description" content="$description">
+  <meta name="twitter:image" content="$image">
+  <meta name="twitter:image:alt" content="$alt">
+  <script type="application/ld+json">$article</script>
+  <script type="application/ld+json">$breadcrumbs</script>
+  <link rel="icon" href="${prefix}assets/logo.png">
+  <link rel="stylesheet" href="${prefix}styles.css">
+  <script src="${prefix}app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">$skip</a>
+  <header class="site-header">
+    <div class="container navigation">
+      <a class="brand" href="../" aria-label="$name"><img src="${prefix}assets/logo.png" width="34" height="34" alt=""><span translate="no">$name</span></a>
+      <div class="navigation-actions">
+        <a class="language" href="$other" hreflang="$other_lang" lang="$other_lang">$other_label</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="$theme" hidden>◐</button>
+        <a class="button button-small" href="../#download">$download</a>
+      </div>
+    </div>
+  </header>
+  <main class="article-page container" id="main" tabindex="-1">
+    <nav class="crumbs" aria-label="$nav"><a href="../">$name</a> / $topic</nav>
+    <article>
+      <h1>$heading</h1>
+      <p class="article-intro">$intro</p>
+      <div class="article-grid">
+        <div class="article-body">
+$body
+        </div>
+        <figure class="feature-visual">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="${prefix}assets/${asset}${suffix}-dark.png">
+            <img class="theme-image" data-asset="$asset" src="${prefix}assets/${asset}${suffix}-light.png" alt="$caption" width="956" height="789">
+          </picture>
+          <figcaption class="feature-caption">$caption</figcaption>
+        </figure>
+      </div>
+    </article>
+    <div class="guide-cta-actions">
+      <a class="button button-primary" href="../#download">$download $name</a>
+      <a class="button button-secondary" href="../$related/">$more</a>
+    </div>
+  </main>
+  <footer class="container site-footer">
+    <div class="footer-top"><a href="../">$name</a><div>
+      <a href="${prefix}guide/" hreflang="ru">$guide</a>
+      <a href="https://github.com/kr0nsch/perenos-ios">$source</a>
+      <a href="https://github.com/kr0nsch/perenos-ios/releases/latest">$release</a>
+    </div></div>
+  </footer>
+</body>
+</html>

@@ -13,6 +13,21 @@
   const motionIcon = document.querySelector('#motion-icon');
   const fullVideo = document.querySelector('#full-video');
   const tabs = Array.from(document.querySelectorAll('[data-scenario]'));
+  const menu = document.querySelector('.mobile-menu');
+  if (menu) {
+    document.addEventListener('click', event => {
+      if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      }
+    });
+    document.addEventListener('focusin', event => {
+      if (!menu.contains(event.target)) menu.open = false;
+    });
+  }
   const scenarios = english ? {
     now: { image: 'apps', animation: 'demo', caption: 'Choosing apps', alt: 'Choosing apps in Perenos', animationAlt: 'Animated app selection and installation in Perenos' },
     restore: { image: 'restore', animation: 'restore', caption: 'Apple Account purchases', alt: 'Restoring purchases in Perenos', animationAlt: 'Animated restoration of App Store purchases in Perenos' },

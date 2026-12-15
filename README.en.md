@@ -10,6 +10,8 @@
   <a href="README.md">Русский</a>
 </p>
 
+[Restore a missing App Store purchase](https://kr0nsch.github.io/perenos-ios/en/restore/) · [Save and install an IPA](https://kr0nsch.github.io/perenos-ios/en/ipa/)
+
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><img src="https://img.shields.io/github/v/release/kr0nsch/perenos-ios?label=Release" alt="Latest release"></a>
   <a href="https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml"><img src="https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml/badge.svg" alt="Build and tests"></a>

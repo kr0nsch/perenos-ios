@@ -75,6 +75,10 @@ async function checkLayout(page, width, theme) {
   assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
   assert.equal(await page.locator('#hero-title').isVisible(), true);
   await page.evaluate(() => document.fonts.ready);
+  assert.ok(await page.locator('.demo-stage').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+    `Demo cropped at ${width}px`);
+  assert.ok(await page.locator('.demo-toolbar').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+    `Toolbar cropped at ${width}px`);
   await page.locator('#demo-image').evaluate(img => img.decode());
   const reducedMotion = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (reducedMotion) {
@@ -120,6 +124,54 @@ try {
     'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   ].find(existsSync);
   browser = await chromium.launch({ executablePath, headless: true });
+
+  for (const width of [320, 390, 768, 1024, 1120, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 820 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.setDefaultTimeout(6000);
+    await page.route('https://api.github.com/**', route => route.fulfill({ json: {} }));
+    for (const route of ['', 'en/', 'guide/']) {
+      await page.goto(PAGE + route, { waitUntil: 'domcontentloaded' });
+      await page.evaluate(() => document.fonts.ready);
+      const menu = page.locator('.mobile-menu');
+      assert.equal(await menu.isVisible(), width <= 1100);
+      if (width <= 1100) {
+        await menu.locator('summary').click();
+        const nav = menu.locator('nav');
+        assert.ok(await nav.isVisible(), `Empty mobile menu: ${route} ${width}`);
+        assert.ok(await nav.evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+        await page.keyboard.press('Escape');
+        assert.equal(await nav.isVisible(), false);
+        await menu.locator('summary').click();
+        await nav.locator('a[href^="#"]').first().click();
+        assert.equal(await nav.isVisible(), false);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        `Page overflow: ${route} at ${width}`);
+    }
+    await context.close();
+  }
+  console.log('PASS navigation, menu and responsive widths on both homepages and guide');
+
+  const sitemap = await (await fetch(PAGE + 'sitemap.xml')).text();
+  for (const width of [320, 390, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 840 }, javaScriptEnabled: false });
+    const page = await context.newPage();
+    for (const route of ['restore/', 'ipa/', 'en/restore/', 'en/ipa/']) {
+      const canonical = 'https://kr0nsch.github.io/perenos-ios/' + route;
+      assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
+      const response = await page.goto(PAGE + route);
+      assert.equal(response.status(), 200);
+      const schemas = await checkMetadata(page, canonical, 'TechArticle');
+      assert.equal(schemas.find(x => x['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, canonical);
+      assert.equal(await page.locator('h1').count(), 1);
+      assert.ok(await page.locator('article img').evaluate(img => img.naturalWidth > 0));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        `Article overflow: ${route} at ${width}`);
+    }
+    await context.close();
+  }
+  console.log('PASS static articles, metadata, sitemap, breadcrumbs and screenshots without JavaScript');
 
   for (const [width, height] of [[320, 740], [375, 812], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
     for (const theme of ['light', 'dark']) {

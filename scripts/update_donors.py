@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DONORS_MD = ROOT / "DONORS.md"
 DONORS_JSON = ROOT / "site" / "donors.json"
 API_URL = "https://www.donationalerts.com/api/v1/alerts/donations"
-DONATE_URL = "https://www.donationalerts.com/r/CODE"
+DONATE_URL = "https://www.donationalerts.com/r/kr0nsch"
 # DonationAlerts allows 60 API requests per minute per application.
 PAGE_INTERVAL = 1.0
 MAX_PAGES = 100

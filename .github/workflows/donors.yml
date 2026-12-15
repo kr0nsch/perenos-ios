@@ -1,0 +1,71 @@
+name: Donors wall
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: donors
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'kr0nsch/perenos-ios'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DONATIONALERTS_TOKEN: ${{ secrets.DONATIONALERTS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check token
+        id: guard
+        run: |
+          if [ -z "$DONATIONALERTS_TOKEN" ]; then
+            echo "::notice::DONATIONALERTS_TOKEN is not configured; skipping."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test donors refresh
+        if: steps.guard.outputs.present == 'true'
+        run: python3 -B -m unittest discover -s scripts -p test_update_donors.py
+
+      - name: Refresh donors
+        if: steps.guard.outputs.present == 'true'
+        run: |
+          status=0
+          python3 -B scripts/update_donors.py || status=$?
+          case "$status" in
+            0) ;;
+            1) echo "::warning::Donors refresh failed; keeping the previous list." ;;
+            *) exit "$status" ;;
+          esac
+
+      - name: Commit and push if changed
+        if: steps.guard.outputs.present == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add DONORS.md site/donors.json
+          if git diff --cached --quiet; then
+            echo "No donor changes."
+            exit 0
+          fi
+          git commit -m "donors: refresh thank-you list"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows.
+      - name: Redeploy website
+        if: steps.guard.outputs.present == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

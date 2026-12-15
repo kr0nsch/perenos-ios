@@ -16,6 +16,18 @@ let server;
 let serverOutput = '';
 let browser;
 
+const donorsFixture = {
+  schemaVersion: 1,
+  lastDonationId: 4,
+  lastDonationAt: '2026-01-05',
+  summary: { donors: 3, donations: 5, totalsByCurrency: { RUB: 1700, USD: 20 } },
+  donors: [
+    { name: 'Иван', donations: 3, totals: { RUB: 1500 }, lastAt: '2026-01-05', message: 'Спасибо за «Перенос»!', messageId: 3 },
+    { name: null, donations: 1, totals: { RUB: 200 }, lastAt: '2026-01-04', message: null, messageId: null },
+    { name: '<img src=x onerror=alert(1)>', donations: 1, totals: { USD: 20 }, lastAt: '2026-01-03', message: '<script>alert(1)</script> | "quote"', messageId: 4 },
+  ],
+};
+
 function startServer() {
   // Serve the exact Pages output under the repository prefix, without SPA fallbacks.
   const python = process.platform === 'win32' ? 'python' : 'python3';
@@ -23,6 +35,7 @@ function startServer() {
   const build = spawnSync(python, ['site/build.py', '--output', resolve(directory, 'perenos-ios')], { cwd: ROOT, encoding: 'utf8' });
   if (build.error) throw build.error;
   if (build.status !== 0) throw new Error(build.stdout + build.stderr);
+  writeFileSync(resolve(directory, 'perenos-ios/donors.json'), JSON.stringify(donorsFixture, null, 2) + '\n');
   const args = ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', directory];
   server = spawn(python, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
   server.stdout.on('data', chunk => { serverOutput += chunk; });
@@ -232,6 +245,15 @@ try {
       assert.equal(await page.locator('[data-download="macos-arm64"]').getAttribute('aria-disabled'), null);
       assert.match(await page.locator('[data-download="macos-arm64"] [data-status]').textContent(), /без нотаризации|not notarized/);
       assert.match(await page.locator('#release-label').textContent(), /1\.9\.0/);
+      await page.waitForFunction(() => !document.querySelector('#donors-wall').hidden);
+      assert.equal(await page.locator('#donors-wall .donor-card').count(), 3);
+      assert.equal(await page.locator('#donors-wall img, #donors-wall script').count(), 0);
+      assert.equal(await page.locator('#donors-wall .donor-card b').nth(0).textContent(), 'Иван');
+      assert.equal(await page.locator('#donors-wall .donor-card b').nth(1).textContent(), 'Аноним');
+      assert.equal(await page.locator('#donors-wall .donor-card b').nth(2).textContent(), '<img src=x onerror=alert(1)>');
+      assert.match(await page.locator('[data-donors-summary]').textContent(), /Доноров: 3 · Пожертвований: 5/);
+      assert.ok((await page.locator('#support .button').getAttribute('href')).startsWith('https://www.donationalerts.com/r/'));
+      assert.match(await page.locator('#support-title').textContent(), /Поддержать/);
       for (const image of await page.locator('img.theme-image:visible').all()) {
         await image.scrollIntoViewIfNeeded();
         await image.evaluate(img => img.decode());
@@ -243,17 +265,39 @@ try {
         await capture(page, `desktop-${toggled}-showcase`, '#demo');
         await capture(page, `desktop-${toggled}-restore`, '#restore');
         await capture(page, `desktop-${toggled}-download`, '#download');
+        await capture(page, `desktop-${toggled}-support`, '#support');
       }
       if (width === 390) {
         await capture(page, `mobile-${toggled}-hero`);
         await capture(page, `mobile-${toggled}-restore`, '#restore');
         await capture(page, `mobile-${toggled}-download`, '#download');
+        await capture(page, `mobile-${toggled}-support`, '#support');
       }
       assert.deepEqual(errors, [], `Browser errors at ${width}x${height}/${theme}`);
       report.viewports.push({ width, height, initialTheme: theme, persistedTheme: toggled, errors: errors.length });
       await context.close();
       console.log(`PASS ${width}x${height} ${theme} → ${toggled}`);
     }
+  }
+
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.route('https://api.github.com/**', route => route.fulfill({ json: {} }));
+    await page.route('**/donors.json', route => route.fulfill({ json: {
+      schemaVersion: 1, lastDonationId: 0, lastDonationAt: null,
+      summary: { donors: 0, donations: 0, totalsByCurrency: {} }, donors: [],
+    } }));
+    await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+    await page.waitForLoadState('networkidle');
+    assert.equal(await page.locator('#donors-wall').isVisible(), false);
+    assert.equal(await page.locator('#support .button').isVisible(), true);
+    assert.deepEqual(errors, []);
+    await context.close();
+    console.log('PASS empty donors wall keeps the static donate button');
   }
 
   for (const language of ['en', 'ru']) {
@@ -275,6 +319,9 @@ try {
     await page.locator('#tab-restore').click();
     assert.ok((await page.locator('#demo-image').getAttribute('src')).endsWith(expectedLang === 'en' ? 'restore-en-light.png' : 'restore-light.png'));
     assert.match(await page.locator('#demo-caption').textContent(), expectedLang === 'en' ? /Apple Account purchases/ : /Покупки Apple Account/);
+    await page.waitForFunction(() => !document.querySelector('#donors-wall').hidden);
+    assert.match(await page.locator('#support-title').textContent(), expectedLang === 'en' ? /Support/ : /Поддержать/);
+    assert.equal(await page.locator('#donors-wall .donor-card b').nth(1).textContent(), expectedLang === 'en' ? 'Anonymous' : 'Аноним');
     for (const image of await page.locator('img.theme-image:visible').all()) {
       await image.scrollIntoViewIfNeeded();
       await image.evaluate(img => img.decode());
@@ -349,6 +396,7 @@ try {
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
       await page.goto(`${PAGE}guide/`, { waitUntil: 'domcontentloaded' });
       assert.equal(await page.locator('#guide-title').isVisible(), true);
+      assert.equal(await page.locator('.guide-cta-actions a[href^="https://www.donationalerts.com/r/"]').count(), 1);
       await checkMetadata(page, 'https://kr0nsch.github.io/perenos-ios/guide/', 'TechArticle');
       assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
       const overflow = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
@@ -386,6 +434,8 @@ try {
     }
     assert.equal(await page.locator('#theme-toggle').isVisible(), false);
     assert.equal(await page.locator('.scenario-tabs').isVisible(), false);
+    assert.equal(await page.locator('#donors-wall').isVisible(), false);
+    assert.equal(await page.locator('#support .button').isVisible(), true);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     report.noJs.push({ theme, allScenariosVisible: true, controlsHidden: true });
     await context.close();

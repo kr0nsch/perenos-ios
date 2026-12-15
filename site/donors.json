@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "lastDonationId": 0,
+  "lastDonationAt": null,
+  "summary": {
+    "donors": 0,
+    "donations": 0,
+    "totalsByCurrency": {}
+  },
+  "donors": []
+}

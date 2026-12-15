@@ -315,6 +315,8 @@ npm run test:site
 
 Если «Перенос» вам пригодился, поделитесь [ссылкой на проект](https://github.com/kr0nsch/perenos-ios) с тем, кому он может помочь, или поставьте звезду на GitHub. Спасибо!
 
+Поддержать проект материально можно добровольным донатом через [DonationAlerts](https://www.donationalerts.com/r/CODE) — программа была и остаётся бесплатной. Имена и суммы пожертвований публикуются в [DONORS.md](DONORS.md) и на [сайте](https://kr0nsch.github.io/perenos-ios/#support). Если не хотите попадать в список, напишите в [issues](https://github.com/kr0nsch/perenos-ios/issues).
+
 [Инструкция на сайте](https://kr0nsch.github.io/perenos-ios/guide/) · [Инструкция на GitHub](docs/GUIDE.md) · [Сообщить об ошибке](https://github.com/kr0nsch/perenos-ios/issues/new?template=bug_report.yml) · [Проверить совместимость](https://github.com/kr0nsch/perenos-ios/issues/new?template=compatibility_report.yml) · [Руководство участника](CONTRIBUTING.md) · [История изменений](CHANGELOG.md) · [English](README.en.md)
 
 Разработчик — [kr0nsch](https://github.com/kr0nsch). Основа: [.NET 10](https://dotnet.microsoft.com/), [Avalonia](https://avaloniaui.net/), [Netimobiledevice](https://github.com/artehe/Netimobiledevice), [ipatool](https://github.com/majd/ipatool). Лицензии: [MIT](LICENSE) и [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

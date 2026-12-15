@@ -289,6 +289,8 @@ The solution is split into `Perenos.Core` (USB, Apple and IPA), `Perenos.Present
 
 If Perenos helped you, share [the project](https://github.com/kr0nsch/perenos-ios) with someone who could use it, or give it a star on GitHub. Thank you!
 
+You can also support the project financially with a voluntary donation via [DonationAlerts](https://www.donationalerts.com/r/CODE) — Perenos was and stays free. Donor names and totals are published in [DONORS.md](DONORS.md) and on the [website](https://kr0nsch.github.io/perenos-ios/en/#support). Open an [issue](https://github.com/kr0nsch/perenos-ios/issues) if you prefer to stay out of the list.
+
 [Report a bug](https://github.com/kr0nsch/perenos-ios/issues/new?template=bug_report.yml) · [Report compatibility](https://github.com/kr0nsch/perenos-ios/issues/new?template=compatibility_report.yml) · [Contributing guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Русский](README.md)
 
 Developed by [kr0nsch](https://github.com/kr0nsch). Built with [.NET 10](https://dotnet.microsoft.com/), [Avalonia](https://avaloniaui.net/), [Netimobiledevice](https://github.com/artehe/Netimobiledevice) and [ipatool](https://github.com/majd/ipatool). Licenses: [MIT](LICENSE) and [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

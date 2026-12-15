@@ -4,7 +4,7 @@
 <p align="center">Restore App Store purchases unavailable in Russia and keep your own IPA library.<br>Free, open-source software for Windows, Linux and macOS, without jailbreak.</p>
 
 <p align="center">
-  <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Download for Windows</b></a> ·
+  <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Download for Windows, Linux and macOS (test builds)</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/guide/"><b>Beginner Guide (RU)</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/en/"><b>Project website</b></a> ·
   <a href="README.md">Русский</a>
@@ -27,7 +27,7 @@ Perenos (Russian: «Перенос», “transfer”) is a free, open-source pro
 | Item | Value |
 |---|---|
 | Purpose | Transfer apps between iPhones, restore purchases removed from the Russian App Store, keep an IPA library |
-| Platforms | Windows 10 (2004+) and Windows 11; Linux (x64, `.deb` and `.tar.gz`); macOS 15+ on Apple Silicon and Intel |
+| Platforms | Windows 10 (2004+) and Windows 11; Linux (x64, `.deb` and `.tar.gz`); macOS 15+ test builds for Apple Silicon and Intel |
 | Price | Free, no ads or subscriptions |
 | License | [MIT](LICENSE), open source |
 | Interface languages | Russian and English |
@@ -200,7 +200,7 @@ Perenos can install an older version, but it can't make the service support it a
 | What to verify | Where to look |
 |---|---|
 | Source code and license | [Repository](https://github.com/kr0nsch/perenos-ios) and [MIT](LICENSE) |
-| Tests and builds | [257 .NET tests, 14 catalog tests and Windows/Linux/macOS packages in CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
+| Tests and builds | [250+ .NET tests and builds for Windows, Linux and macOS](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) · [Catalog tests and website checks](https://github.com/kr0nsch/perenos-ios/actions/workflows/pages.yml) |
 | Package provenance | `SHA256SUMS.txt` and Sigstore attestations in [releases](https://github.com/kr0nsch/perenos-ios/releases) |
 | Demo authenticity | [Real window captures and verifiable source frames](docs/MEDIA.md), not edited mock-ups |
 
@@ -208,7 +208,7 @@ Perenos can install an older version, but it can't make the service support it a
 
 - No Perenos server, ads, subscription or hidden telemetry.
 - The open-source **ipatool**, built from a pinned checksum-verified snapshot, handles sign-in and Apple downloads.
-- Perenos does not store your password. The session is protected by **Windows DPAPI**; on macOS by an encrypted file whose key lives in the login Keychain.
+- Perenos does not store your password. Windows uses **DPAPI** to protect the session key. macOS stores it in the login Keychain. Linux uses Secret Service (`secret-tool`) with a mode-`0600` file as a fallback.
 - The first sign-in can take several minutes while ipatool prepares Apple's local authentication components.
 - Automatic updates check GitHub in the background and install new versions seamlessly: the package is verified against the release SHA256SUMS.txt, applied while idle and relaunched; the "Automatic updates" toggle lives in Settings.
 - IPAs can contain the purchaser's email — **do not publish your IPAs**.
@@ -227,13 +227,21 @@ Sigstore proves build provenance, not a Windows Authenticode or Apple Developer 
 
 ### Build from source
 
-Install **.NET 10 SDK**, **Go 1.26.5** and PowerShell. Inno Setup 6 is also needed for the Windows installer.
+On Windows, install **.NET 10 SDK**, **Go 1.26.5** and PowerShell. Inno Setup 6 is also needed for the Windows installer.
 
 ```powershell
 git clone https://github.com/kr0nsch/perenos-ios.git
 cd perenos-ios
 ./build/Get-Ipatool.ps1
 dotnet run --project src/Perenos -- --demo
+```
+
+On Linux x64, install **.NET 10 SDK**, **Go 1.26.5**, `gcc`, `usbmuxd` for USB access and `dpkg-deb` for Debian packaging.
+
+```bash
+bash build/get-ipatool.sh linux-x64
+dotnet run --project src/Perenos -- --demo
+bash build/build-linux.sh 1.12.0 linux-x64
 ```
 
 On macOS 15+, you also need Xcode Command Line Tools and PowerShell 7. The engine is built with native CGO; macOS ipatool is not built from Windows.

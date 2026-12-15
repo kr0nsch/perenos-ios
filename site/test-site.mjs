@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const ROOT = resolve(import.meta.dirname, '..');
+const VERSION = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')).version;
 const PORT = 7100;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const PAGE = `${ORIGIN}/perenos-ios/`;
@@ -16,11 +17,14 @@ let serverOutput = '';
 let browser;
 
 function startServer() {
-  const command = process.platform === 'win32' ? (process.env.ComSpec || 'cmd.exe') : 'npm';
-  const args = process.platform === 'win32'
-    ? ['/d', '/s', '/c', `npm run dev -- --host 127.0.0.1 --port ${PORT} --strictPort`]
-    : ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'];
-  server = spawn(command, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
+  // Serve the exact Pages output under the repository prefix, without SPA fallbacks.
+  const python = process.platform === 'win32' ? 'python' : 'python3';
+  const directory = resolve(ROOT, 'artifacts/site-test');
+  const build = spawnSync(python, ['site/build.py', '--output', resolve(directory, 'perenos-ios')], { cwd: ROOT, encoding: 'utf8' });
+  if (build.error) throw build.error;
+  if (build.status !== 0) throw new Error(build.stdout + build.stderr);
+  const args = ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', directory];
+  server = spawn(python, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
   server.stdout.on('data', chunk => { serverOutput += chunk; });
   server.stderr.on('data', chunk => { serverOutput += chunk; });
 }
@@ -39,10 +43,29 @@ async function waitForServer() {
   const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
     if (server.exitCode !== null) throw new Error(`Preview server exited:\n${serverOutput}`);
-    try { if ((await fetch(PAGE)).ok) return; } catch { /* Vite is starting. */ }
+    // A readiness check needs no body. Leaving a GET unread can stall Node's HTTP parser.
+    try { if ((await fetch(PAGE, { method: 'HEAD' })).ok) return; } catch { /* Server is starting. */ }
     await new Promise(resolve => setTimeout(resolve, 200));
   }
   throw new Error(`Preview server did not start:\n${serverOutput}`);
+}
+
+async function checkMetadata(page, canonical, type) {
+  const content = selector => page.locator(selector).getAttribute('content');
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), canonical);
+  assert.equal(await content('meta[property="og:url"]'), canonical);
+  assert.equal(await content('meta[name="twitter:card"]'), 'summary_large_image');
+  const image = await content('meta[property="og:image"]');
+  assert.equal(image, 'https://kr0nsch.github.io/perenos-ios/assets/social.png');
+  assert.equal(await content('meta[name="twitter:image"]'), image);
+  for (const field of ['title', 'description', 'image:alt']) {
+    const value = await content(`meta[property="og:${field}"]`);
+    assert.ok(value?.trim());
+    assert.equal(await content(`meta[name="twitter:${field}"]`), value);
+  }
+  const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
+  assert.equal(schemas.find(schema => schema['@type'] === type)?.url, canonical);
+  return schemas;
 }
 
 async function checkLayout(page, width, theme) {
@@ -69,7 +92,7 @@ async function checkLayout(page, width, theme) {
     assert.equal(await page.locator('#demo-animation').isVisible(), true);
     assert.equal(await page.locator('#demo-image').isVisible(), false);
     const animationUrl = await page.locator('#demo-animation').getAttribute('src');
-    assert.ok(animationUrl.endsWith(theme === 'dark' ? '-dark.gif' : '.gif'), `Unexpected animation theme: ${animationUrl}`);
+    assert.equal(animationUrl.endsWith('-dark.gif'), theme === 'dark', `Unexpected animation theme: ${animationUrl}`);
   }
   assert.equal(await page.locator('#full-video').evaluate(video => video.autoplay), false);
   assert.equal(await page.locator('#full-video').getAttribute('preload'), 'none');
@@ -109,6 +132,8 @@ try {
       await page.route('https://api.github.com/repos/kr0nsch/perenos-ios/releases/latest', route => route.fulfill({
         status: 200, contentType: 'application/json', body: JSON.stringify({
           tag_name: 'v1.9.0', draft: false, prerelease: false, assets: [
+            { name: 'Perenos-1.8.0-setup-x64.exe', browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.8.0-setup-x64.exe' },
+            { name: 'Perenos-1.9.0-portable-x64.zip', browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.8.0/Perenos-1.9.0-portable-x64.zip' },
             { name: 'Perenos-1.9.0-setup-x64.exe', size: 50 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-setup-x64.exe' },
             { name: 'Perenos-1.9.0-portable-x64.zip', size: 45 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-portable-x64.zip' },
             { name: 'Perenos-1.9.0-linux-x64.deb', size: 55 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-linux-x64.deb' },
@@ -135,6 +160,7 @@ try {
       await page.locator('#theme-toggle').click();
       const toggled = theme === 'light' ? 'dark' : 'light';
       assert.ok((await page.locator('#demo-image').getAttribute('src')).endsWith(`saved-${toggled}.png`));
+      assert.equal(await page.locator('#demo-animation').getAttribute('src'), toggled === 'dark' ? 'assets/save-dark.gif' : 'assets/save.gif');
       await page.reload({ waitUntil: 'domcontentloaded' });
       await checkLayout(page, width, toggled);
       assert.equal(await page.evaluate(() => localStorage.getItem('perenos-site-theme')), toggled);
@@ -146,7 +172,7 @@ try {
       assert.equal(await faq.getAttribute('open'), null);
       await page.waitForFunction(() => document.querySelector('[data-download="macos-arm64"]').href.includes('/releases/download/'));
       assert.ok((await page.locator('[data-download="installer"]').getAttribute('href')).endsWith('Perenos-1.9.0-setup-x64.exe'));
-      assert.ok((await page.locator('[data-download="portable"]').getAttribute('href')).endsWith('Perenos-1.9.0-portable-x64.zip'));
+      assert.equal(await page.locator('[data-download="portable"]').getAttribute('href'), 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-portable-x64.zip');
       assert.ok((await page.locator('[data-download="linux-deb"]').getAttribute('href')).endsWith('Perenos-1.9.0-linux-x64.deb'));
       assert.ok((await page.locator('[data-download="linux-tar"]').getAttribute('href')).endsWith('Perenos-1.9.0-linux-x64.tar.gz'));
       assert.ok((await page.locator('[data-download="macos-arm64"]').getAttribute('href')).endsWith('Perenos-1.9.0-macos-arm64-test.dmg'));
@@ -188,8 +214,12 @@ try {
     assert.equal(page.url(), language === 'en' ? `${PAGE}en/` : PAGE);
     const expectedLang = language === 'en' ? 'en' : 'ru';
     assert.equal(await page.locator('html').getAttribute('lang'), expectedLang);
-    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-    assert.equal(canonical, expectedLang === 'en' ? 'https://kr0nsch.github.io/perenos-ios/en/' : 'https://kr0nsch.github.io/perenos-ios/');
+    const canonical = expectedLang === 'en' ? 'https://kr0nsch.github.io/perenos-ios/en/' : 'https://kr0nsch.github.io/perenos-ios/';
+    const schemas = await checkMetadata(page, canonical, 'SoftwareApplication');
+    for (const language of ['ru', 'en', 'x-default']) {
+      const alternate = page.locator(`link[rel="alternate"][hreflang="${language}"]`);
+      assert.equal(await alternate.getAttribute('href'), 'https://kr0nsch.github.io/perenos-ios/' + (language === 'en' ? 'en/' : ''));
+    }
     await page.locator('#tab-restore').click();
     assert.ok((await page.locator('#demo-image').getAttribute('src')).endsWith(expectedLang === 'en' ? 'restore-en-light.png' : 'restore-light.png'));
     assert.match(await page.locator('#demo-caption').textContent(), expectedLang === 'en' ? /Apple Account purchases/ : /Покупки Apple Account/);
@@ -198,9 +228,8 @@ try {
       await image.evaluate(img => img.decode());
       assert.ok(await image.evaluate(img => img.naturalWidth > 0));
     }
-    const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
     const software = schemas.find(schema => schema['@type'] === 'SoftwareApplication');
-    assert.equal(software.softwareVersion, '1.12.0');
+    assert.equal(software.softwareVersion, VERSION);
     assert.equal(software.offers.price, '0');
     const faqSchema = schemas.find(schema => schema['@type'] === 'FAQPage');
     assert.equal(faqSchema.mainEntity.length, await page.locator('.faq-items details').count());
@@ -268,6 +297,7 @@ try {
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
       await page.goto(`${PAGE}guide/`, { waitUntil: 'domcontentloaded' });
       assert.equal(await page.locator('#guide-title').isVisible(), true);
+      await checkMetadata(page, 'https://kr0nsch.github.io/perenos-ios/guide/', 'TechArticle');
       assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
       const overflow = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
       assert.ok(overflow.document <= overflow.viewport + 1, `Guide overflow at ${width}: ${JSON.stringify(overflow)}`);

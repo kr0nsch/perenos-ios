@@ -1,12 +1,12 @@
 # Сайт «Переноса»
 
-Двуязычная статическая страница для GitHub Pages: русская `index.html`, английская
-`en.html`, общие `styles.css` и небольшой `app.js`. Никакого серверного кода,
+Сайт на GitHub Pages включает главную страницу на русском (`index.html`) и английском
+(`en.html`), инструкцию (`guide.html`), общие `styles.css` и `app.js`. Никакого серверного кода,
 обязательной аналитики, внешних шрифтов или скриптов.
 
 ## Локальная сборка и проверка
 
-Нужны Python 3.11+, Node.js и npm. Из корня репозитория:
+Нужны Python 3.11+, Node.js 24 и npm. Из корня репозитория:
 
 ```powershell
 npm ci
@@ -15,8 +15,7 @@ npm run dev
 
 Vite покажет адрес (обычно `http://localhost:5173/`). Сборка помещает готовый сайт
 в `artifacts/site` и подпапку `perenos-ios` для проверки базового пути GitHub Pages.
-Предпросмотр под этим путём: `python site/build.py --output artifacts/preview/perenos-ios`
-и `npx vite artifacts/preview`. Не собирайте повторно в каталог, который уже обслуживает Vite.
+Для просмотра готовой сборки выполните `npm run build`, затем `npm run preview`.
 
 `site/build.py` использует только стандартную библиотеку Python. Он копирует HTML,
 CSS, JavaScript, локальные шрифты, актуальные снимки Avalonia и проверенные GIF/MP4 из
@@ -29,13 +28,15 @@ CSS, JavaScript, локальные шрифты, актуальные сним�
 npm run test:site
 ```
 
+Тесты собирают сайт один раз в `artifacts/site-test/perenos-ios` и запускают локальный
+HTTP-сервер Python с тем же путём, что и на GitHub Pages.
 На Windows тесты используют установленный Microsoft Edge, если он найден. Для браузера
 Playwright сначала выполните `npx playwright install chromium`. Путь к другому Chromium
 можно указать в переменной `PERENOS_BROWSER_EXECUTABLE`.
 
 Тесты проверяют шесть ширин от 320 пикселей,
 обе темы, переключение сценариев с клавиатуры, русские и английские изображения, переходы между
-языками, JSON-LD, ссылки загрузки и работу без JavaScript. Отдельно проверяются пауза анимации,
+языками, canonical, hreflang, Open Graph, Twitter Cards, JSON-LD, ссылки загрузки и работу без JavaScript. Отдельно проверяются пауза анимации,
 живая смена системной темы и reduced motion, явное включение анимации и отсутствие автозапуска
 полного видео. Скриншоты попадают
 в `artifacts/site-check`, JSON-отчёт — в `artifacts/site-test-results.json`.
@@ -43,8 +44,7 @@ Playwright сначала выполните `npx playwright install chromium`. 
 Ссылки загрузки по умолчанию ведут на Releases. Если GitHub API доступен, кнопки получают
 прямые URL подходящих файлов последнего релиза. Суффикс `-test.dmg` явно обозначает тестовую
 macOS-сборку без Developer ID и нотаризации; обычные имена DMG предпочитаются при наличии
-подписанного релиза. Принимаются только HTTPS URL файлов из
-`github.com/kr0nsch/perenos-ios/releases/download/`.
+подписанного релиза. Имя пакета и адрес загрузки на GitHub должны точно соответствовать тегу релиза.
 
 ## Превью ссылки
 

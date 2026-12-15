@@ -2,7 +2,7 @@
 
 ## Current architecture
 
-Perenos uses .NET 10 and Avalonia 12 for one Windows and macOS application.
+Perenos uses .NET 10 and Avalonia 12 for a single application on Windows, Linux and macOS.
 `Perenos.Core` owns USB, App Store and package operations. `Perenos.Presentation`
 contains the shared MVVM models, demo backend, localization and platform-neutral
 services. `src/Perenos` contains only the Avalonia shell, views and native UI adapters.
@@ -43,8 +43,9 @@ selected by the user is never moved during migration. Do not replace
 
 ## Verification requirements
 
-Run Core, ViewModel/Platform and Avalonia headless UI suites on Windows and macOS.
-CI also builds Windows x64/ARM64 and packages both macOS RIDs with an ad-hoc development signature.
+Run Core, ViewModel/Platform and Avalonia headless UI suites on Windows, Linux and macOS.
+CI builds Windows x64/ARM64 and produces Linux x64 packages (`.deb` and `.tar.gz`).
+It also packages both macOS RIDs with an ad-hoc development signature.
 Releases include those packages only with an explicit `-test.dmg` suffix and warnings about
 missing Developer ID and notarization. Stable Mac packages require configured Developer ID
 and notarization credentials and use the regular filenames without `-test`.

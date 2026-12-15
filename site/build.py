@@ -25,7 +25,7 @@ class LocalReferences(HTMLParser):
             if attrs["id"] in self.ids:
                 raise ValueError(f"Duplicate HTML id: {attrs['id']}")
             self.ids.add(attrs["id"])
-        for attr in ("href", "src", "srcset"):
+        for attr in ("href", "src", "srcset", "data-src", "poster"):
             value = attrs.get(attr, "")
             if not value:
                 continue

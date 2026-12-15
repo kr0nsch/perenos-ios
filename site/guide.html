@@ -7,17 +7,29 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f1ea">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c">
-  <title>Подробная инструкция по «Переносу» для новичков — пошагово со скриншотами</title>
-  <meta name="description" content="Простая пошаговая инструкция со скриншотами, как установить «Перенос», подключить iPhone, перенести приложения на новый iPhone, вернуть СберБанк, Авито, VK и другие удалённые из РФ приложения и собрать библиотеку IPA.">
+  <title>Как перенести приложения на новый iPhone — пошаговая инструкция</title>
+  <meta name="description" content="Как установить «Перенос» на Windows, Linux или macOS, подключить iPhone по USB, восстановить доступные покупки App Store и сохранить IPA. Инструкция со скриншотами.">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <link rel="canonical" href="https://kr0nsch.github.io/perenos-ios/guide/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Перенос">
-  <meta property="og:title" content="Подробная инструкция по «Переносу» для новичков">
-  <meta property="og:description" content="Пошаговое руководство со скриншотами: установка на Windows и Mac, подключение iPhone, перенос приложений, восстановление удалённых из РФ программ, библиотека IPA и решение проблем.">
+  <meta property="og:title" content="Как перенести приложения на новый iPhone — пошаговая инструкция">
+  <meta property="og:description" content="Как установить «Перенос» на Windows, Linux или macOS, подключить iPhone по USB, восстановить доступные покупки App Store и сохранить IPA. Инструкция со скриншотами.">
   <meta property="og:url" content="https://kr0nsch.github.io/perenos-ios/guide/">
   <meta property="og:image" content="https://kr0nsch.github.io/perenos-ios/assets/social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Перенос — выбор приложений для установки на новый iPhone">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Как перенести приложения на новый iPhone — пошаговая инструкция">
+  <meta name="twitter:description" content="Как установить «Перенос» на Windows, Linux или macOS, подключить iPhone по USB, восстановить доступные покупки App Store и сохранить IPA. Инструкция со скриншотами.">
+  <meta name="twitter:image" content="https://kr0nsch.github.io/perenos-ios/assets/social.png">
+  <meta name="twitter:image:alt" content="Перенос — выбор приложений для установки на новый iPhone">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"TechArticle","headline":"Как перенести приложения на новый iPhone — пошаговая инструкция","description":"Как установить «Перенос» на Windows, Linux или macOS, подключить iPhone по USB, восстановить доступные покупки App Store и сохранить IPA. Инструкция со скриншотами.","url":"https://kr0nsch.github.io/perenos-ios/guide/","image":"https://kr0nsch.github.io/perenos-ios/assets/social.png","inLanguage":"ru-RU","isAccessibleForFree":true,"about":{"@type":"SoftwareApplication","name":"Перенос","url":"https://kr0nsch.github.io/perenos-ios/"}}
+  </script>
   <link rel="icon" type="image/png" href="../assets/logo.png">
   <link rel="preload" href="../assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
@@ -410,15 +422,6 @@
         </figure>
       </div>
 
-      <h3>На Linux (Ubuntu, Debian, Fedora, Arch и др.)</h3>
-      <ol class="guide-steps">
-        <li><b>Для Ubuntu / Debian / Linux Mint (рекомендуется):</b> скачайте <code>Perenos-…-linux-x64.deb</code> и установите командой <code>sudo apt install ./Perenos-…-linux-x64.deb</code> — пакет автоматически подтянет службу <code>usbmuxd</code> и добавит ярлык в меню приложений.</li>
-        <li><b>Для других дистрибутивов (Fedora, Arch, Manjaro и др.):</b> скачайте <code>Perenos-…-linux-x64.tar.gz</code>, распакуйте и запускайте <code>./Perenos</code> (при желании выполните <code>./install-desktop-entry.sh</code> для ярлыка в меню). Убедитесь, что установлена служба <code>usbmuxd</code>.</li>
-      </ol>
-      <div class="guide-callout-box">
-        <b>Совет для Ubuntu GNOME:</b> если система автоматически смонтировала iPhone как фотокамеру и программа его не видит, нажмите «Извлечь» рядом с iPhone в боковой панели «Файлы» и переподключите кабель.
-      </div>
-
       <div class="guide-callout-box guide-callout-warn">
         <b>Никогда не выкладывайте свои <code>.ipa</code> в интернет!</b> Внутри оригинального файла App Store может быть записана почта вашего Apple Account. Если загрузка оборвалась — в библиотеке появится кнопка <b>«Продолжить прерванные загрузки»</b>.
       </div>
@@ -488,7 +491,7 @@
       <div class="faq-items">
         <details open>
           <summary>iPhone не появляется в списке<span aria-hidden="true">+</span></summary>
-          <p>1) Проверьте, установлены ли <a href="https://apps.microsoft.com/detail/9NP83LWLPZ9K">«Устройства Apple»</a> или iTunes на Windows. 2) Попробуйте другой кабель (с передачей данных) и другой USB-разъём прямо в компьютере без переходников. 3) Разблокируйте экран iPhone, переподключите кабель и нажмите <b>«Доверять»</b>. Если случайно нажали «Не доверять» — просто выдерните и вставьте кабель снова.</p>
+          <p>1) Проверьте, установлены ли <a href="https://apps.microsoft.com/detail/9NP83LWLPZ9K">«Устройства Apple»</a> или iTunes на Windows. На Linux проверьте, запущена ли служба <code>usbmuxd</code>. 2) Попробуйте другой кабель (с передачей данных) и другой USB-разъём прямо в компьютере без переходников. 3) Разблокируйте экран iPhone, переподключите кабель и нажмите <b>«Доверять»</b>. Если случайно нажали «Не доверять» — просто выдерните и вставьте кабель снова.</p>
         </details>
         <details>
           <summary>Ошибка «Нет в покупках этого Apple Account» или «Платное приложение, не купленное этим Apple Account»<span aria-hidden="true">+</span></summary>
@@ -531,7 +534,7 @@
         </div>
         <ul class="privacy-facts">
           <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Пароль не сохраняется</h3><p>Передаётся только открытому движку <code>ipatool</code> на момент входа и сразу стирается из памяти.</p></div></li>
-          <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Шифрование системы</h3><p>Сессия защищена Windows DPAPI или зашифрованным файлом с ключом в связке ключей macOS.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Шифрование системы</h3><p>Для защиты ключа сессии используются Windows DPAPI, связка ключей macOS или Secret Service в Linux. Если Secret Service недоступен, ключ сохраняется в файле с правами <code>0600</code>.</p></div></li>
           <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>Открытый код MIT</h3><p>Весь код «Переноса» и сборка <code>ipatool</code> открыты на GitHub.</p></div></li>
           <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>SHA-256 и Sigstore</h3><p>Каждый релиз сопровождается контрольными суммами и аттестациями происхождения сборки.</p></div></li>
         </ul>

@@ -14,6 +14,11 @@ The app uses **Avalonia 12 and .NET 10**, not Windows App SDK. `Perenos.Core` co
 USB/App Store logic, `Perenos.Presentation` contains shared MVVM and localization,
 and `src/Perenos` contains the cross-platform Avalonia UI.
 
+## Getting started on Linux
+
+Follow the [Linux x64 build instructions](README.en.md#build-from-source).
+Use `dotnet test Perenos.sln` to run the same three suites as Linux CI.
+
 ## Getting started on macOS
 
 Use macOS 15 or newer with Xcode Command Line Tools, .NET 10 SDK, Go 1.26.5 and PowerShell 7:
@@ -36,7 +41,7 @@ A public release additionally requires a valid iPhone check on a physical Mac.
 - Keep the flow simple: a visible task, a clear current step and one primary action.
 - Every user-visible string belongs in `src/Perenos.Presentation/Strings/Resources.resx`
   **and** `Resources.ru.resx`. Tests check resource parity and Avalonia template keys.
-- Keep `README.md` (Russian), `README.en.md` (English) and the two website pages in sync.
+- Keep `README.md` (Russian), `README.en.md` (English) and both translations of the website in sync.
   `README.ru.md` is a compatibility link for bookmarks.
 - Never log or persist passwords, verification codes or passphrases.
 - Device and App Store operations stay in `Perenos.Core` behind interfaces. UI-specific
@@ -72,9 +77,9 @@ Website-only changes do not need a new app release.
 ## Releasing
 
 1. Update `CHANGELOG.md` and version references.
-2. Ensure all three .NET suites, the Windows release build, macOS CI and browser checks pass.
+2. Check the Windows, Linux and macOS CI jobs, including the .NET suites and website tests.
 3. Tag the commit: `git tag v1.2.3 && git push origin v1.2.3`.
-4. The release workflow builds Windows and macOS packages and publishes them with checksums and
+4. The release workflow builds Windows, Linux and macOS packages and publishes them with checksums and
    Sigstore attestations. Without Apple signing credentials, macOS packages are explicitly named
    `-test.dmg` and described as unnotarized development builds. When the required secrets are configured
    and `vars.MACOS_SIGNING_ENABLED` is `true`, regular filenames are reserved for Developer ID-signed,

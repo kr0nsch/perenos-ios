@@ -49,8 +49,9 @@
     });
     document.querySelectorAll('.theme-image').forEach(img => {
       const src = `${assetPrefix}assets/${img.dataset.asset}${english ? '-en' : ''}-${theme}.png`;
-      img.src = src;
-      img.closest('picture')?.querySelector('source')?.setAttribute('srcset', src);
+      if (img.getAttribute('src') !== src) img.src = src;
+      const source = img.closest('picture')?.querySelector('source');
+      if (source && source.getAttribute('srcset') !== src) source.setAttribute('srcset', src);
     });
     if (fullVideo) fullVideo.poster = `${assetPrefix}assets/apps${english ? '-en' : ''}-${theme}.png`;
     const dark = theme === 'dark';
@@ -65,7 +66,7 @@
 
   function updateMotion() {
     if (!demoAnimation || !demoPicture || !motionToggle || !motionIcon) return;
-    const animate = motionTouched ? motionEnabled : !motionPreference.matches;
+    const animate = motionEnabled;
     root.dataset.motion = animate ? 'on' : 'off';
     const scenario = scenarios[selected];
     demoAnimation.hidden = !animate;
@@ -97,7 +98,9 @@
     demoImage.dataset.asset = scenario.image;
     demoImage.alt = scenario.alt;
     document.querySelector('#demo-caption').textContent = scenario.caption;
-    try { history.replaceState(null, '', `?scenario=${selected}`); } catch { /* Deep-linking is optional. */ }
+    const url = new URL(location.href);
+    url.searchParams.set('scenario', selected);
+    try { history.replaceState(null, '', url); } catch { /* Deep-linking is optional. */ }
     applyTheme();
     updateMotion();
     if (moveFocus) tab.focus();
@@ -108,6 +111,7 @@
       explicitTheme = activeTheme() === 'dark' ? 'light' : 'dark';
       try { localStorage.setItem('perenos-site-theme', explicitTheme); } catch { /* The visit still works. */ }
       applyTheme();
+      updateMotion();
     });
   }
   onMediaChange(systemTheme, () => {
@@ -165,23 +169,25 @@
       if (!response.ok) return;
       const release = await response.json();
       if (release.draft || release.prerelease || !/^v\d+\.\d+\.\d+$/.test(release.tag_name) || !Array.isArray(release.assets)) return;
-      const patterns = {
-        installer: /^Perenos-\d+\.\d+\.\d+-setup-x64\.exe$/,
-        portable: /^Perenos-\d+\.\d+\.\d+-portable-x64\.zip$/,
-        'linux-deb': /^Perenos-\d+\.\d+\.\d+-linux-x64\.deb$/,
-        'linux-tar': /^Perenos-\d+\.\d+\.\d+-linux-x64\.tar\.gz$/,
-        'macos-arm64': /^Perenos-\d+\.\d+\.\d+-macos-arm64(?:-test)?\.dmg$/,
-        'macos-x64': /^Perenos-\d+\.\d+\.\d+-macos-x64(?:-test)?\.dmg$/,
+      const suffixes = {
+        installer: ['setup-x64.exe'],
+        portable: ['portable-x64.zip'],
+        'linux-deb': ['linux-x64.deb'],
+        'linux-tar': ['linux-x64.tar.gz'],
+        'macos-arm64': ['macos-arm64.dmg', 'macos-arm64-test.dmg'],
+        'macos-x64': ['macos-x64.dmg', 'macos-x64-test.dmg'],
       };
-      for (const [kind, pattern] of Object.entries(patterns)) {
-        const asset = release.assets.find(item => pattern.test(item.name) && !item.name.endsWith('-test.dmg'))
-          ?? release.assets.find(item => pattern.test(item.name));
-        if (!asset || typeof asset.browser_download_url !== 'string') continue;
-        const url = new URL(asset.browser_download_url);
-        if (url.origin !== 'https://github.com' || !url.pathname.startsWith('/kr0nsch/perenos-ios/releases/download/') || url.username || url.password) continue;
+      const version = release.tag_name.slice(1);
+      const base = `https://github.com/kr0nsch/perenos-ios/releases/download/${release.tag_name}/`;
+      const assets = new Map(release.assets
+        .filter(item => typeof item?.name === 'string' && item.browser_download_url === base + item.name)
+        .map(item => [item.name, item]));
+      for (const [kind, names] of Object.entries(suffixes)) {
+        const asset = names.map(name => assets.get(`Perenos-${version}-${name}`)).find(Boolean);
+        if (!asset) continue;
         const link = document.querySelector(`[data-download="${kind}"]`);
         if (!link) continue;
-        link.href = url.href;
+        link.href = asset.browser_download_url;
         link.removeAttribute('aria-disabled');
         if (kind.startsWith('macos-')) {
           const testPackage = asset.name.endsWith('-test.dmg');
@@ -198,8 +204,8 @@
       const releaseLabel = document.querySelector('#release-label');
       if (releaseLabel) {
         releaseLabel.textContent = english
-          ? `Version ${release.tag_name.slice(1)}, Windows, Linux and macOS`
-          : `Версия ${release.tag_name.slice(1)}, Windows, Linux и macOS`;
+          ? `Version ${version}, Windows, Linux and macOS`
+          : `Версия ${version}, Windows, Linux и macOS`;
       }
     } catch { /* Static links and explicit Mac test labels remain available. */ }
     finally { clearTimeout(timeout); }

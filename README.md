@@ -4,7 +4,7 @@
 <p align="center">Восстановление покупок App Store, недоступных в РФ, и своя библиотека IPA.<br>Бесплатно, без джейлбрейка, с открытым кодом для Windows, Linux и macOS.</p>
 
 <p align="center">
-  <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Скачать для Windows</b></a> ·
+  <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Скачать для Windows, Linux и macOS (тестовая версия)</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/guide/"><b>Инструкция на сайте</b></a> ·
   <a href="docs/GUIDE.md"><b>Инструкция на GitHub</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/"><b>Сайт проекта</b></a> ·
@@ -31,7 +31,7 @@
 | Параметр | Значение |
 |---|---|
 | Назначение | Перенос приложений между iPhone, восстановление покупок, удалённых из российского App Store, библиотека IPA |
-| Платформы | Windows 10 (2004+) и Windows 11; Linux (x64, `.deb` и `.tar.gz`); macOS 15+ на Apple Silicon и Intel |
+| Платформы | Windows 10 (2004+) и Windows 11; Linux (x64, `.deb` и `.tar.gz`); тестовые сборки macOS 15+ для Apple Silicon и Intel |
 | Цена | Бесплатно, без рекламы и подписок |
 | Лицензия | [MIT](LICENSE), открытый исходный код |
 | Языки интерфейса | Русский и английский |
@@ -253,7 +253,7 @@ Sigstore подтверждает происхождение файла, но н
 
 ### Сборка из исходников
 
-Нужны **.NET 10 SDK**, **Go 1.26.5** и PowerShell. Для установщика Windows также нужен Inno Setup 6.
+Для Windows нужны **.NET 10 SDK**, **Go 1.26.5** и PowerShell. Для установщика Windows также нужен Inno Setup 6.
 
 ```powershell
 git clone https://github.com/kr0nsch/perenos-ios.git

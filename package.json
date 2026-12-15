@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "python site/build.py --output artifacts/site && python site/build.py --output artifacts/site/perenos-ios && vite artifacts/site",
     "build": "python site/build.py --output artifacts/site",
-    "preview": "vite preview artifacts/site",
+    "preview": "vite preview --outDir artifacts/site",
     "test:site": "node site/test-site.mjs"
   },
   "devDependencies": {

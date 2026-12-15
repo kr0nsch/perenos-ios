@@ -3,10 +3,14 @@
 <p align="center"><b>Your familiar apps, on your new iPhone.</b></p>
 <p align="center">Restore App Store purchases unavailable in Russia and keep your own IPA library.<br>Free, open-source software for Windows, Linux and macOS, without jailbreak.</p>
 
+> [!IMPORTANT]
+> **Perenos is free and will stay free.** If it saved you time or nerves, support the development with a voluntary donation: **[donationalerts.com/r/kr0nsch](https://www.donationalerts.com/r/kr0nsch)**. It takes a minute and directly helps ship updates. Donor names and amounts are not published.
+
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Download for Windows, Linux and macOS (test builds)</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/guide/"><b>Beginner Guide (RU)</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/en/"><b>Project website</b></a> ·
+  <a href="https://www.donationalerts.com/r/kr0nsch"><b>Support the project</b></a> ·
   <a href="README.md">Русский</a>
 </p>
 
@@ -17,6 +21,7 @@
   <a href="https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml"><img src="https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml/badge.svg" alt="Build and tests"></a>
   <img src="https://img.shields.io/badge/Windows%2010%2B%20%C2%B7%20Linux%20%C2%B7%20macOS%2015%2B-Avalonia-7053d9" alt="Windows 10+, Linux, macOS 15+, Avalonia">
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-open%20source-27765e" alt="MIT open-source license"></a>
+  <a href="https://www.donationalerts.com/r/kr0nsch"><img src="https://img.shields.io/badge/Support-DonationAlerts-1a56ff" alt="Support the project with a voluntary donation"></a>
 </p>
 
 <p align="center"><img src="docs/media/demo-en-light.gif" alt="Perenos: selecting and installing apps on a new iPhone, real app window recording" width="942"></p>
@@ -289,7 +294,7 @@ The solution is split into `Perenos.Core` (USB, Apple and IPA), `Perenos.Present
 
 If Perenos helped you, share [the project](https://github.com/kr0nsch/perenos-ios) with someone who could use it, or give it a star on GitHub. Thank you!
 
-You can also support the project financially with a voluntary donation via [DonationAlerts](https://www.donationalerts.com/r/kr0nsch) — Perenos was and stays free. Donor names and totals are published in [DONORS.md](DONORS.md) and on the [website](https://kr0nsch.github.io/perenos-ios/en/#support). Open an [issue](https://github.com/kr0nsch/perenos-ios/issues) if you prefer to stay out of the list.
+Support the project financially with a voluntary donation via [DonationAlerts](https://www.donationalerts.com/r/kr0nsch) — see the callout at the top of this README.
 
 [Report a bug](https://github.com/kr0nsch/perenos-ios/issues/new?template=bug_report.yml) · [Report compatibility](https://github.com/kr0nsch/perenos-ios/issues/new?template=compatibility_report.yml) · [Contributing guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Русский](README.md)
 

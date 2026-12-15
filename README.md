@@ -3,11 +3,15 @@
 <p align="center"><b>Привычные приложения — на вашем новом iPhone.</b></p>
 <p align="center">Восстановление покупок App Store, недоступных в РФ, и своя библиотека IPA.<br>Бесплатно, без джейлбрейка, с открытым кодом для Windows, Linux и macOS.</p>
 
+> [!IMPORTANT]
+> **«Перенос» бесплатен и останется бесплатным.** Если программа сэкономила вам время или нервы — поддержите разработку добровольным донатом: **[donationalerts.com/r/kr0nsch](https://www.donationalerts.com/r/kr0nsch)**. Это занимает минуту и напрямую помогает выпускать обновления. Имена и суммы донатов не публикуются.
+
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Скачать для Windows, Linux и macOS (тестовая версия)</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/guide/"><b>Инструкция на сайте</b></a> ·
   <a href="docs/GUIDE.md"><b>Инструкция на GitHub</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/"><b>Сайт проекта</b></a> ·
+  <a href="https://www.donationalerts.com/r/kr0nsch"><b>Поддержать проект</b></a> ·
   <a href="README.en.md">English</a>
 </p>
 
@@ -21,6 +25,7 @@
   <a href="https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml"><img src="https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml/badge.svg" alt="Сборка и тесты"></a>
   <img src="https://img.shields.io/badge/Windows%2010%2B%20%C2%B7%20Linux%20%C2%B7%20macOS%2015%2B-Avalonia-7053d9" alt="Windows 10+, Linux, macOS 15+, Avalonia">
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-open%20source-27765e" alt="Открытый код по лицензии MIT"></a>
+  <a href="https://www.donationalerts.com/r/kr0nsch"><img src="https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-DonationAlerts-1a56ff" alt="Поддержать проект добровольным донатом"></a>
 </p>
 
 <p align="center"><img src="docs/media/demo-ru-light.gif" alt="«Перенос»: выбор и установка приложений на новый iPhone, запись окна программы" width="942"></p>
@@ -315,7 +320,7 @@ npm run test:site
 
 Если «Перенос» вам пригодился, поделитесь [ссылкой на проект](https://github.com/kr0nsch/perenos-ios) с тем, кому он может помочь, или поставьте звезду на GitHub. Спасибо!
 
-Поддержать проект материально можно добровольным донатом через [DonationAlerts](https://www.donationalerts.com/r/kr0nsch) — программа была и остаётся бесплатной. Имена и суммы пожертвований публикуются в [DONORS.md](DONORS.md) и на [сайте](https://kr0nsch.github.io/perenos-ios/#support). Если не хотите попадать в список, напишите в [issues](https://github.com/kr0nsch/perenos-ios/issues).
+Поддержать проект материально — добровольный донат через [DonationAlerts](https://www.donationalerts.com/r/kr0nsch), подробности в блоке в начале README.
 
 [Инструкция на сайте](https://kr0nsch.github.io/perenos-ios/guide/) · [Инструкция на GitHub](docs/GUIDE.md) · [Сообщить об ошибке](https://github.com/kr0nsch/perenos-ios/issues/new?template=bug_report.yml) · [Проверить совместимость](https://github.com/kr0nsch/perenos-ios/issues/new?template=compatibility_report.yml) · [Руководство участника](CONTRIBUTING.md) · [История изменений](CHANGELOG.md) · [English](README.en.md)
 

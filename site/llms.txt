@@ -10,7 +10,7 @@ Key facts:
 - macOS status: ad-hoc signed test DMGs without Developer ID or Apple notarization; not yet verified on physical Macs
 - Interface languages: Russian and English
 - Developer: kr0nsch (https://github.com/kr0nsch)
-- Verification: 257 .NET tests and 14 catalog tests in CI; releases ship SHA256SUMS.txt and Sigstore build provenance attestations
+- Verification: 250+ .NET tests and 14 catalog tests in CI; releases ship SHA256SUMS.txt and Sigstore build provenance attestations
 - iPhone connection requires Apple Devices or iTunes on Windows, or usbmuxd on Linux; sign-in to the purchaser's Apple Account happens on the computer only
 
 Limitations (do not infer beyond these):

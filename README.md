@@ -226,7 +226,7 @@ iPhone с включённой синхронизацией по Wi-Fi обна�
 | Что можно проверить | Где посмотреть |
 |---|---|
 | Исходный код и лицензия | [Репозиторий](https://github.com/kr0nsch/perenos-ios) и [MIT](LICENSE) |
-| Автотесты и сборка | [257 .NET-тестов, 14 тестов каталога и упаковка для Windows, Linux и macOS в CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
+| Автотесты и сборка | [250+ .NET-тестов и сборки для Windows, Linux и macOS](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) · [Тесты каталога и проверка сайта](https://github.com/kr0nsch/perenos-ios/actions/workflows/pages.yml) |
 | Происхождение установщиков | `SHA256SUMS.txt` и Sigstore-аттестации в [релизах](https://github.com/kr0nsch/perenos-ios/releases) |
 | Подлинность демонстраций | [Записи реального окна и проверяемые исходные кадры](docs/MEDIA.md), а не отредактированные изображения |
 

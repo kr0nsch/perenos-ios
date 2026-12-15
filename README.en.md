@@ -200,7 +200,7 @@ Perenos can install an older version, but it can't make the service support it a
 | What to verify | Where to look |
 |---|---|
 | Source code and license | [Repository](https://github.com/kr0nsch/perenos-ios) and [MIT](LICENSE) |
-| Tests and builds | [257 .NET tests, 14 catalog tests and Windows/Linux/macOS packages in CI](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) |
+| Tests and builds | [250+ .NET tests and builds for Windows, Linux and macOS](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) · [Catalog tests and website checks](https://github.com/kr0nsch/perenos-ios/actions/workflows/pages.yml) |
 | Package provenance | `SHA256SUMS.txt` and Sigstore attestations in [releases](https://github.com/kr0nsch/perenos-ios/releases) |
 | Demo authenticity | [Real window captures and verifiable source frames](docs/MEDIA.md), not edited mock-ups |
 

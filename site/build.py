@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -60,6 +61,17 @@ def build(output: Path) -> None:
     shutil.copy2(SITE / "guide.html", output / "guide" / "index.html")
     for name in ("styles.css", "app.js"):
         shutil.copy2(SITE / name, output / name)
+    donors_source = SITE / "donors.json"
+    if donors_source.is_file():
+        donors = json.loads(donors_source.read_text(encoding="utf-8"))
+        if donors.get("schemaVersion") != 1 or not isinstance(donors.get("donors"), list):
+            raise ValueError("Invalid site/donors.json")
+        shutil.copy2(donors_source, output / "donors.json")
+    else:
+        (output / "donors.json").write_text(
+            '{"schemaVersion":1,"lastDonationId":0,"lastDonationAt":null,'
+            '"summary":{"donors":0,"donations":0,"totalsByCurrency":{}},"donors":[]}\n',
+            encoding="utf-8")
     assets = output / "assets"
     assets.mkdir()
     for name in ("apps", "restore", "saved"):

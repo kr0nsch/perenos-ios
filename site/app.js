@@ -226,55 +226,6 @@
     finally { clearTimeout(timeout); }
   }
 
-  async function updateDonors() {
-    const wall = document.querySelector('#donors-wall');
-    if (!wall) return;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
-    try {
-      const response = await fetch(`${assetPrefix}donors.json`, { signal: controller.signal });
-      if (!response.ok) return;
-      const data = await response.json();
-      if (data?.schemaVersion !== 1 || !Array.isArray(data.donors) || data.donors.length === 0) return;
-      const list = wall.querySelector('[data-donors-list]');
-      const money = (amount, currency) => {
-        try {
-          return new Intl.NumberFormat(english ? 'en-US' : 'ru-RU', {
-            style: 'currency', currency, maximumFractionDigits: 0,
-          }).format(amount);
-        } catch { return `${amount} ${currency}`; }
-      };
-      for (const donor of data.donors.slice(0, 60)) {
-        if (typeof donor?.name !== 'string' && donor?.name !== null) continue;
-        const card = document.createElement('li');
-        card.className = 'donor-card';
-        const name = document.createElement('b');
-        name.textContent = donor.name ?? (english ? 'Anonymous' : 'Аноним');
-        card.append(name);
-        const total = document.createElement('span');
-        total.className = 'donor-total';
-        total.textContent = Object.entries(donor.totals ?? {})
-          .filter(([currency, value]) => typeof value === 'number' && /^[A-Z]{3}$/.test(currency))
-          .map(([currency, value]) => money(value, currency)).join(' + ');
-        card.append(total);
-        if (typeof donor.message === 'string' && donor.message) {
-          const message = document.createElement('p');
-          message.textContent = donor.message.slice(0, 140);
-          card.append(message);
-        }
-        list.append(card);
-      }
-      if (!list.childElementCount) return;
-      const summary = wall.querySelector('[data-donors-summary]');
-      const counts = data.summary ?? {};
-      summary.textContent = english
-        ? `Donors: ${counts.donors ?? list.childElementCount} · Donations: ${counts.donations ?? list.childElementCount}`
-        : `Доноров: ${counts.donors ?? list.childElementCount} · Пожертвований: ${counts.donations ?? list.childElementCount}`;
-      wall.hidden = false;
-    } catch { /* The static donate button remains available. */ }
-    finally { clearTimeout(timeout); }
-  }
-
   applyTheme();
   if (themeButton) themeButton.hidden = false;
   if (motionToggle) motionToggle.hidden = false;
@@ -284,5 +235,4 @@
   if (initialTab) selectScenario(initialTab);
   updateMotion();
   updateDownloads();
-  updateDonors();
 })();

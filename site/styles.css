@@ -947,16 +947,11 @@ main > .download-wrap { padding-top: 12px; }
 .download-footer a:hover { text-decoration: underline; }
 .download-footer svg { width: 15px; height: 15px; }
 
-/* Support and donors */
+/* Support */
 .support-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
-.support-actions .article-link { margin-top: 0; }
-.donors-title { margin-top: 34px; font-family: var(--display); font-size: 20px; }
-.donors-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 14px; margin-top: 18px; list-style: none; padding: 0; }
-.donor-card { min-width: 0; padding: 16px; border: 2px solid var(--border); border-radius: var(--radius); background: var(--paper-alt); box-shadow: var(--shadow-sm); }
-.donor-card b { display: block; overflow-wrap: anywhere; font-size: 15px; }
-.donor-card .donor-total { font-family: var(--mono); font-weight: 700; color: var(--link); overflow-wrap: anywhere; }
-.donor-card p { margin-top: 8px; color: var(--mist); font-size: 13px; overflow-wrap: anywhere; }
-.donors-summary { margin-top: 16px; color: var(--mist); font-size: 13px; }
+.nav-support { font-weight: 700; color: var(--link); }
+.hero-support { margin-top: 16px; font-size: 14px; color: var(--mist); }
+.hero-support a { font-weight: 700; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Footer */
 .site-footer {

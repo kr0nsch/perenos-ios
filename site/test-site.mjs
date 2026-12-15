@@ -43,7 +43,8 @@ async function waitForServer() {
   const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
     if (server.exitCode !== null) throw new Error(`Preview server exited:\n${serverOutput}`);
-    try { if ((await fetch(PAGE)).ok) return; } catch { /* Server is starting. */ }
+    // A readiness check needs no body. Leaving a GET unread can stall Node's HTTP parser.
+    try { if ((await fetch(PAGE, { method: 'HEAD' })).ok) return; } catch { /* Server is starting. */ }
     await new Promise(resolve => setTimeout(resolve, 200));
   }
   throw new Error(`Preview server did not start:\n${serverOutput}`);

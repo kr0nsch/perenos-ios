@@ -35,6 +35,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      indexnow: ${{ steps.changes.outputs.indexnow }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -46,6 +48,14 @@ jobs:
 
       - name: Build static website
         run: python3 site/build.py --output artifacts/site
+
+      - name: Compare HTML with the published pages
+        id: changes
+        if: github.event_name == 'push' && github.repository == 'kr0nsch/perenos-ios'
+        continue-on-error: true
+        run: |
+          payload=$(python3 site/indexnow.py)
+          echo "indexnow=$payload" >> "$GITHUB_OUTPUT"
 
       - name: Refresh App Store candidate catalog
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -81,3 +91,17 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Notify IndexNow of changed pages
+        if: github.event_name == 'push' && needs.build.outputs.indexnow != ''
+        continue-on-error: true
+        env:
+          PAYLOAD: ${{ needs.build.outputs.indexnow }}
+        run: |
+          key_url=$(jq -er .keyLocation <<< "$PAYLOAD")
+          key=$(jq -er .key <<< "$PAYLOAD")
+          [[ "$key" =~ ^[a-zA-Z0-9-]{8,128}$ && "$key_url" == "https://kr0nsch.github.io/perenos-ios/$key.txt" ]] || exit 1
+          published=$(curl -fsS --retry 4 --retry-all-errors --retry-delay 5 --max-time 12 "$key_url")
+          [[ "$published" == "$key" ]] || exit 1
+          jq -r '.urlList[]' <<< "$PAYLOAD"
+          curl -fsS --max-time 30 --json "$PAYLOAD" --write-out 'IndexNow HTTP %{http_code}\n' https://api.indexnow.org/indexnow

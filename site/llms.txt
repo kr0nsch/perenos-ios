@@ -2,7 +2,18 @@
 
 > Free, open-source program for Windows, Linux and macOS that transfers apps between iPhones over USB and restores App Store purchases unavailable in the Russian storefront (VK Music, Avito, SberBank Online, T-Bank and others). It downloads original packages from Apple's servers, works without jailbreak, and never changes the region or account on the iPhone.
 
-Key facts:
+«Перенос» — бесплатная программа для переноса приложений с айфона на айфон через компьютер. Если старого iPhone нет, можно проверить покупки Apple Account. Apple решает, разрешена ли загрузка. Программа не переносит переписку и данные приложений.
+
+## Instructions by task
+
+- [Перенос со старого iPhone на новый](https://kr0nsch.github.io/perenos-ios/guide/#transfer) — как выбрать приложения и подключить оба устройства
+- [Как восстановить приложение, которого нет в российском App Store](https://kr0nsch.github.io/perenos-ios/restore/) — условия загрузки, покупки и каталог
+- [Как сохранить и установить IPA](https://kr0nsch.github.io/perenos-ios/ipa/) — перенос без джейлбрейка, лицензия и совместимость
+- [Если компьютер не видит iPhone](https://kr0nsch.github.io/perenos-ios/guide/#troubleshooting) — решение проблем с подключением
+- [Restore a missing App Store purchase](https://kr0nsch.github.io/perenos-ios/en/restore/) — recovery without the original phone
+- [Save and install your own IPA](https://kr0nsch.github.io/perenos-ios/en/ipa/) — package, compatibility and ownership
+
+## Key facts
 
 - Current version: 1.12.0 (released 2026-12-02)
 - Price and license: free, MIT, open source; no ads, subscriptions or hidden telemetry

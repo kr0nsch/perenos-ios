@@ -27,6 +27,25 @@ NOTARY_PROFILE="${MACOS_NOTARY_PROFILE:-}"
 RELEASE="$ROOT/artifacts/release"
 mkdir -p "$RELEASE"
 
+# macOS runners can briefly keep a disk image busy between consecutive builds.
+create_dmg() {
+  local attempt output status
+  for attempt in 1 2 3; do
+    if output=$(hdiutil create -volname "Перенос" -srcfolder "$1" -ov -format UDZO "$2" 2>&1); then
+      printf '%s\n' "$output"
+      return 0
+    else
+      status=$?
+    fi
+    printf '%s\n' "$output" >&2
+    if [[ "$output" != *"Resource busy"* || "$attempt" == 3 ]]; then
+      return "$status"
+    fi
+    echo "Disk image busy, retrying in $((attempt * 5)) seconds..." >&2
+    sleep "$((attempt * 5))"
+  done
+}
+
 for RID in "${RIDS[@]}"; do
   if [[ "$RID" != "osx-arm64" && "$RID" != "osx-x64" ]]; then
     echo "Unsupported runtime: $RID" >&2
@@ -105,7 +124,7 @@ for RID in "${RIDS[@]}"; do
   ln -s /Applications "$STAGING/Applications"
   DMG="$RELEASE/Perenos-$VERSION-macos-$ARCH.dmg"
   rm -f "$DMG"
-  hdiutil create -volname "Перенос" -srcfolder "$STAGING" -ov -format UDZO "$DMG"
+  create_dmg "$STAGING" "$DMG"
   if [[ -n "$NOTARY_PROFILE" ]]; then
     xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
     xcrun stapler staple "$DMG"

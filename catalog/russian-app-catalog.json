@@ -15288,12 +15288,33 @@
       "appStoreCategory": "Entertainment",
       "sizeBytes": 79665152,
       "metadataChecked": "2026-12-14"
+    },
+    {
+      "appId": 6755696667,
+      "bundleId": "com.spiro.lifecompass",
+      "name": "Альфа-Банк (Life Compass: Цели и Баланс)",
+      "family": "Альфа-Банк",
+      "alias": "Life Compass: Цели и Баланс",
+      "category": "Банки",
+      "ecosystem": "alfa-bank",
+      "origin": "russian",
+      "developer": "JENS EINAR JEPPESEN",
+      "storefronts": {
+        "ru": false
+      },
+      "version": "3.0",
+      "minimumOSVersion": "16.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6755696667",
+      "appStoreName": "Life Compass: Цели и Баланс",
+      "appStoreCategory": "Productivity",
+      "sizeBytes": 341324800,
+      "metadataChecked": "2026-12-14"
     }
   ],
   "summary": {
-    "candidates": 894,
+    "candidates": 895,
     "currentlyListedInRussia": 259,
-    "notListedInRussia": 635
+    "notListedInRussia": 636
   },
   "license": "GPL-3.0"
 }

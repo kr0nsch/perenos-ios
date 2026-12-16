@@ -43,8 +43,24 @@ class CatalogUpdateTests(unittest.TestCase):
         }}
         foreign = {"feed": {"country": "us", "results": [{"id": "456"}]}}
         with (redirect_stderr(StringIO()),
-              patch.object(updater, "get", side_effect=[json.dumps(new_apps).encode(), json.dumps(foreign).encode()])):
+              patch.object(updater, "get", side_effect=[
+                  json.dumps(new_apps).encode(), json.dumps(foreign).encode(), json.dumps(foreign).encode(),
+              ])):
             self.assertEqual({123}, updater.discover_ids())
+
+    def test_discovery_uses_the_russian_top_feed_mirror_when_primary_times_out(self):
+        top = json.dumps({"feed": {"country": "ru", "results": [{"id": "456"}]}}).encode()
+        with (redirect_stderr(StringIO()),
+              patch.object(updater, "get", side_effect=[TimeoutError(), TimeoutError(), top]) as get):
+            self.assertEqual({456}, updater.discover_ids())
+        self.assertTrue(get.call_args.args[0].startswith(updater.TOP_FREE_APPS_MIRROR_URL + "?"))
+
+    def test_discovery_does_not_query_the_mirror_after_primary_success(self):
+        top = json.dumps({"feed": {"country": "ru", "results": [{"id": "456"}]}}).encode()
+        with (redirect_stderr(StringIO()),
+              patch.object(updater, "get", side_effect=[TimeoutError(), top]) as get):
+            self.assertEqual({456}, updater.discover_ids())
+        self.assertEqual(2, get.call_count)
 
     def test_discovery_stays_in_observations_after_repeated_misses(self):
         seed = snapshot(candidate(1, "Known", storefronts={"ru": True}))

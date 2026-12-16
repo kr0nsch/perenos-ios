@@ -1,11 +1,8 @@
 ; Perenos installer (Inno Setup 6). Built by build\build.ps1:
-;   ISCC /DAppVersion=1.9.0 /DSourceDir=..\artifacts\publish\win-x64 /DArch=x64 Perenos.iss
+;   ISCC /DAppVersion=1.2.3 /DSourceDir=..\artifacts\publish\win-x64 /DArch=x64 Perenos.iss
 ; Installs per user by default (no administrator rights needed); the first page offers
 ; installing for all users instead.
 
-#ifndef AppVersion
-  #define AppVersion "1.9.0"
-#endif
 #ifndef Arch
   #define Arch "x64"
 #endif
@@ -16,6 +13,11 @@
 #define AppName "Перенос"
 #define AppExe "Perenos.exe"
 #define AppUrl "https://github.com/kr0nsch/perenos-ios"
+
+#ifndef AppVersion
+  ; Standalone ISCC build: use the published executable's major.minor.patch, without the fourth component.
+  #define AppVersion RemoveFileExt(GetVersionNumbersString(AddBackslash(SourceDir) + AppExe))
+#endif
 
 [Setup]
 AppId={{26B4ECF7-3BA6-4014-B073-DADCE560F63C}

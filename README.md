@@ -95,8 +95,8 @@
 
 **На Linux (x64):** проверено на Ubuntu с реальным iPhone по USB. В релизе выберите:
 
-- **`Perenos-<версия>-linux-x64.deb`** — пакет для Ubuntu, Debian и Linux Mint (`sudo apt install ./Perenos-<версия>-linux-x64.deb`), автоматически подтягивает `usbmuxd` и добавляет ярлык в меню приложений.
-- **`Perenos-<версия>-linux-x64.tar.gz`** — универсальный portable-архив для любых дистрибутивов (Fedora, Arch, Manjaro, Ubuntu и др.): распакуйте и запустите `./Perenos` (для связи с iPhone нужна служба `usbmuxd`).
+- **Ubuntu, Debian и Linux Mint:** скачайте пакет `.deb`. Откройте терминал в папке с файлом и выполните `sudo apt install ./Perenos-1.12.0-linux-x64.deb usbmuxd` (пример для 1.12.0). Для подключения iPhone по USB нужен `usbmuxd`, поэтому он указан в команде явно.
+- **Другие дистрибутивы:** установите `usbmuxd`, распакуйте архив `.tar.gz` и запустите `./Perenos` из распакованной папки `Perenos`.
 
 **На Mac:** поддерживаются macOS 15+ на Apple Silicon и Intel. В релизе выберите `Perenos-<версия>-macos-arm64-test.dmg` для Apple Silicon или `Perenos-<версия>-macos-x64-test.dmg` для Intel.
 
@@ -243,13 +243,13 @@ iPhone с включённой синхронизацией по Wi-Fi обна�
 - Вход и скачивание выполняет открытый **ipatool**, собранный из закреплённого исходного кода с проверкой SHA-256.
 - Пароль не сохраняется «Переносом». Сессия защищена **Windows DPAPI**, на macOS — зашифрованным файлом с ключом в связке ключей «Вход», на Linux — freedesktop Secret Service (`secret-tool`) с откатом на файл с правами `0600`.
 - Первый вход может занять несколько минут: ipatool подготавливает компоненты Apple для локальной проверки подлинности.
-- Автообновление фоном проверяет GitHub и бесшовно ставит новые версии: пакет сверяется с SHA-256 из `SHA256SUMS.txt` релиза, установка идёт в простое с перезапуском; тумблер «Автообновление» — в настройках.
+- При автообновлении «Перенос» сверяет SHA-256 пакета с `SHA256SUMS.txt` из релиза. Пакеты `.deb` и тестовые `-test.dmg` открываются для ручной установки. Автообновление можно отключить в настройках.
 - IPA может содержать почту покупателя — **не публикуйте свои IPA**.
 
-Релизы включают `SHA256SUMS.txt` и Sigstore-аттестации происхождения сборки. Проверка:
+В [релизе 1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) файл `SHA256SUMS.txt` содержит контрольные суммы всех шести пакетов. Для Windows и macOS также доступны аттестации Sigstore. Пример проверки установщика Windows через GitHub CLI:
 
 ```bash
-gh attestation verify <скачанный-файл> -R kr0nsch/perenos-ios
+gh attestation verify Perenos-1.12.0-setup-x64.exe -R kr0nsch/perenos-ios
 ```
 
 Sigstore подтверждает происхождение файла, но не заменяет подпись издателя Windows Authenticode или Apple Developer ID и нотаризацию. Подробнее: [SECURITY.md](SECURITY.md).

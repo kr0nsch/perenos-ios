@@ -2,11 +2,6 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-VERSION="${1:-1.12.0}"
-if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "Version must look like 1.12.0" >&2
-  exit 2
-fi
 if [[ "$(uname -s)" != "Linux" ]]; then
   echo "Linux packages must be built on Linux (a GitHub ubuntu-latest runner also works)." >&2
   exit 2
@@ -14,6 +9,12 @@ fi
 for command in dotnet tar gzip sha256sum dpkg-deb; do
   command -v "$command" >/dev/null || { echo "Missing required command: $command" >&2; exit 2; }
 done
+
+VERSION="${1:-$(DOTNET_NOLOGO=1 dotnet msbuild "$ROOT/Directory.Build.props" -nologo -getProperty:Version)}"
+if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "Version must look like 1.2.3" >&2
+  exit 2
+fi
 
 RIDS=("${@:2}")
 if [[ ${#RIDS[@]} -eq 0 ]]; then

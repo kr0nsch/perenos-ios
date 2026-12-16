@@ -2,15 +2,15 @@
 .SYNOPSIS
   Builds Perenos release artifacts: a portable ZIP and an installer per architecture.
 .EXAMPLE
-  ./build/build.ps1 -Version 1.9.0
-  ./build/build.ps1 -Version 1.9.0 -RuntimeIdentifier win-x64, win-arm64
+  ./build/build.ps1
+  ./build/build.ps1 -Version 1.2.3 -RuntimeIdentifier win-x64, win-arm64
 .NOTES
   Outputs go to artifacts\release together with SHA256SUMS.txt.
   Requires the .NET 10 SDK, Go 1.26.5 and Inno Setup 6 (ISCC.exe) for the installer.
 #>
 [CmdletBinding()]
 param(
-    [string] $Version = '1.9.0',
+    [string] $Version,
     [ValidateSet('win-x64', 'win-arm64')]
     [string[]] $RuntimeIdentifier = @('win-x64'),
     [switch] $SkipTests,
@@ -58,6 +58,10 @@ function Find-SignTool {
         Where-Object { $_.Directory.Name -eq 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
 }
 
+if (-not $PSBoundParameters.ContainsKey('Version')) {
+    $Version = dotnet msbuild (Join-Path $root 'Directory.Build.props') -nologo -getProperty:Version
+    if ($LASTEXITCODE -ne 0) { throw 'Could not read Version from Directory.Build.props.' }
+}
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 1.2.3 (got '$Version')." }
 
 $signTool = $null

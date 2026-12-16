@@ -38,8 +38,9 @@ reproduce it. You should get a reply within a week.
 - The bundled ipatool binary is built from an upstream snapshot pinned by full commit and
   SHA-256 (`build/ipatool.json`) with a fixed Go toolchain. Local patches listed in the same
   manifest are checksum-verified and applied before building. macOS and Linux require native CGO.
-- Release files are built by GitHub Actions from the tagged commit and carry Sigstore build
-  provenance: `gh attestation verify <file> -R kr0nsch/perenos-ios`.
+- [Release 1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) lists SHA-256 checksums for all six packages.
+  Sigstore attestations cover the Windows and macOS packages in this release, not the Linux packages.
+  Example for the Windows installer: `gh attestation verify Perenos-1.12.0-setup-x64.exe -R kr0nsch/perenos-ios`.
 - The built-in auto-updater only installs packages whose SHA-256 matches the release
   `SHA256SUMS.txt` fetched over HTTPS from the same GitHub release; a mismatch aborts the
   update. It never runs while a transfer is in progress and can be disabled in Settings.

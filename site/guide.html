@@ -172,8 +172,8 @@
 
       <h3>На Linux (Ubuntu, Debian, Fedora, Arch и др.)</h3>
       <ol class="guide-steps">
-        <li><b>Для Ubuntu / Debian / Linux Mint (рекомендуется):</b> скачайте <code>Perenos-…-linux-x64.deb</code> и установите командой <code>sudo apt install ./Perenos-…-linux-x64.deb</code> — пакет автоматически подтянет службу <code>usbmuxd</code> и добавит ярлык в меню приложений.</li>
-        <li><b>Для других дистрибутивов (Fedora, Arch, Manjaro и др.):</b> скачайте <code>Perenos-…-linux-x64.tar.gz</code>, распакуйте и запускайте <code>./Perenos</code> (при желании выполните <code>./install-desktop-entry.sh</code> для ярлыка в меню). Убедитесь, что установлена служба <code>usbmuxd</code>.</li>
+        <li><b>Ubuntu, Debian и Linux Mint:</b> скачайте пакет <code>.deb</code>. Откройте терминал в папке с файлом. Для версии 1.12.0 выполните <code>sudo apt install ./Perenos-1.12.0-linux-x64.deb usbmuxd</code>. Для другой версии подставьте имя скачанного файла. Служба <code>usbmuxd</code> нужна для связи с iPhone по USB, поэтому она указана в команде отдельно.</li>
+        <li><b>Другие дистрибутивы:</b> установите <code>usbmuxd</code>, распакуйте архив <code>.tar.gz</code> и запустите <code>./Perenos</code> из папки <code>Perenos</code>. Чтобы добавить ярлык в меню, выполните там же <code>./install-desktop-entry.sh</code>.</li>
       </ol>
       <div class="guide-callout-box">
         <b>Совет для Ubuntu GNOME:</b> если система автоматически смонтировала iPhone как фотокамеру и программа его не видит, нажмите «Извлечь» рядом с iPhone в боковой панели «Файлы» и переподключите кабель.
@@ -480,7 +480,7 @@
         <ul class="guide-list">
           <li><b>Язык и Оформление:</b> переключение между русским/английским и светлой/тёмной темой применяется сразу, без перезапуска.</li>
           <li><b>Папка загрузок:</b> где лежат ваши <code>.ipa</code> — можно открыть в Проводнике (<b>«Открыть»</b>) или перенести на другой диск (<b>«Изменить…»</b>).</li>
-          <li><b>Автообновление:</b> включено по умолчанию — «Перенос» сам тихо проверяет релизы на GitHub, сверяет SHA-256 и обновляется в простое. Можно выключить тумблером или нажать <b>«Проверить обновления»</b> вручную.</li>
+          <li><b>Автообновление:</b> включено по умолчанию. «Перенос» проверяет релизы на GitHub и сверяет SHA-256 пакета. Для <code>.deb</code> и тестовых <code>-test.dmg</code> нужно завершить установку вручную. Можно отключить автообновление или нажать <b>«Проверить обновления»</b>.</li>
           <li><b>Несколько Apple Account:</b> если приложения покупались на разные аккаунты (например, ваш и семейный), можно переключаться между сохранёнными сессиями без повторного ввода пароля.</li>
           <li><b>Журналы диагностики:</b> пригодятся, если нужно <a href="https://github.com/kr0nsch/perenos-ios/issues/new?template=bug_report.yml">сообщить об ошибке на GitHub</a> (перед отправкой просмотрите лог глазами).</li>
         </ul>
@@ -537,7 +537,7 @@
           <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Пароль не сохраняется</h3><p>Передаётся только открытому движку <code>ipatool</code> на момент входа и сразу стирается из памяти.</p></div></li>
           <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Шифрование системы</h3><p>Для защиты ключа сессии используются Windows DPAPI, связка ключей macOS или Secret Service в Linux. Если Secret Service недоступен, ключ сохраняется в файле с правами <code>0600</code>.</p></div></li>
           <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>Открытый код MIT</h3><p>Весь код «Переноса» и сборка <code>ipatool</code> открыты на GitHub.</p></div></li>
-          <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>SHA-256 и Sigstore</h3><p>Каждый релиз сопровождается контрольными суммами и аттестациями происхождения сборки.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>SHA-256 и Sigstore</h3><p>В релизе 1.12.0 контрольные суммы есть для всех пакетов, а аттестации Sigstore доступны для Windows и macOS.</p></div></li>
         </ul>
       </div>
     </section>

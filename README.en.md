@@ -69,8 +69,8 @@ To connect an iPhone on Windows, install [Apple Devices](https://apps.microsoft.
 
 **On Linux (x64):** verified on Ubuntu with a real iPhone over USB. Choose:
 
-- **`Perenos-<version>-linux-x64.deb`** — package for Ubuntu, Debian and Linux Mint (`sudo apt install ./Perenos-<version>-linux-x64.deb`), pulls in `usbmuxd` and adds an application launcher.
-- **`Perenos-<version>-linux-x64.tar.gz`** — universal portable archive for any Linux distribution (Fedora, Arch, Ubuntu, etc.): extract and run `./Perenos` (requires `usbmuxd` for USB iPhone access).
+- **Ubuntu, Debian and Linux Mint:** download the `.deb` package. In the directory containing the file, run `sudo apt install ./Perenos-1.12.0-linux-x64.deb usbmuxd` (example for 1.12.0). This explicitly installs `usbmuxd` for USB access to your iPhone.
+- **Other distributions:** install `usbmuxd`, extract the `.tar.gz` archive and run `./Perenos` from the extracted `Perenos` directory.
 
 **On Mac:** Perenos supports macOS 15+ on Apple Silicon and Intel. Choose `Perenos-<version>-macos-arm64-test.dmg` for Apple Silicon or `Perenos-<version>-macos-x64-test.dmg` for Intel.
 
@@ -217,13 +217,13 @@ Perenos can install an older version, but it can't make the service support it a
 - The open-source **ipatool**, built from a pinned checksum-verified snapshot, handles sign-in and Apple downloads.
 - Perenos does not store your password. Windows uses **DPAPI** to protect the session key. macOS stores it in the login Keychain. Linux uses Secret Service (`secret-tool`) with a mode-`0600` file as a fallback.
 - The first sign-in can take several minutes while ipatool prepares Apple's local authentication components.
-- Automatic updates check GitHub in the background and install new versions seamlessly: the package is verified against the release SHA256SUMS.txt, applied while idle and relaunched; the "Automatic updates" toggle lives in Settings.
+- The updater checks the package against the release’s `SHA256SUMS.txt`. It opens `.deb` packages and `-test.dmg` test builds for manual installation. You can turn off automatic updates in Settings.
 - IPAs can contain the purchaser's email — **do not publish your IPAs**.
 
-Releases include `SHA256SUMS.txt` and Sigstore build provenance. Verify a download with:
+In [release 1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0), `SHA256SUMS.txt` lists checksums for all six packages. Windows and macOS packages also have Sigstore attestations. To verify the Windows installer with the GitHub CLI, run:
 
 ```bash
-gh attestation verify <downloaded-file> -R kr0nsch/perenos-ios
+gh attestation verify Perenos-1.12.0-setup-x64.exe -R kr0nsch/perenos-ios
 ```
 
 Sigstore proves build provenance, not a Windows Authenticode or Apple Developer ID publisher signature, and not Apple notarization. See [SECURITY.md](SECURITY.md).

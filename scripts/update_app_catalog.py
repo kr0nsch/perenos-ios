@@ -18,6 +18,7 @@ PUBLISHED_URL = "https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catal
 LOOKUP_URL = "https://itunes.apple.com/lookup"
 NEW_APPS_URL = "https://itunes.apple.com/ru/rss/newapplications/limit=100/json"
 TOP_FREE_APPS_URL = "https://rss.marketingtools.apple.com/api/v2/ru/apps/top-free/100/apps.json"
+TOP_FREE_APPS_MIRROR_URL = "https://rss.applemarketingtools.com/api/v2/ru/apps/top-free/100/apps.json"
 BATCH_SIZE = 100
 # Apple documents an approximate limit of 20 calls per minute.
 LOOKUP_INTERVAL = 3.2
@@ -192,24 +193,26 @@ def lookup_batch(app_ids: list[int]) -> dict[int, dict]:
 
 def discover_ids() -> set[int]:
     found = set()
-    for url in (NEW_APPS_URL, TOP_FREE_APPS_URL):
-        try:
-            feed = json.loads(get(fresh_url(url)))["feed"]
-            if url == NEW_APPS_URL:
-                if not urlsplit(feed["id"]["label"]).path.startswith("/ru/"):
-                    raise ValueError("Unexpected storefront in the new apps feed")
-                items = [item["id"]["attributes"]["im:id"] for item in feed["entry"]]
-            else:
-                if feed["country"] != "ru":
-                    raise ValueError("Unexpected storefront in the top free apps feed")
-                items = [item["id"] for item in feed["results"]]
-            ids = {app_id for value in items if (app_id := positive_integer(value)) is not None}
-            if not ids:
-                raise ValueError("The feed contains no valid app IDs")
-            found.update(ids)
-            print(f"Found {len(ids)} IDs in {url}.")
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            print(f"::warning::Could not read the Russian App Store feed {url}: {exc}", file=sys.stderr)
+    for sources in ((NEW_APPS_URL,), (TOP_FREE_APPS_URL, TOP_FREE_APPS_MIRROR_URL)):
+        for url in sources:
+            try:
+                feed = json.loads(get(fresh_url(url)))["feed"]
+                if url == NEW_APPS_URL:
+                    if not urlsplit(feed["id"]["label"]).path.startswith("/ru/"):
+                        raise ValueError("Unexpected storefront in the new apps feed")
+                    items = [item["id"]["attributes"]["im:id"] for item in feed["entry"]]
+                else:
+                    if feed["country"] != "ru":
+                        raise ValueError("Unexpected storefront in the top free apps feed")
+                    items = [item["id"] for item in feed["results"]]
+                ids = {app_id for value in items if (app_id := positive_integer(value)) is not None}
+                if not ids:
+                    raise ValueError("The feed contains no valid app IDs")
+                found.update(ids)
+                print(f"Found {len(ids)} IDs in {url}.")
+                break
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                print(f"::warning::Could not read the Russian App Store feed {url}: {exc}", file=sys.stderr)
     return found
 
 

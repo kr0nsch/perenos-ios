@@ -209,10 +209,10 @@
           const size = Number(asset.size);
           const megabytes = Math.round(size / 1048576);
           const sizeText = Number.isFinite(size) && size > 0
-            ? `, ${new Intl.NumberFormat(english ? 'en-US' : 'ru-RU').format(megabytes)}\u00A0MB`
+            ? `, ${new Intl.NumberFormat(english ? 'en-US' : 'ru-RU').format(megabytes)}\u00A0${english ? 'MB' : 'МБ'}`
             : '';
           link.querySelector('[data-status]').textContent = testPackage
-            ? (english ? `Test DMG, not notarized${sizeText}` : `Тестовая DMG, без нотаризации${sizeText}`)
+            ? (english ? `macOS 15+ · Test DMG, not notarized${sizeText}` : `macOS 15+ · Тестовая DMG, без нотаризации${sizeText}`)
             : `macOS 15+, DMG${sizeText}`;
         }
       }

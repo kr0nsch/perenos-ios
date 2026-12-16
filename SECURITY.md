@@ -47,13 +47,17 @@ reproduce it. You should get a reply within a week.
 - Windows Authenticode signing turns on when `WINDOWS_SIGNING_CERT` (base64 .pfx) and
   `WINDOWS_SIGNING_CERT_PASSWORD` are configured. Provenance is not an Authenticode
   publisher signature.
-- Public macOS packages require a Developer ID Application certificate and Apple
+- Stable macOS packages require a Developer ID Application certificate and Apple
   notarization. The temporary CI keychain is not uploaded as an artifact. Ad-hoc packages
   from CI are for development checks only, not a substitute for notarized releases.
 
-Windows stores application data in `%LOCALAPPDATA%\Perenos`; macOS uses
+Portable Windows and Linux builds use `Data` next to the executable and save IPAs
+in `Data/Downloads` by default. Keep the entire folder private: in addition to
+packages and logs, `settings.json` can contain account email addresses and local paths.
+
+For non-portable builds, Windows stores application data in `%LOCALAPPDATA%\Perenos`; macOS uses
 `~/Library/Application Support/Perenos`; Linux uses `$XDG_DATA_HOME/Perenos` (typically
 `~/.local/share/Perenos`). The default saved-app folder is `Downloads/Perenos` (respecting
-`XDG_DOWNLOAD_DIR` from `~/.config/user-dirs.dirs` on Linux). Existing Windows settings, sessions,
+`XDG_DOWNLOAD_DIR` from `$XDG_CONFIG_HOME/user-dirs.dirs`, normally `~/.config/user-dirs.dirs`, on Linux). Existing Windows settings, sessions,
 pair records and saved apps migrate automatically from earlier versions without overwriting newer
 files or moving custom download folders. The old DPAPI encryption contract is preserved.

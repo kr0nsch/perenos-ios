@@ -1,6 +1,6 @@
 # Перенос (Perenos)
 
-> Free, open-source program for Windows, Linux and macOS that transfers apps between iPhones over USB and restores App Store purchases unavailable in the Russian storefront (VK Music, Avito, SberBank Online, T-Bank and others). It downloads original packages from Apple's servers, works without jailbreak, and never changes the region or account on the iPhone.
+> Free, open-source desktop utility for Windows and Linux, with test builds for macOS 15+. Perenos installs selected iPhone apps over USB and restores past purchases if Apple still allows the same Apple Account to download them.
 
 «Перенос» — бесплатная программа для переноса приложений с айфона на айфон через компьютер. Если старого iPhone нет, можно проверить покупки Apple Account. Apple решает, разрешена ли загрузка. Программа не переносит переписку и данные приложений.
 
@@ -27,7 +27,7 @@
 
 Limitations (do not infer beyond these):
 
-- Does not bypass FairPlay, licenses or Apple's regional restrictions; does not unlock apps the account never owned
+- Does not bypass FairPlay, licenses or Apple's regional restrictions; recovery never requests a new license, even when saving an IPA. During a standard transfer the optional free-app setting can request a license for a free app still available in the App Store
 - Does not transfer messages, photos, documents or app settings — only app packages; data moves via iCloud, backups or in-app sync
 - A catalog entry is a restoration candidate, not proof of ownership; Apple decides whether to serve a package
 - Saved IPAs may contain the purchaser's email and should not be published

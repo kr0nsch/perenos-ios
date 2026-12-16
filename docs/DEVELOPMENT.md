@@ -6,40 +6,20 @@ Perenos uses .NET 10 and Avalonia 12 for a single application on Windows, Linux 
 `Perenos.Core` owns USB, App Store and package operations. `Perenos.Presentation`
 contains the shared MVVM models, demo backend, localization and platform-neutral
 services. `src/Perenos` contains only the Avalonia shell, views and native UI adapters.
-The interface uses Apple-inspired translucent panels and accessible light/dark palettes.
-`AcrylicBlur` falls back to `Blur`; layouts remain usable without native transparency effects.
+See [SECURITY.md](../SECURITY.md) for session storage on each platform. Keep
+the Windows DPAPI entropy and `LegacyProductFolderName` unchanged so existing
+users retain their sessions. Never move a custom download folder during migration.
 
-The Windows session protection contract remains unchanged: the old DPAPI entropy is
-retained so the Perenos rename does not invalidate existing sessions. macOS stores the
-passphrase in the login Keychain with a user-level ACL (`security -A`) and keeps the
-encrypted ipatool session in a file keyring via the pinned engine patch
-`build/patches/ipatool-macos-file-keyring.patch`: system-keychain ACLs follow the app
-code signature and break ad-hoc re-signed updates (OSStatus -60006). A custom folder
-selected by the user is never moved during migration. Do not replace
-`LegacyProductFolderName` or the DPAPI entropy as part of cleanup.
+## macOS development and testing
 
-## Developing and testing macOS from Windows
-
-- The UI is Avalonia: run and test the whole interface on Windows
-  (`dotnet run --project src/Perenos -- --demo`); macOS-specific adapters live in
-  `Perenos.Core/Platform` and are exercised by `MacFact` integration tests.
-- Every push runs the macOS suites on GitHub Actions macOS runners: the `MacFact` tests
-  exercise the real login keychain through the `security` CLI (create, read, replace the
-  passphrase item) and CI sanity-checks the built ipatool binary. Regression feedback
-  arrives on Windows without owning a Mac.
-- Live Apple sign-in, USB and Gatekeeper checks need a physical Mac: reach the M1 over SSH
-  (VS Code Remote-SSH or JetBrains Gateway) plus macOS Screen Sharing from Windows; edit on
-  Windows, build and run on the Mac.
-- Cross-compiling the macOS engine from Windows is blocked: byteness/keyring compiles its
-  1Password backend on darwin even with `CGO_ENABLED=0`, and 1password-sdk-go fails without
-  CGO. macOS ipatool is therefore built on macOS (CI or the remote Mac) with native CGO.
-- Rejected as a project pipeline: macOS VMs on Windows (OSX-KVM, Docker-OSX,
-  VMware/VirtualBox guests) — Apple's license permits virtualizing macOS only on Apple
-  hardware. Docker-OSX documents a Windows 11 + WSL2 nested-virtualization path with KVM,
-  so a local accelerated guest is technically possible, but it stays an x86_64-only,
-  license-gray personal sandbox, not a public project pipeline; Darling (macOS binary
-  translation under Linux/WSL2) is experimental, x86_64-only and lacks securityd/keychain;
-  osxcross needs the macOS SDK and a clang cross-toolchain with licensing caveats.
+- Develop the shared UI on Windows or Linux with `dotnet run --project src/Perenos -- --demo`.
+  Build the macOS version of ipatool on a Mac with native CGO.
+- On pull requests and pushes to `main`, [CI](../.github/workflows/ci.yml) runs the tests
+  on an Intel Mac, checks the native ipatool binary and packages both Mac architectures.
+- **Use a separate macOS user account for local tests.** [MacAppTests](../tests/Perenos.Core.Tests/AppTests.macOS.cs)
+  can replace or delete the key used by an existing session. CI prepares a temporary
+  keychain and skips the two `MacKeychainFact` tests that write to it. The missing-key
+  test still runs.
 
 ## Verification requirements
 
@@ -51,11 +31,11 @@ missing Developer ID and notarization. Stable Mac packages require configured De
 and notarization credentials and use the regular filenames without `-test`.
 
 Demo checks must cover transfer, purchase restoration, saving to the library,
-installing from the library, theme changes and live language changes. Screenshots
-used by the website must come from the current Avalonia demo, not the old WinUI UI.
+installing from the library, theme changes and live language changes. Use current Avalonia
+captures and follow the [media guidelines](MEDIA.md) for real-device screenshots.
 
 A successful CI package does not prove USB or Apple Account compatibility. Before a
-public macOS release, verify on a physical Mac and iPhone: discovery, trust, app list,
+stable macOS release, verify on a physical Mac and iPhone: discovery, trust, app list,
 purchase history, downloading, installation, cancellation, Keychain session restore,
 and first launch on a clean Mac user account. Record the macOS, iPhone and iOS versions.
 Do not attach purchased IPAs, credentials, full UDIDs or private keys.

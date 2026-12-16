@@ -7,15 +7,16 @@
 Сайт не обращается к API DonationAlerts и не хранит токены; ссылка доната — обычная
 внешняя ссылка.
 
-## Где живут ссылки доната
+## Где используется ссылка
 
-- `site/index.html` и `site/en.html` — секция `#support` («07 · Поддержка» / «07 · Support»);
-- `site/guide.html` — кнопка в блоке «Готовы начать?» и ссылка в футере;
+- `site/index.html`, `site/en.html` и `site/guide.html` — ссылки и кнопки поддержки;
+- `site/llms.txt` — описание проекта;
+- `site/test-site.mjs` — проверка ссылки;
 - `.github/FUNDING.yml` — кнопка Sponsor на GitHub;
-- `README.md` и `README.en.md` — абзац в разделе «Помощь и участие» / «Help and contribute».
+- `README.md` и `README.en.md` — ссылки и значки поддержки.
 
 ## Если ссылка изменится
 
-Замените `https://www.donationalerts.com/r/kr0nsch` во всех перечисленных файлах
-(поиск по строке `donationalerts.com/r/`) и опубликуйте изменение обычным PR.
+Найдите все упоминания командой `git grep -n -F donationalerts.com/r/`.
+Проверьте ссылки в документации, на сайте и в тестах перед отправкой PR.
 Никакие секреты, OAuth-приложения и workflow для донатов не требуются.

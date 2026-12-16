@@ -1,8 +1,3 @@
-/* Perenos site — Modern Swiss Neo-Brutalism.
-   Display: Unbounded (wide geometric Cyrillic). Body: Golos Text.
-   Warm architectural bone paper (#F4F1EA) / obsidian dark (#0B0B0C),
-   crisp 2px solid borders, zero-blur hard offset shadows, tactile press motion,
-   electric cobalt (#1A56FF) + acid lime (#D9FF4B) utility accents. */
 @font-face{font-family:Unbounded;src:url('assets/fonts/unbounded-cyrillic.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Unbounded;src:url('assets/fonts/unbounded-latin.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Golos Text';src:url('assets/fonts/golos-text-cyrillic.woff2') format('woff2');font-style:normal;font-weight:400 600;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -167,7 +162,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 .skip-link:focus { transform: none; }
 
-/* Brutalist Eyebrow Stamp */
+/* Section labels */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -197,6 +192,7 @@ ul, ol { margin: 0; padding: 0; }
 .navigation { display: flex; align-items: center; min-height: 68px; gap: 16px; position: relative; }
 .brand {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 10px;
   color: var(--ink);
@@ -264,7 +260,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 .theme-toggle:hover { background: var(--volt); color: var(--volt-ink); transform: translate(-1px, -1px); }
 
-/* Tactile Neo-Brutalist Buttons */
+/* Buttons */
 .button {
   display: inline-flex;
   align-items: center;
@@ -360,7 +356,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 .hero-proof svg { width: 15px; height: 15px; color: var(--leaf); }
 
-/* Demo Shell (Brutalist Hardware Monitor) */
+/* App demo */
 .hero-demo { min-width: 0; scroll-margin-top: 88px; }
 .transfer-route {
   display: flex;
@@ -488,6 +484,7 @@ ul, ol { margin: 0; padding: 0; }
   font-weight: 600;
 }
 .demo-tag {
+  white-space: nowrap;
   padding: 2px 8px;
   background: var(--volt);
   color: var(--volt-ink);
@@ -530,7 +527,7 @@ ul, ol { margin: 0; padding: 0; }
 .full-demo video { width: 100%; margin-top: 14px; border: 2px solid var(--border); background: #000; }
 .full-demo a { color: var(--link); }
 
-/* Trust Spec-Sheet Strip (Swiss 4-cell bordered table) */
+/* Project details */
 .trust-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -619,7 +616,7 @@ main > .download-wrap { padding-top: 12px; }
 .steps h3 { font-family: var(--display); font-size: 16px; font-weight: 700; }
 .steps p { margin-top: 8px; color: var(--mist); font-size: 14px; line-height: 1.65; }
 
-/* Prominent Guide Banner on Main Page */
+/* Guide links */
 .guide-banner {
   display: flex;
   align-items: center;
@@ -662,6 +659,7 @@ main > .download-wrap { padding-top: 12px; }
 
 /* Feature Rows (Restore & Library) */
 .feature-row { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 52px; align-items: center; }
+.feature-row.reverse { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
 .feature-row.reverse .feature-copy { order: 2; }
 .feature-row.reverse .feature-visual { order: 1; }
 .feature-copy h2 { margin-bottom: 18px; }
@@ -696,6 +694,7 @@ main > .download-wrap { padding-top: 12px; }
 }
 .feature-visual img { width: 100%; }
 .feature-caption {
+  max-width: none;
   padding: 12px 16px;
   background: var(--paper-alt);
   border-top: 2px solid var(--border);
@@ -711,11 +710,11 @@ main > .download-wrap { padding-top: 12px; }
   #real .section-heading { margin: 0; }
   #real .real-gallery { grid-column: 1 / -1; margin-top: 0; }
   .workflow-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .workflow-row { grid-template-columns: 1fr auto; align-items: start; gap: 16px; }
+  .workflow-row { grid-template-columns: 1fr auto; align-content: start; align-items: start; gap: 16px; }
   .workflow-row div { grid-column: 1 / -1; }
   .workflow-arrow { grid-area: 1 / 2; align-self: center; }
 }
-.article-link { display: inline-block; margin-top: 18px; font-weight: 600; color: var(--link); }
+.article-link { display: inline-block; margin-top: 18px; font-weight: 600; color: var(--link); text-wrap: balance; }
 .crumbs { margin-bottom: 16px; font-size: 14px; color: var(--mist); }
 .crumbs a, .guide-hero a:not(.guide-toc a), .article-body a { color: var(--link); }
 .guide-note summary { cursor: pointer; font-weight: 600; }
@@ -754,7 +753,7 @@ main > .download-wrap { padding-top: 12px; }
 }
 #library .feature-row { padding-block: 0; }
 
-/* Privacy Spec Box */
+/* Privacy */
 .privacy-grid {
   display: grid;
   grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
@@ -809,6 +808,7 @@ main > .download-wrap { padding-top: 12px; }
   color: var(--ink);
   border: 2px solid var(--border);
 }
+.privacy-facts li > div { min-width: 0; overflow-wrap: anywhere; }
 .privacy-facts h3 { font-size: 15px; font-weight: 700; }
 .privacy-facts p { margin-top: 6px; color: var(--mist); font-size: 13px; line-height: 1.62; }
 
@@ -859,10 +859,11 @@ main > .download-wrap { padding-top: 12px; }
   color: var(--volt-ink);
   transform: rotate(45deg);
 }
-.faq-items p { padding: 0 20px 20px; color: var(--mist); font-size: 14px; line-height: 1.75; }
+.faq-items p { max-width: 78ch; padding: 14px 20px 20px; color: var(--mist); font-size: 14px; line-height: 1.75; }
+.faq-items p + p { padding-top: 0; }
 .faq-items a { color: var(--link); font-weight: 600; }
 
-/* Download: Pitch-Black Brutalist Monolith */
+/* Downloads */
 .download-wrap { padding-bottom: 52px; }
 .download-section {
   position: relative;
@@ -1145,6 +1146,11 @@ main > .download-wrap { padding-top: 12px; }
 .guide-cta-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
 
 /* Responsive Breakpoints */
+@media (min-width: 1101px) and (max-width: 1180px) {
+  .navigation > nav { gap: 2px; }
+  .navigation > nav a { padding-inline: 8px; }
+}
+
 @media (max-width: 1100px) {
   .navigation > nav { display: none; }
   .mobile-menu { display: block; }
@@ -1172,7 +1178,7 @@ main > .download-wrap { padding-top: 12px; }
   .steps li { border-right: 0; border-bottom: 2px solid var(--border); }
   .steps li:last-child { border-bottom: 0; }
   .guide-banner { flex-direction: column; align-items: flex-start; }
-  .feature-row { grid-template-columns: 1fr; gap: 32px; }
+  .feature-row, .feature-row.reverse { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .feature-copy { max-width: 680px; }
   .feature-row.reverse .feature-copy { order: -1; }
   .feature-row.reverse .feature-visual { order: initial; }
@@ -1198,6 +1204,10 @@ main > .download-wrap { padding-top: 12px; }
   .hero-description { margin-top: 16px; font-size: 15px; }
   .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
   .hero-actions .button { width: 100%; padding-inline: 5px; font-size: 14px; gap: 5px; }
+  .steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-items: center; padding: 16px; }
+  .step-number { margin: 0; font-size: 13px; }
+  .steps h3 { font-size: 14px; }
+  .steps p { grid-column: 2; margin: 0; }
   .hero-proof { gap: 6px 12px; margin-top: 16px; }
   .hero-proof li { font-size: 12px; border: 0; background: none; padding: 2px 0; gap: 5px; }
   .demo-shell { box-shadow: var(--shadow); }
@@ -1207,18 +1217,22 @@ main > .download-wrap { padding-top: 12px; }
   .trust-strip li:last-child { border-bottom: 0; }
   .section { padding-block: 48px; }
   .section-heading { margin-bottom: 24px; }
-  .workflow-row { grid-template-columns: 40px minmax(0, 1fr) 18px; gap: 12px; padding: 16px; }
+  .workflow-row { grid-template-columns: 40px minmax(0, 1fr) 20px; gap: 9px; padding: 13px 10px; }
   .workflow-row > svg:first-child { width: 40px; height: 40px; padding: 8px; }
-  .workflow-row h3 { font-size: 15px; }
+  .workflow-row h3 { font-size: 14px; }
   .workflow-row p { font-size: 13px; }
   .guide-banner { padding: 22px 18px; box-shadow: var(--shadow); }
+  .guide-banner-copy { width: 100%; }
+  .guide-quick-links { display: grid; }
+  .guide-quick-links a { min-height: 44px; }
   .guide-banner .button, .guide-cta-actions .button { width: 100%; }
   .privacy-intro { padding: 24px 18px; }
   .privacy-facts { grid-template-columns: 1fr; }
   .privacy-facts li { border-right: 0; border-bottom: 2px solid var(--border); padding: 20px 18px; }
+  .privacy-facts li:nth-last-child(2) { border-bottom: 2px solid var(--border); }
   .privacy-facts li:last-child { border-bottom: 0; }
   .faq-items summary { padding: 16px; font-size: 14px; }
-  .faq-items p { padding: 0 16px 16px; font-size: 13px; }
+  .faq-items p { padding: 12px 16px 16px; }
   .download-wrap { width: calc(100% - 24px); }
   .download-section { padding: 26px 18px; box-shadow: var(--shadow); }
   .download-heading h2 { font-size: 24px; }
@@ -1227,8 +1241,6 @@ main > .download-wrap { padding-top: 12px; }
   .download-card b { font-size: 14px; }
   .download-card .platform-icon { width: 34px; height: 34px; }
   .release-pill { font-size: 11px; }
-  .workflow-row { gap: 9px; padding: 13px 10px; }
-  .workflow-row h3 { font-size: 14px; }
   .guide-hero-copy .guide-eyebrow { font-size: 11px; }
   .guide-section h2, .guide-hero h1 { line-height: 1.24; }
   .guide-hero .guide-toc { display: grid; gap: 6px; grid-template-columns: repeat(2,minmax(0,1fr)); }

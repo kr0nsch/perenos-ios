@@ -133,6 +133,10 @@ try {
     for (const route of ['', 'en/', 'guide/']) {
       await page.goto(PAGE + route, { waitUntil: 'domcontentloaded' });
       await page.evaluate(() => document.fonts.ready);
+      for (const brand of await page.locator('.brand:visible').all()) {
+        assert.ok(await brand.evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+          'Brand overlaps navigation: ' + route + ' at ' + width);
+      }
       const menu = page.locator('.mobile-menu');
       assert.equal(await menu.isVisible(), width <= 1100);
       if (width <= 1100) {
@@ -292,6 +296,8 @@ try {
     assert.equal(software.offers.price, '0');
     const faqSchema = schemas.find(schema => schema['@type'] === 'FAQPage');
     assert.equal(faqSchema.mainEntity.length, await page.locator('.faq-items details').count());
+    const answers = await page.locator('.faq-items details p').allTextContents();
+    assert.deepEqual(faqSchema.mainEntity.map(question => question.acceptedAnswer.text), answers);
     const names = await page.locator('.faq-items summary').allTextContents();
     assert.deepEqual(faqSchema.mainEntity.map(question => question.name), names.map(name => name.replace(/\+$/, '').trim()));
     assert.ok((await (await fetch(`${PAGE}sitemap.xml`)).text()).includes('https://kr0nsch.github.io/perenos-ios/guide/</loc>'));

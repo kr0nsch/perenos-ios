@@ -10,14 +10,14 @@ ARTICLES = {
         "ru": (
             "Восстановление покупок",
             "Как вернуть приложение, удалённое из App Store",
-            "Восстановление приложений на iPhone без старого телефона. Как найти покупку по названию или ссылке и проверить, доступна ли загрузка с серверов Apple.",
+            "Как восстановить приложение на iPhone без старого телефона: проверьте покупки Apple ID, найдите нужный App Store ID и узнайте, что делать, если загрузка недоступна.",
             "Вернуть приложение на iPhone через «Перенос» можно при двух условиях. Вы уже получали его с этим Apple Account, и Apple по-прежнему разрешает скачивание. Менять регион на телефоне не требуется.",
             "Восстановление покупок в «Переносе». Пример списка приложений.",
         ),
         "en": (
             "Restore purchases",
             "How to restore an iPhone app missing from the App Store",
-            "Find past App Store purchases without your old iPhone. Check what a catalog match means and why some downloads are no longer available.",
+            "Restore an app without your old iPhone. Find a past Apple Account purchase by its App Store ID and check what to do if the download is no longer available.",
             "Perenos can restore an iPhone app if you acquired it with your Apple Account and Apple still supplies a download. You do not need to change your iPhone’s region.",
             "The purchase recovery screen in Perenos with sample results.",
         ),

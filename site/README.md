@@ -64,8 +64,16 @@ macOS-сборку без Developer ID и нотаризации; обычные
 Страницы `restore/` и `ipa/` и их английские версии собираются из `site/articles/`.
 Тексты шагов лежат в HTML, заголовки и описания задаются в `site/articles.py`.
 Сборщик включает все страницы в карту сайта и проверяет канонические адреса, файлы и якоря.
-На GitHub Pages файл `/perenos-ios/robots.txt` не управляет всем доменом. Для ручной
-отправки карты используйте [sitemap.xml](https://kr0nsch.github.io/perenos-ios/sitemap.xml).
+[Карта сайта](https://kr0nsch.github.io/perenos-ios/sitemap.xml) содержит канонические URL.
+В [Google Search Console](https://support.google.com/webmasters/answer/10432366)
+добавьте ресурс с префиксом URL https://kr0nsch.github.io/perenos-ios/ и после подтверждения
+прав отправьте карту в разделе Sitemaps. В [Яндекс Вебмастере](https://yandex.ru/support/webmaster/ru/service/quick-start)
+подтверждаются права на сайт с собственным доменом; папка /perenos-ios/ не даёт прав
+на хост kr0nsch.github.io. Если сайт будет подключён к Вебмастеру, отправьте карту в разделе
+«Индексирование → Файлы Sitemap». Отправка карты не гарантирует индексацию.
+
+Файл /perenos-ios/robots.txt не управляет обходом всего хоста. [llms.txt](https://kr0nsch.github.io/perenos-ios/llms.txt)
+собирает ссылки на первоисточники; он не обязателен для поисковиков и не заменяет страницы сайта.
 
 При публикации из основной ветки сайт сравнивает HTML с предыдущей версией.
 После успешного развёртывания IndexNow получает адреса изменённых страниц.

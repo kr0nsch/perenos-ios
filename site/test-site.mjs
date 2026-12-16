@@ -63,6 +63,8 @@ async function checkMetadata(page, canonical, type) {
     assert.ok(value?.trim());
     assert.equal(await content(`meta[name="twitter:${field}"]`), value);
   }
+  assert.equal(await page.title(), await content('meta[property="og:title"]'));
+  assert.equal(await content('meta[name="description"]'), await content('meta[property="og:description"]'));
   const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
   assert.equal(schemas.find(schema => schema['@type'] === type)?.url, canonical);
   return schemas;
@@ -159,13 +161,26 @@ try {
       const schemas = await checkMetadata(page, canonical, 'TechArticle');
       assert.equal(schemas.find(x => x['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, canonical);
       assert.equal(await page.locator('h1').count(), 1);
+      const alternate = 'https://kr0nsch.github.io/perenos-ios/' + (route.startsWith('en/') ? route.slice(3) : 'en/' + route);
+      const otherLang = route.startsWith('en/') ? 'ru' : 'en';
+      assert.equal(await page.locator('link[rel="alternate"][hreflang="' + otherLang + '"]').getAttribute('href'), alternate);
+      if (route.endsWith('restore/')) {
+        assert.equal(await page.locator('h2#reissues').isVisible(), true);
+        assert.equal(await page.locator('article a[href^="https://support.apple.com/"][href$="/102417"]').isVisible(), true);
+      }
       assert.ok(await page.locator('article img').evaluate(img => img.naturalWidth > 0));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         `Article overflow: ${route} at ${width}`);
     }
     await context.close();
   }
-  console.log('PASS static articles, metadata, sitemap, breadcrumbs and screenshots without JavaScript');
+  const sourceGuide = await fetch(PAGE + 'llms.txt');
+  assert.equal(sourceGuide.status, 200);
+  const links = await sourceGuide.text();
+  assert.ok(links.includes('](https://github.com/kr0nsch/perenos-ios)'));
+  assert.ok(links.includes('](https://github.com/kr0nsch/perenos-ios/releases/latest)'));
+  assert.ok(links.includes('](https://kr0nsch.github.io/perenos-ios/restore/#reissues)'));
+  console.log('PASS static articles, snippets, canonical links and public source guide');
 
   for (const [width, height] of [[320, 740], [375, 812], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
     for (const theme of ['light', 'dark']) {
@@ -284,6 +299,8 @@ try {
     const software = schemas.find(schema => schema['@type'] === 'SoftwareApplication');
     assert.equal(software.softwareVersion, VERSION);
     assert.equal(software.offers.price, '0');
+    assert.equal(software.sameAs, 'https://github.com/kr0nsch/perenos-ios');
+    assert.equal(await page.locator('.trust-strip a[href="' + software.sameAs + '"]').isVisible(), true);
     const faqSchema = schemas.find(schema => schema['@type'] === 'FAQPage');
     assert.equal(faqSchema.mainEntity.length, await page.locator('.faq-items details').count());
     const answers = await page.locator('.faq-items details p').allTextContents();

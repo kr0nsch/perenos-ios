@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/logo.png" width="72" alt="Логотип «Переноса» — программы переноса приложений на iPhone"></p>
-<h1 align="center">Перенос приложений на новый iPhone</h1>
-<p align="center">«Перенос» скачивает приложения с серверов Apple и устанавливает их на iPhone. Можно выбрать приложения со старого телефона, восстановить покупки или сохранить IPA на компьютере.</p>
+<h1 align="center">Перенос приложений с iPhone на iPhone</h1>
+<p align="center">«Перенос» скачивает приложения с серверов Apple на компьютер и устанавливает их на iPhone. Приложение, удалённое из российского App Store, можно восстановить, если вы скачивали его раньше с того же Apple Account и Apple ещё выдаёт пакет. Можно сохранить IPA или установить свой подписанный IPA с действующей лицензией.</p>
 <p align="center"><b>Windows и Linux (x64) · macOS 15+ (тестовые сборки)</b><br>Бесплатно, без джейлбрейка. Исходный код открыт.</p>
 
 <p align="center">
@@ -12,7 +12,7 @@
   <a href="README.en.md">English</a>
 </p>
 
-[Как вернуть приложение из App Store](https://kr0nsch.github.io/perenos-ios/restore/) · [Как сохранить и установить IPA](https://kr0nsch.github.io/perenos-ios/ipa/)
+[Восстановить приложение из покупок App Store](https://kr0nsch.github.io/perenos-ios/restore/) · [Сохранить или установить свой IPA](https://kr0nsch.github.io/perenos-ios/ipa/)
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><img src="https://img.shields.io/github/v/release/kr0nsch/perenos-ios?label=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F" alt="Последний релиз"></a>

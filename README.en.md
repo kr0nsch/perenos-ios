@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/logo.png" width="72" alt="Perenos logo — an iPhone app transfer tool"></p>
-<h1 align="center">Perenos: transfer apps to a new iPhone</h1>
-<p align="center">Select apps on your old iPhone, restore App Store purchases or save IPAs on your computer. Perenos downloads the packages from Apple and installs them on your iPhone.</p>
+<h1 align="center">Perenos: transfer apps from iPhone to iPhone</h1>
+<p align="center">Perenos downloads apps from Apple to your computer and installs them on your iPhone. You can restore an app removed from the Russian App Store if you downloaded it with the same Apple Account and Apple still offers the package. You can also save an IPA or install your own signed IPA with a valid license.</p>
 <p align="center"><b>Windows and Linux (x64) · macOS 15+ (test builds)</b><br>Free and open source. No jailbreak required.</p>
 
 <p align="center">
@@ -11,7 +11,7 @@
   <a href="README.md">Русский</a>
 </p>
 
-[Restore a missing App Store purchase](https://kr0nsch.github.io/perenos-ios/en/restore/) · [Save and install an IPA](https://kr0nsch.github.io/perenos-ios/en/ipa/)
+[Restore an app from your App Store purchases](https://kr0nsch.github.io/perenos-ios/en/restore/) · [Save an IPA or install your own](https://kr0nsch.github.io/perenos-ios/en/ipa/)
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><img src="https://img.shields.io/github/v/release/kr0nsch/perenos-ios?label=Release" alt="Latest release"></a>

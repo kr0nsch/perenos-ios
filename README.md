@@ -1,18 +1,18 @@
-<p align="center"><img src="assets/logo.png" width="72" alt="Логотип «Переноса» — программы переноса приложений на iPhone"></p>
-<h1 align="center">Перенос приложений с iPhone на iPhone</h1>
-<p align="center">«Перенос» скачивает приложения с серверов Apple на компьютер и устанавливает их на iPhone. Приложение, удалённое из российского App Store, можно восстановить, если вы скачивали его раньше с того же Apple Account и Apple ещё выдаёт пакет. Можно сохранить IPA или установить свой подписанный IPA с действующей лицензией.</p>
+<p align="center"><img src="assets/logo.png" width="72" alt="Логотип «Переноса»"></p>
+<h1 align="center">Перенос: восстановление приложений, которых больше нет в App Store</h1>
+<p align="center">Если приложение исчезло из российского App Store, «Перенос» может установить его на iPhone без старого телефона. Нужно, чтобы вы раньше скачивали его с того же Apple Account и Apple всё ещё разрешала загрузку этому аккаунту. Программа также переносит приложения между iPhone и сохраняет IPA.</p>
 <p align="center"><b>Windows и Linux (x64) · macOS 15+ (тестовые сборки)</b><br>Бесплатно, без джейлбрейка. Исходный код открыт.</p>
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Скачать «Перенос»</b></a> ·
-  <a href="https://kr0nsch.github.io/perenos-ios/guide/"><b>Инструкция на сайте</b></a> ·
+  <a href="https://kr0nsch.github.io/perenos-ios/restore/"><b>Как восстановить приложение</b></a> ·
   <a href="docs/GUIDE.md"><b>Инструкция на GitHub</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/"><b>Сайт проекта</b></a> ·
   <a href="https://www.donationalerts.com/r/kr0nsch"><b>Поддержать проект</b></a> ·
   <a href="README.en.md">English</a>
 </p>
 
-[Восстановить приложение из покупок App Store](https://kr0nsch.github.io/perenos-ios/restore/) · [Сохранить или установить свой IPA](https://kr0nsch.github.io/perenos-ios/ipa/)
+[Перенести приложения на новый iPhone](https://kr0nsch.github.io/perenos-ios/guide/#transfer) · [Сохранить или установить свой IPA](https://kr0nsch.github.io/perenos-ios/ipa/)
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><img src="https://img.shields.io/github/v/release/kr0nsch/perenos-ios?label=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F" alt="Последний релиз"></a>
@@ -33,7 +33,7 @@
 
 | Параметр | Значение |
 |---|---|
-| Назначение | Перенос приложений между iPhone, восстановление покупок, удалённых из российского App Store, библиотека IPA |
+| Назначение | Восстановление ранее загруженных приложений, которых больше нет в российском App Store; перенос приложений между iPhone; библиотека IPA |
 | Платформы | Windows 10 (2004+) и Windows 11 (x64); Linux (x64, `.deb` и `.tar.gz`); тестовые сборки macOS 15+ для Apple Silicon и Intel |
 | Цена | Бесплатно, без рекламы и подписок |
 | Лицензия | [MIT](LICENSE), открытый исходный код |

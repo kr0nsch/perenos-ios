@@ -1,8 +1,8 @@
 # Перенос (Perenos)
 
-> Free, open-source desktop utility for Windows and Linux, with test builds for macOS 15+. Perenos installs selected iPhone apps over USB and restores past purchases if Apple still allows the same Apple Account to download them.
+> Free, open-source desktop utility for Windows and Linux, with test builds for macOS 15+. Perenos restores apps no longer listed in the Russian App Store if they were previously acquired with the same Apple Account and Apple still serves them. The original iPhone is not required.
 
-«Перенос» — бесплатная программа для переноса приложений с айфона на айфон через компьютер. Если старого iPhone нет, можно проверить покупки Apple Account. Apple решает, разрешена ли загрузка. Программа не переносит переписку и данные приложений.
+«Перенос» помогает вернуть на iPhone приложения, которых больше нет в российском App Store. Приложение должно быть в покупках того же Apple Account, а Apple должна по-прежнему разрешать загрузку. Старый iPhone не нужен. Перенос между iPhone также доступен, но переписка и данные приложений не копируются.
 
 ## Репозиторий и загрузка
 

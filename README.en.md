@@ -1,17 +1,17 @@
-<p align="center"><img src="assets/logo.png" width="72" alt="Perenos logo — an iPhone app transfer tool"></p>
-<h1 align="center">Perenos: transfer apps from iPhone to iPhone</h1>
-<p align="center">Perenos downloads apps from Apple to your computer and installs them on your iPhone. You can restore an app removed from the Russian App Store if you downloaded it with the same Apple Account and Apple still offers the package. You can also save an IPA or install your own signed IPA with a valid license.</p>
+<p align="center"><img src="assets/logo.png" width="72" alt="Perenos logo"></p>
+<h1 align="center">Perenos: restore iPhone apps no longer listed in the App Store</h1>
+<p align="center">If an app is no longer listed in the Russian App Store, Perenos can restore it without your old iPhone. You must have downloaded the app with the same Apple Account, and Apple must still offer the download to that account. Perenos can also transfer apps between iPhones and save IPA files.</p>
 <p align="center"><b>Windows and Linux (x64) · macOS 15+ (test builds)</b><br>Free and open source. No jailbreak required.</p>
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Download Perenos</b></a> ·
-  <a href="https://kr0nsch.github.io/perenos-ios/guide/"><b>Beginner Guide (RU)</b></a> ·
+  <a href="https://kr0nsch.github.io/perenos-ios/en/restore/"><b>How to restore apps</b></a> ·
   <a href="https://kr0nsch.github.io/perenos-ios/en/"><b>Project website</b></a> ·
   <a href="https://www.donationalerts.com/r/kr0nsch"><b>Support the project</b></a> ·
   <a href="README.md">Русский</a>
 </p>
 
-[Restore an app from your App Store purchases](https://kr0nsch.github.io/perenos-ios/en/restore/) · [Save an IPA or install your own](https://kr0nsch.github.io/perenos-ios/en/ipa/)
+[Transfer apps to a new iPhone (RU guide)](https://kr0nsch.github.io/perenos-ios/guide/#transfer) · [Save an IPA or install your own](https://kr0nsch.github.io/perenos-ios/en/ipa/)
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><img src="https://img.shields.io/github/v/release/kr0nsch/perenos-ios?label=Release" alt="Latest release"></a>
@@ -32,7 +32,7 @@ A service may release several apps under different App Store IDs. Owning an olde
 
 | Item | Value |
 |---|---|
-| Purpose | Transfer apps between iPhones, restore purchases removed from the Russian App Store, keep an IPA library |
+| Purpose | Restore previously downloaded apps no longer listed in the Russian App Store; transfer apps between iPhones; keep an IPA library |
 | Platforms | Windows 10 (2004+) and Windows 11 (x64); Linux (x64, `.deb` and `.tar.gz`); macOS 15+ test builds for Apple Silicon and Intel |
 | Price | Free, no ads or subscriptions |
 | License | [MIT](LICENSE), open source |

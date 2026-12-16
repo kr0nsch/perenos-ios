@@ -2,7 +2,7 @@
 
 В README, [инструкции для новичков](GUIDE.md) и на сайте используются **реальные кадры текущего Avalonia-интерфейса** — как с подключённого iPhone (см. «Реальные скриншоты»), так и из изолированного деморежима. В деморежиме устройства и аккаунт вымышлены, а в списках показаны реальные названия российских приложений. Кадры показывают логику сценариев, а не скорость или совместимость с настоящими устройствами.
 
-## Правила
+## Правила съёмки в деморежиме
 
 - Не входите в настоящий Apple Account и не подключайте iPhone для съёмки.
 - Не помещайте в кадр пароли, настоящую почту, полные UDID, личные IPA или системные
@@ -17,7 +17,7 @@
 Сначала соберите Release на Windows:
 
 ```powershell
-dotnet build src/Perenos/Perenos.csproj -c Release
+dotnet build src/Perenos/Perenos.csproj -c Release -r win-x64
 ```
 
 Затем используйте [`build/Demo-Check.ps1`](../build/Demo-Check.ps1). Он запускает
@@ -42,31 +42,47 @@ dotnet build src/Perenos/Perenos.csproj -c Release
 ./build/Demo-Check.ps1 -Mode Full -Language en-US -Theme Light -Width 820 -Height 640
 ```
 
-Допустимые языки: `ru-RU`, `en-US`; темы: `Light`, `Dark`. Для четырёх сопоставимых серий
-выполните `-Mode Full` на `ru-RU/Light`, `ru-RU/Dark`, `en-US/Light`, `en-US/Dark`.
-Тесты запускайте последовательно: несколько независимых UI Automation-прогонов на одном
-рабочем столе могут мешать друг другу.
-
-Файлы попадают в `artifacts/avalonia-review` (или выбранный `-OutDir` внутри `artifacts`;
-путь может быть относительным или абсолютным). Для сайта нужны `apps`, `restore`, `saved` на обоих
-языках и в обеих темах. Полный сценарий также сохраняет контрольные кадры `devices`, `target`,
-`apps-all`, `install-sign-in`, `install-options`, `installing`, `restore-all`, `restore-sorted`,
-`restore-install`, `restore-done`, `save-apps`, `save-ready` и `library`: они нужны для проверки
-компоновки и точных временных меток. После визуальной проверки обновите существующие снимки
-в `docs/screenshots/avalonia`:
+По умолчанию скрипт пишет кадры прямо в `artifacts/avalonia-review`.
+Для четырёх серий задайте отдельный `-OutDir` для каждой комбинации языка и темы.
+Запускайте их последовательно, чтобы сценарии UI Automation не мешали друг другу.
+Для нового прогона используйте пустые папки.
 
 ```powershell
-New-Item -ItemType Directory -Force docs/screenshots/avalonia
-foreach ($variant in 'ru-light', 'ru-dark', 'en-light', 'en-dark') {
-  $source = "artifacts/avalonia-review/$variant"
-  Copy-Item "$source/start-*.png", "$source/apps-*.png", "$source/install-*.png",
-    "$source/restore-*.png", "$source/saved-*.png" -Destination docs/screenshots/avalonia
+foreach ($language in 'ru-RU', 'en-US') {
+  foreach ($theme in 'Light', 'Dark') {
+    $variant = $language.Substring(0, 2) + '-' + $theme.ToLowerInvariant()
+    ./build/Demo-Check.ps1 -Mode Full -Language $language -Theme $theme `
+      -OutDir "artifacts/avalonia-review/$variant"
+  }
 }
-Copy-Item artifacts/avalonia-review/settings/*.png -Destination docs/screenshots/avalonia
+./build/Demo-Check.ps1 -Mode Settings -Language ru-RU -Theme Light `
+  -OutDir artifacts/avalonia-review/settings
 ```
 
-Это заменяет только сгенерированные кадры с теми же именами. Сборка сайта не принимает
-отсутствующие файлы. `start-*` и `install-*` можно дополнительно использовать в документации.
+Проверьте размер окна, выделение, подписи и отсутствие личных данных.
+После успешной проверки скопируйте только известные кадры. Команды ниже
+не затронут диагностические снимки `failure-*` и не подменят кадры библиотеки
+из полного прогона снимками из режима `Settings`.
+
+```powershell
+$frames = 'start', 'devices', 'apps-all', 'apps', 'target', 'install-sign-in',
+  'install-options', 'installing', 'install', 'restore-all', 'restore-sorted',
+  'restore', 'restore-install', 'restore-done', 'library', 'save-apps', 'save-ready', 'saved'
+foreach ($language in 'ru-RU', 'en-US') {
+  foreach ($theme in 'Light', 'Dark') {
+    $variant = $language.Substring(0, 2) + '-' + $theme.ToLowerInvariant()
+    foreach ($frame in $frames) {
+      $name = "$frame-$language-$theme.png"
+      Copy-Item "artifacts/avalonia-review/$variant/$name" docs/screenshots/avalonia/ -ErrorAction Stop
+    }
+  }
+}
+Copy-Item artifacts/avalonia-review/settings/settings-ru-RU-Dark.png docs/screenshots/avalonia/
+```
+
+Режим `Settings` запускается только с `-Language ru-RU`, сам включает тёмную тему
+и снимает `settings-ru-RU-Dark.png`. Светлый снимок настроек для инструкции
+нужно сделать отдельно в деморежиме.
 
 ## Демоданные
 
@@ -87,16 +103,22 @@ Copy-Item artifacts/avalonia-review/settings/*.png -Destination docs/screenshots
 
 `Demo-Check.ps1 -ProcessId` может управлять уже запущенным демо: он проверяет путь к
 исполняемому файлу, флаг деморежима и portable-маркер. Чужой процесс при этом не закрывается.
-Запускайте запись и сценарий с одним PID, а после сценария остановите запись файлом `stop`:
+Запускайте запись и сценарий с одним PID. В примере чистая portable-сборка
+распакована в `artifacts/demo/Perenos`, рядом с исполняемым файлом есть
+`portable.txt`. Укажите свою папку, если она отличается. Для записи нужна
+новая или пустая папка внутри `artifacts`.
 
 ```powershell
 $env:PERENOS_LANGUAGE = 'ru-RU'
 $env:PERENOS_THEME = 'Light'
-$demo = Start-Process <путь-к-portable-Perenos.exe> -ArgumentList '--demo' -PassThru
+$exe = (Resolve-Path ./artifacts/demo/Perenos/Perenos.exe).Path
+if (-not (Test-Path (Join-Path (Split-Path $exe) 'portable.txt'))) { throw 'Нужна portable-копия.' }
+$demo = Start-Process $exe -ArgumentList '--demo' -PassThru
+$demoId = $demo.Id
 $recorder = (Resolve-Path ./build/Record-DemoWindow.ps1).Path
 $recordDir = 'artifacts/recordings-1.12.0/ru-light/demo'
 $recordJob = Start-Job {
-  & $using:recorder -ProcessId $using:demo.Id -OutDir $using:recordDir -IntervalMs 90 -MaxSeconds 240
+  & $using:recorder -ProcessId $using:demoId -OutDir $using:recordDir -IntervalMs 90 -MaxSeconds 240
 }
 $deadline = [DateTime]::UtcNow.AddSeconds(20)
 while (-not (Test-Path "$recordDir/f00000.png")) {
@@ -107,7 +129,7 @@ while (-not (Test-Path "$recordDir/f00000.png")) {
   Start-Sleep -Milliseconds 200
 }
 ./build/Demo-Check.ps1 -Mode Full -Language ru-RU -Theme Light `
-  -ProcessId $demo.Id -ExePath <путь-к-portable-Perenos.exe> -OutDir artifacts/shots-1.12.0/ru-light
+  -ProcessId $demoId -ExePath $exe -OutDir artifacts/shots-1.12.0/ru-light
 New-Item -ItemType File -Path "$recordDir/stop" -Force
 Wait-Job $recordJob -Timeout 30
 Receive-Job $recordJob
@@ -121,7 +143,7 @@ Remove-Job $recordJob
 
 ## Сборка GIF и видео
 
-Сначала создайте временные шкалы по меткам снимков `Demo-Check`, затем соберите GIF только
+Для сборки нужны Python 3 с Pillow и FFmpeg. Сначала создайте временные шкалы по меткам снимков `Demo-Check`, затем соберите GIF только
 из записанных кадров. Выбор целевого iPhone, готовность, установка и завершение привязаны к
 фактическим состояниям интерфейса, а не к предполагаемой длительности операций. Версия берётся
 из `Directory.Build.props`.
@@ -131,7 +153,7 @@ python build/New-DemoTimeline.py --recordings-dir artifacts/recordings-1.12.0 --
 python build/generate-demo-media.py --recordings-dir artifacts/recordings-1.12.0 --languages ru en --themes light dark --flows demo restore save --width 960 --fps 8
 ```
 
-Для обработки только одной серии исходников добавьте `--variants ru-light` (или `en-light`).
+Для одной серии добавьте `--variants ru-light` в команду `New-DemoTimeline.py`. В команде `generate-demo-media.py` вместо обеих пар языков и тем укажите `--languages ru --themes light`.
 Существующие временные шкалы и папки `restore`/`save` не перезаписываются: для новой сборки
 используйте новый каталог записи. Для сайта нужны все 12 GIF из команды выше.
 
@@ -154,7 +176,7 @@ GIF и MP4 в публикуемые assets и не принимает отсу�
 
 ## Реальные скриншоты
 
-Помимо демокадров, в README, [инструкции для новичков](GUIDE.md) и на сайте публикуются снимки интерфейса с **настоящего iPhone владельца проекта** (с его согласия): главный экран, список переноса с популярными приложениями, недоступными в российском App Store (Авито, Binance, Вкусняшка, CapCut, VK, VK Видео, VK Музыка, Почта Mail, Instagram, Threads, ChatGPT), иконками, размерами и кнопкой выбора версии. Они лежат в `docs/screenshots/real`:
+В [docs/screenshots/real](screenshots/real) хранятся снимки «Переноса» с подключённым iPhone владельца проекта. Это примеры интерфейса, а не список приложений, которые сейчас можно восстановить.
 
 - `real-apps-<lang>-<Theme>.png` (`940×731` для `ru-RU`, `940×751` для `en-US`) — список переноса с сортировкой по размеру (Авито, Binance, Вкусняшка, CapCut), копируются сборкой сайта в `assets/real-apps*`;
 - `real-start-ru-RU-<Theme>.png` (`940×780`), `real-search-vk-ru-RU-Light.png`, `real-search-instagram-ru-RU-Light.png` и `real-search-chatgpt-ru-RU-Light.png` (`940×731`) — используются в README и `docs/GUIDE.md`.

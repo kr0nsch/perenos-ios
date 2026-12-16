@@ -39,17 +39,9 @@
   };
   let selected = 'now';
   let explicitTheme;
-  let motionEnabled = !motionPreference.matches;
-  let motionTouched = false;
+  let motionEnabled = false;
   try { explicitTheme = localStorage.getItem('perenos-site-theme'); } catch { /* Storage is optional. */ }
   if (explicitTheme !== 'light' && explicitTheme !== 'dark') explicitTheme = null;
-  try {
-    const savedMotion = localStorage.getItem('perenos-site-motion');
-    if (savedMotion === 'true' || savedMotion === 'false') {
-      motionEnabled = savedMotion === 'true';
-      motionTouched = true;
-    }
-  } catch { /* Motion follows the system when storage is unavailable. */ }
   const activeTheme = () => explicitTheme || (systemTheme.matches ? 'dark' : 'light');
   const onMediaChange = (query, listener) => {
     if (typeof query.addEventListener === 'function') query.addEventListener('change', listener);
@@ -82,22 +74,25 @@
   function updateMotion() {
     if (!demoAnimation || !demoPicture || !motionToggle || !motionIcon) return;
     const animate = motionEnabled;
-    root.dataset.motion = animate ? 'on' : 'off';
     const scenario = scenarios[selected];
-    demoAnimation.hidden = !animate;
-    demoPicture.hidden = animate;
     motionToggle.setAttribute('aria-pressed', String(animate));
     motionToggle.querySelector('span').textContent = animate
       ? (english ? 'Hide animation' : 'Скрыть анимацию')
       : (english ? 'Enable animation' : 'Включить анимацию');
     motionIcon.setAttribute('href', animate ? '#pause' : '#play');
     demoAnimation.alt = scenario.animationAlt;
+    let ready = false;
     if (animate) {
       const src = `${assetPrefix}assets/${scenario.animation}${english ? '-en' : ''}${activeTheme() === 'dark' ? '-dark' : ''}.gif`;
       if (demoAnimation.getAttribute('src') !== src) demoAnimation.src = src;
+      ready = demoAnimation.complete && demoAnimation.naturalWidth > 0
+        && demoAnimation.currentSrc === new URL(src, document.baseURI).href;
     } else {
       demoAnimation.removeAttribute('src');
     }
+    demoAnimation.hidden = !ready;
+    demoPicture.hidden = ready;
+    root.dataset.motion = ready ? 'on' : 'off';
   }
 
   function selectScenario(tab, moveFocus = false) {
@@ -138,18 +133,17 @@
   if (motionToggle) {
     motionToggle.addEventListener('click', () => {
       motionEnabled = !motionEnabled;
-      motionTouched = true;
-      try { localStorage.setItem('perenos-site-motion', String(motionEnabled)); } catch { /* The selection still works. */ }
       updateMotion();
     });
   }
   onMediaChange(motionPreference, () => {
-    if (!motionTouched) {
-      motionEnabled = !motionPreference.matches;
+    if (motionPreference.matches) {
+      motionEnabled = false;
       updateMotion();
     }
   });
   if (demoAnimation) {
+    demoAnimation.addEventListener('load', updateMotion);
     demoAnimation.addEventListener('error', () => {
       motionEnabled = false;
       updateMotion();
@@ -209,10 +203,10 @@
           const size = Number(asset.size);
           const megabytes = Math.round(size / 1048576);
           const sizeText = Number.isFinite(size) && size > 0
-            ? `, ${new Intl.NumberFormat(english ? 'en-US' : 'ru-RU').format(megabytes)}\u00A0MB`
+            ? `, ${new Intl.NumberFormat(english ? 'en-US' : 'ru-RU').format(megabytes)}\u00A0${english ? 'MB' : 'МБ'}`
             : '';
           link.querySelector('[data-status]').textContent = testPackage
-            ? (english ? `Test DMG, not notarized${sizeText}` : `Тестовая DMG, без нотаризации${sizeText}`)
+            ? (english ? `macOS 15+ · Test DMG, not notarized${sizeText}` : `macOS 15+ · Тестовая DMG, без нотаризации${sizeText}`)
             : `macOS 15+, DMG${sizeText}`;
         }
       }

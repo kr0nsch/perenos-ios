@@ -38,21 +38,26 @@ reproduce it. You should get a reply within a week.
 - The bundled ipatool binary is built from an upstream snapshot pinned by full commit and
   SHA-256 (`build/ipatool.json`) with a fixed Go toolchain. Local patches listed in the same
   manifest are checksum-verified and applied before building. macOS and Linux require native CGO.
-- Release files are built by GitHub Actions from the tagged commit and carry Sigstore build
-  provenance: `gh attestation verify <file> -R kr0nsch/perenos-ios`.
+- [Release 1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) lists SHA-256 checksums for all six packages.
+  Sigstore attestations cover the Windows and macOS packages in this release, not the Linux packages.
+  Example for the Windows installer: `gh attestation verify Perenos-1.12.0-setup-x64.exe -R kr0nsch/perenos-ios`.
 - The built-in auto-updater only installs packages whose SHA-256 matches the release
   `SHA256SUMS.txt` fetched over HTTPS from the same GitHub release; a mismatch aborts the
   update. It never runs while a transfer is in progress and can be disabled in Settings.
 - Windows Authenticode signing turns on when `WINDOWS_SIGNING_CERT` (base64 .pfx) and
   `WINDOWS_SIGNING_CERT_PASSWORD` are configured. Provenance is not an Authenticode
   publisher signature.
-- Public macOS packages require a Developer ID Application certificate and Apple
+- Stable macOS packages require a Developer ID Application certificate and Apple
   notarization. The temporary CI keychain is not uploaded as an artifact. Ad-hoc packages
   from CI are for development checks only, not a substitute for notarized releases.
 
-Windows stores application data in `%LOCALAPPDATA%\Perenos`; macOS uses
+Portable Windows and Linux builds use `Data` next to the executable and save IPAs
+in `Data/Downloads` by default. Keep the entire folder private: in addition to
+packages and logs, `settings.json` can contain account email addresses and local paths.
+
+For non-portable builds, Windows stores application data in `%LOCALAPPDATA%\Perenos`; macOS uses
 `~/Library/Application Support/Perenos`; Linux uses `$XDG_DATA_HOME/Perenos` (typically
 `~/.local/share/Perenos`). The default saved-app folder is `Downloads/Perenos` (respecting
-`XDG_DOWNLOAD_DIR` from `~/.config/user-dirs.dirs` on Linux). Existing Windows settings, sessions,
+`XDG_DOWNLOAD_DIR` from `$XDG_CONFIG_HOME/user-dirs.dirs`, normally `~/.config/user-dirs.dirs`, on Linux). Existing Windows settings, sessions,
 pair records and saved apps migrate automatically from earlier versions without overwriting newer
 files or moving custom download folders. The old DPAPI encryption contract is preserved.

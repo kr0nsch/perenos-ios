@@ -63,9 +63,18 @@ async function checkMetadata(page, canonical, type) {
     assert.ok(value?.trim());
     assert.equal(await content(`meta[name="twitter:${field}"]`), value);
   }
+  assert.equal(await page.title(), await content('meta[property="og:title"]'));
+  assert.equal(await content('meta[name="description"]'), await content('meta[property="og:description"]'));
   const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
   assert.equal(schemas.find(schema => schema['@type'] === type)?.url, canonical);
   return schemas;
+}
+
+async function checkStillDemo(page) {
+  assert.equal(await page.locator('#motion-toggle').getAttribute('aria-pressed'), 'false');
+  assert.equal(await page.locator('#demo-image').isVisible(), true);
+  assert.equal(await page.locator('#demo-animation').isVisible(), false);
+  assert.equal(await page.locator('#demo-animation').getAttribute('src'), null);
 }
 
 async function checkLayout(page, width, theme) {
@@ -80,24 +89,7 @@ async function checkLayout(page, width, theme) {
   assert.ok(await page.locator('.demo-toolbar').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
     `Toolbar cropped at ${width}px`);
   await page.locator('#demo-image').evaluate(img => img.decode());
-  const reducedMotion = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if (reducedMotion) {
-    assert.equal(await page.locator('#demo-image').isVisible(), true);
-    assert.equal(await page.locator('#demo-animation').isVisible(), false);
-  } else {
-    await page.locator('#motion-toggle').click();
-    assert.equal(await page.locator('#demo-image').isVisible(), true);
-    assert.equal(await page.locator('#demo-animation').isVisible(), false);
-    await page.locator('#motion-toggle').click();
-    await page.waitForFunction(() => {
-      const image = document.querySelector('#demo-animation');
-      return image.complete && image.naturalWidth > 0;
-    });
-    assert.equal(await page.locator('#demo-animation').isVisible(), true);
-    assert.equal(await page.locator('#demo-image').isVisible(), false);
-    const animationUrl = await page.locator('#demo-animation').getAttribute('src');
-    assert.equal(animationUrl.endsWith('-dark.gif'), theme === 'dark', `Unexpected animation theme: ${animationUrl}`);
-  }
+  await checkStillDemo(page);
   assert.equal(await page.locator('#full-video').evaluate(video => video.autoplay), false);
   assert.equal(await page.locator('#full-video').getAttribute('preload'), 'none');
   assert.equal(await page.locator('#full-video').evaluate(video => video.paused), true);
@@ -133,6 +125,10 @@ try {
     for (const route of ['', 'en/', 'guide/']) {
       await page.goto(PAGE + route, { waitUntil: 'domcontentloaded' });
       await page.evaluate(() => document.fonts.ready);
+      for (const brand of await page.locator('.brand:visible').all()) {
+        assert.ok(await brand.evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+          'Brand overlaps navigation: ' + route + ' at ' + width);
+      }
       const menu = page.locator('.mobile-menu');
       assert.equal(await menu.isVisible(), width <= 1100);
       if (width <= 1100) {
@@ -165,13 +161,26 @@ try {
       const schemas = await checkMetadata(page, canonical, 'TechArticle');
       assert.equal(schemas.find(x => x['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, canonical);
       assert.equal(await page.locator('h1').count(), 1);
+      const alternate = 'https://kr0nsch.github.io/perenos-ios/' + (route.startsWith('en/') ? route.slice(3) : 'en/' + route);
+      const otherLang = route.startsWith('en/') ? 'ru' : 'en';
+      assert.equal(await page.locator('link[rel="alternate"][hreflang="' + otherLang + '"]').getAttribute('href'), alternate);
+      if (route.endsWith('restore/')) {
+        assert.equal(await page.locator('h2#reissues').isVisible(), true);
+        assert.equal(await page.locator('article a[href^="https://support.apple.com/"][href$="/102417"]').isVisible(), true);
+      }
       assert.ok(await page.locator('article img').evaluate(img => img.naturalWidth > 0));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         `Article overflow: ${route} at ${width}`);
     }
     await context.close();
   }
-  console.log('PASS static articles, metadata, sitemap, breadcrumbs and screenshots without JavaScript');
+  const sourceGuide = await fetch(PAGE + 'llms.txt');
+  assert.equal(sourceGuide.status, 200);
+  const links = await sourceGuide.text();
+  assert.ok(links.includes('](https://github.com/kr0nsch/perenos-ios)'));
+  assert.ok(links.includes('](https://github.com/kr0nsch/perenos-ios/releases/latest)'));
+  assert.ok(links.includes('](https://kr0nsch.github.io/perenos-ios/restore/#reissues)'));
+  console.log('PASS static articles, snippets, canonical links and public source guide');
 
   for (const [width, height] of [[320, 740], [375, 812], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
     for (const theme of ['light', 'dark']) {
@@ -212,7 +221,7 @@ try {
       await page.locator('#theme-toggle').click();
       const toggled = theme === 'light' ? 'dark' : 'light';
       assert.ok((await page.locator('#demo-image').getAttribute('src')).endsWith(`saved-${toggled}.png`));
-      assert.equal(await page.locator('#demo-animation').getAttribute('src'), toggled === 'dark' ? 'assets/save-dark.gif' : 'assets/save.gif');
+      await checkStillDemo(page);
       await page.reload({ waitUntil: 'domcontentloaded' });
       await checkLayout(page, width, toggled);
       assert.equal(await page.evaluate(() => localStorage.getItem('perenos-site-theme')), toggled);
@@ -290,8 +299,12 @@ try {
     const software = schemas.find(schema => schema['@type'] === 'SoftwareApplication');
     assert.equal(software.softwareVersion, VERSION);
     assert.equal(software.offers.price, '0');
+    assert.equal(software.sameAs, 'https://github.com/kr0nsch/perenos-ios');
+    assert.equal(await page.locator('.trust-strip a[href="' + software.sameAs + '"]').isVisible(), true);
     const faqSchema = schemas.find(schema => schema['@type'] === 'FAQPage');
     assert.equal(faqSchema.mainEntity.length, await page.locator('.faq-items details').count());
+    const answers = await page.locator('.faq-items details p').allTextContents();
+    assert.deepEqual(faqSchema.mainEntity.map(question => question.acceptedAnswer.text), answers);
     const names = await page.locator('.faq-items summary').allTextContents();
     assert.deepEqual(faqSchema.mainEntity.map(question => question.name), names.map(name => name.replace(/\+$/, '').trim()));
     assert.ok((await (await fetch(`${PAGE}sitemap.xml`)).text()).includes('https://kr0nsch.github.io/perenos-ios/guide/</loc>'));
@@ -313,7 +326,7 @@ try {
     assert.equal(await page.locator('#demo-animation').isVisible(), false);
     await page.locator('#motion-toggle').click();
     assert.equal(await page.locator('#motion-toggle').getAttribute('aria-pressed'), 'true');
-    await page.locator('#demo-animation').evaluate(img => img.decode());
+    await page.locator('#demo-animation').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#demo-animation').isVisible(), true);
     await page.locator('#motion-toggle').click();
     assert.equal(await page.locator('#motion-toggle').getAttribute('aria-pressed'), 'false');
@@ -323,27 +336,65 @@ try {
     console.log(`PASS reduced-motion ${theme}`);
   }
 
-  {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
+  for (const [route, gif] of [['', 'demo.gif'], ['en/', 'demo-en.gif']]) {
+    const english = route === 'en/';
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light' });
+    // A saved setting from older versions must not trigger a GIF request on load.
+    await context.addInitScript(() => window.localStorage.setItem('perenos-site-motion', 'true'));
     const page = await context.newPage();
-    await page.goto(PAGE);
-    await page.waitForFunction(() => document.querySelector('#demo-animation')?.getAttribute('src')?.endsWith('demo.gif'));
+    const mediaRequests = [];
+    page.on('request', request => {
+      if (/\.(gif|mp4)$/.test(request.url())) mediaRequests.push(request.url());
+    });
+    let unblockGif;
+    const gifCanLoad = new Promise(resolve => { unblockGif = resolve; });
+    await page.route('**/assets/' + gif, async route => {
+      await gifCanLoad;
+      await route.continue();
+    });
+    await page.goto(PAGE + route);
+    await checkStillDemo(page);
+    const toggle = page.locator('#motion-toggle');
+    assert.equal((await toggle.textContent()).trim(), english ? 'Enable animation' : 'Включить анимацию');
+    await page.locator('.full-demo summary').click();
+    assert.equal(await page.locator('#full-video').evaluate(video => !video.autoplay && video.paused), true);
+    assert.deepEqual(mediaRequests, []);
+    const request = page.waitForRequest('**/assets/' + gif);
+    await toggle.press('Enter');
+    await request;
+    assert.equal(await page.locator('#demo-image').isVisible(), true, 'Keep the PNG visible while the GIF loads');
+    assert.equal(await page.locator('#demo-animation').isVisible(), false);
+    unblockGif();
+    await page.locator('#demo-animation').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#demo-image').isVisible(), false);
+    assert.equal((await toggle.textContent()).trim(), english ? 'Hide animation' : 'Скрыть анимацию');
+
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'
-      && document.querySelector('#demo-animation')?.getAttribute('src')?.endsWith('demo-dark.gif'));
+    await page.waitForFunction(name => document.documentElement.dataset.theme === 'dark'
+      && document.querySelector('#demo-animation')?.currentSrc.endsWith(name)
+      && !document.querySelector('#demo-animation').hidden, gif.replace('.gif', '-dark.gif'));
     const browserColor = await page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]').getAttribute('content');
     assert.equal(browserColor, '#0b0b0c');
+    await page.locator('#tab-now').press('ArrowRight');
+    await page.waitForFunction(name => document.querySelector('#demo-animation')?.currentSrc.endsWith(name)
+      && !document.querySelector('#demo-animation').hidden, english ? '/restore-en-dark.gif' : '/restore-dark.gif');
+
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForFunction(() => document.querySelector('#motion-toggle').getAttribute('aria-pressed') === 'false'
-      && !document.querySelector('#demo-picture').hidden);
-    assert.equal(await page.locator('#motion-toggle').getAttribute('aria-pressed'), 'false');
-    assert.equal(await page.locator('#demo-image').isVisible(), true);
+    await page.waitForFunction(() => document.querySelector('#motion-toggle').getAttribute('aria-pressed') === 'false');
+    await checkStillDemo(page);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.waitForFunction(() => document.querySelector('#motion-toggle').getAttribute('aria-pressed') === 'true'
-      && document.querySelector('#demo-animation')?.getAttribute('src')?.endsWith('demo-dark.gif'));
-    assert.equal(await page.locator('#motion-toggle').getAttribute('aria-pressed'), 'true');
+    await checkStillDemo(page);
+    mediaRequests.length = 0;
+    await page.reload();
+    await checkStillDemo(page);
+    assert.deepEqual(mediaRequests, []);
+    if (!english) {
+      const screenshot = resolve(screenshots, 'mobile-static-first-screen.png');
+      await page.screenshot({ path: screenshot });
+      report.screenshots.push('artifacts/site-check/mobile-static-first-screen.png');
+    }
     await context.close();
-    console.log('PASS live system theme and motion preferences');
+    console.log('PASS animation on request, static fallback, live system preferences and reload (' + (english ? 'en' : 'ru') + ')');
   }
 
   for (const [width, height] of [[390, 844], [1440, 900]]) {

@@ -6543,6 +6543,27 @@
       "appStoreUrl": "https://apps.apple.com/app/id6756115455"
     },
     {
+      "appId": 6756964185,
+      "bundleId": "com.ma.readloopmain",
+      "name": "Газпромбанк (ReadLoop)",
+      "family": "Газпромбанк",
+      "alias": "ReadLoop",
+      "category": "Банки",
+      "ecosystem": "gazprombank",
+      "origin": "russian",
+      "developer": "Max Abdulllllin",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "1.3",
+      "minimumOSVersion": "16.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/readloop-focused-reading/id6756964185",
+      "appStoreName": "ReadLoop - Focused Reading",
+      "appStoreCategory": "Education",
+      "sizeBytes": 167046144,
+      "metadataChecked": "2026-12-17"
+    },
+    {
       "appId": 6742747677,
       "bundleId": null,
       "name": "Газпромбанк (Sphere Browser)",
@@ -15312,8 +15333,8 @@
     }
   ],
   "summary": {
-    "candidates": 895,
-    "currentlyListedInRussia": 259,
+    "candidates": 896,
+    "currentlyListedInRussia": 260,
     "notListedInRussia": 636
   },
   "license": "GPL-3.0"

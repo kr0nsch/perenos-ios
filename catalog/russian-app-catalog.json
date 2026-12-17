@@ -15351,11 +15351,32 @@
       "appStoreCategory": "Shopping",
       "sizeBytes": 51113984,
       "metadataChecked": "2026-12-17"
+    },
+    {
+      "appId": 6841326341,
+      "bundleId": "ru.cloud.storage",
+      "name": "RusClouder",
+      "family": "RusClouder",
+      "alias": null,
+      "category": "Сервисы",
+      "ecosystem": "other",
+      "origin": "russian",
+      "developer": "ilya smolnikov",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "1.0",
+      "minimumOSVersion": "15.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6841326341",
+      "appStoreName": "RusClouder",
+      "appStoreCategory": "Photo & Video",
+      "sizeBytes": 29926400,
+      "metadataChecked": "2026-12-18"
     }
   ],
   "summary": {
-    "candidates": 897,
-    "currentlyListedInRussia": 261,
+    "candidates": 898,
+    "currentlyListedInRussia": 262,
     "notListedInRussia": 636
   },
   "license": "GPL-3.0"

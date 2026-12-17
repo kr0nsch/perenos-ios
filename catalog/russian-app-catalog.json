@@ -15330,11 +15330,32 @@
       "appStoreCategory": "Productivity",
       "sizeBytes": 341324800,
       "metadataChecked": "2026-12-14"
+    },
+    {
+      "appId": 6836241182,
+      "bundleId": "ru.telodvigeniya.shop",
+      "name": "Телодвижения",
+      "family": "Телодвижения",
+      "alias": null,
+      "category": "Сервисы",
+      "ecosystem": "other",
+      "origin": "russian",
+      "developer": "Shanghai Tong'en Trading Co., Ltd",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "1.0.4",
+      "minimumOSVersion": "16.4",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6836241182",
+      "appStoreName": "Телодвижения",
+      "appStoreCategory": "Shopping",
+      "sizeBytes": 51113984,
+      "metadataChecked": "2026-12-17"
     }
   ],
   "summary": {
-    "candidates": 896,
-    "currentlyListedInRussia": 260,
+    "candidates": 897,
+    "currentlyListedInRussia": 261,
     "notListedInRussia": 636
   },
   "license": "GPL-3.0"

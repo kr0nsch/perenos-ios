@@ -1,53 +1,60 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { chromium } from 'playwright';
+import { preview } from 'vite';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const VERSION = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')).version;
-const PORT = 7100;
-const ORIGIN = `http://127.0.0.1:${PORT}`;
-const PAGE = `${ORIGIN}/perenos-ios/`;
+const BASE = '/perenos-ios/';
+const LATEST_RELEASE = 'https://api.github.com/repos/kr0nsch/perenos-ios/releases/latest';
 const screenshots = resolve(ROOT, 'artifacts/site-check');
 mkdirSync(screenshots, { recursive: true });
-const report = { pages: [PAGE, `${PAGE}guide/`, `${PAGE}en/`], viewports: [], noJs: [], screenshots: [] };
+const report = { pages: [], viewports: [], noJs: [], screenshots: [] };
 let server;
-let serverOutput = '';
 let browser;
 
-function startServer() {
-  // Serve the exact Pages output under the repository prefix, without SPA fallbacks.
+async function startServer() {
   const python = process.platform === 'win32' ? 'python' : 'python3';
-  const directory = resolve(ROOT, 'artifacts/site-test');
-  const build = spawnSync(python, ['site/build.py', '--output', resolve(directory, 'perenos-ios')], { cwd: ROOT, encoding: 'utf8' });
+  const directory = resolve(ROOT, 'artifacts/site-test/perenos-ios');
+  const build = spawnSync(python, ['site/build.py', '--output', directory], { cwd: ROOT, encoding: 'utf8' });
   if (build.error) throw build.error;
   if (build.status !== 0) throw new Error(build.stdout + build.stderr);
-  const args = ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', directory];
-  server = spawn(python, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
-  server.stdout.on('data', chunk => { serverOutput += chunk; });
-  server.stderr.on('data', chunk => { serverOutput += chunk; });
+  // Serve the Pages output without an SPA fallback. Let the OS choose a free port.
+  return preview({
+    configFile: false,
+    base: BASE,
+    appType: 'mpa',
+    build: { outDir: directory },
+    preview: { host: '127.0.0.1', port: 0 },
+  });
 }
 
-function stopServer() {
-  if (!server?.pid) return;
-  if (process.platform === 'win32') {
-    const result = spawnSync('taskkill', ['/pid', String(server.pid), '/t', '/f'], { encoding: 'utf8' });
-    if (result.status !== 0 && !`${result.stdout}${result.stderr}`.includes('not found')) console.error(`${result.stdout}${result.stderr}`.trim());
-  } else {
-    try { process.kill(-server.pid, 'SIGTERM'); } catch { /* Already stopped. */ }
-  }
+async function newContext(options) {
+  const context = await browser.newContext(options);
+  // UI tests must not depend on the live releases API. A page route can supply test assets.
+  await context.route(LATEST_RELEASE, route => route.fulfill({ json: {} }));
+  return context;
 }
 
-async function waitForServer() {
-  const deadline = Date.now() + 30000;
-  while (Date.now() < deadline) {
-    if (server.exitCode !== null) throw new Error(`Preview server exited:\n${serverOutput}`);
-    // A readiness check needs no body. Leaving a GET unread can stall Node's HTTP parser.
-    try { if ((await fetch(PAGE, { method: 'HEAD' })).ok) return; } catch { /* Server is starting. */ }
-    await new Promise(resolve => setTimeout(resolve, 200));
-  }
-  throw new Error(`Preview server did not start:\n${serverOutput}`);
+function trackBrowserErrors(page) {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() !== 'error') return;
+    const { url, lineNumber } = message.location();
+    errors.push(url ? `${url}:${lineNumber + 1}: ${message.text()}` : message.text());
+  });
+  page.on('requestfailed', request => {
+    // Switching themes can intentionally cancel an in-flight image request.
+    const reason = request.failure()?.errorText;
+    if (reason !== 'net::ERR_ABORTED') errors.push(`${request.method()} ${request.url()}: ${reason}`);
+  });
+  page.on('response', response => {
+    if (response.status() >= 400) errors.push(`HTTP ${response.status()} ${response.url()}`);
+  });
+  return errors;
 }
 
 async function checkMetadata(page, canonical, type) {
@@ -109,8 +116,10 @@ async function capture(page, name, selector) {
 }
 
 try {
-  startServer();
-  await waitForServer();
+  server = await startServer();
+  const PAGE = `http://127.0.0.1:${server.httpServer.address().port}${BASE}`;
+  report.pages = [PAGE, `${PAGE}guide/`, `${PAGE}en/`];
+  assert.equal((await fetch(`${PAGE}missing-test-page/`, { method: 'HEAD' })).status, 404);
   const executablePath = process.env.PERENOS_BROWSER_EXECUTABLE || [
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
     'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
@@ -118,10 +127,9 @@ try {
   browser = await chromium.launch({ executablePath, headless: true });
 
   for (const width of [320, 390, 768, 1024, 1120, 1440]) {
-    const context = await browser.newContext({ viewport: { width, height: 820 }, reducedMotion: 'reduce' });
+    const context = await newContext({ viewport: { width, height: 820 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     page.setDefaultTimeout(6000);
-    await page.route('https://api.github.com/**', route => route.fulfill({ json: {} }));
     for (const route of ['', 'en/', 'guide/']) {
       await page.goto(PAGE + route, { waitUntil: 'domcontentloaded' });
       await page.evaluate(() => document.fonts.ready);
@@ -151,7 +159,7 @@ try {
 
   const sitemap = await (await fetch(PAGE + 'sitemap.xml')).text();
   for (const width of [320, 390, 1440]) {
-    const context = await browser.newContext({ viewport: { width, height: 840 }, javaScriptEnabled: false });
+    const context = await newContext({ viewport: { width, height: 840 }, javaScriptEnabled: false });
     const page = await context.newPage();
     for (const route of ['restore/', 'ipa/', 'en/restore/', 'en/ipa/']) {
       const canonical = 'https://kr0nsch.github.io/perenos-ios/' + route;
@@ -184,13 +192,11 @@ try {
 
   for (const [width, height] of [[320, 740], [375, 812], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
     for (const theme of ['light', 'dark']) {
-      const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme });
+      const context = await newContext({ viewport: { width, height }, colorScheme: theme });
       const page = await context.newPage();
       page.setDefaultTimeout(15000);
-      const errors = [];
-      page.on('pageerror', error => errors.push(error.message));
-      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-      await page.route('https://api.github.com/repos/kr0nsch/perenos-ios/releases/latest', route => route.fulfill({
+      const errors = trackBrowserErrors(page);
+      await page.route(LATEST_RELEASE, route => route.fulfill({
         status: 200, contentType: 'application/json', body: JSON.stringify({
           tag_name: 'v1.9.0', draft: false, prerelease: false, assets: [
             { name: 'Perenos-1.8.0-setup-x64.exe', browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.8.0-setup-x64.exe' },
@@ -272,7 +278,7 @@ try {
   }
 
   for (const language of ['en', 'ru']) {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
+    const context = await newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -317,7 +323,7 @@ try {
   }
 
   for (const theme of ['light', 'dark']) {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, reducedMotion: 'reduce' });
+    const context = await newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.goto(PAGE);
     await page.locator('#motion-toggle').waitFor({ state: 'visible' });
@@ -338,7 +344,7 @@ try {
 
   for (const [route, gif] of [['', 'demo.gif'], ['en/', 'demo-en.gif']]) {
     const english = route === 'en/';
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light' });
+    const context = await newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light' });
     // A saved setting from older versions must not trigger a GIF request on load.
     await context.addInitScript(() => window.localStorage.setItem('perenos-site-motion', 'true'));
     const page = await context.newPage();
@@ -399,12 +405,10 @@ try {
 
   for (const [width, height] of [[390, 844], [1440, 900]]) {
     for (const theme of ['light', 'dark']) {
-      const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme });
+      const context = await newContext({ viewport: { width, height }, colorScheme: theme });
       const page = await context.newPage();
       page.setDefaultTimeout(15000);
-      const errors = [];
-      page.on('pageerror', error => errors.push(error.message));
-      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+      const errors = trackBrowserErrors(page);
       await page.goto(`${PAGE}guide/`, { waitUntil: 'domcontentloaded' });
       assert.equal(await page.locator('#guide-title').isVisible(), true);
       assert.equal(await page.locator('.guide-cta-actions a[href^="https://www.donationalerts.com/r/"]').count(), 1);
@@ -431,7 +435,7 @@ try {
   }
 
   for (const theme of ['light', 'dark']) {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, javaScriptEnabled: false });
+    const context = await newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(PAGE);
     assert.equal(await page.locator('#panel-now').isVisible(), true);
@@ -459,6 +463,6 @@ try {
   process.exitCode = 1;
 } finally {
   if (browser) await browser.close();
-  stopServer();
+  if (server) await server.close();
   writeFileSync(resolve(ROOT, 'artifacts/site-test-results.json'), JSON.stringify(report, null, 2) + '\n');
 }

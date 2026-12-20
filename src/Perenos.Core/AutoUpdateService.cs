@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
@@ -84,17 +83,23 @@ public sealed class AutoUpdateService(
 
             incompleteStaging = Directory.CreateTempSubdirectory("PerenosUpdate-").FullName;
             var destination = Path.Combine(incompleteStaging, asset.Name);
-            await checker.DownloadVerifiedAsync(asset.Url, expected, destination, cancellationToken).ConfigureAwait(false);
+            await checker.DownloadVerifiedAsync(asset.Url, expected, destination, cancellationToken, asset.Size).ConfigureAwait(false);
             await File.WriteAllTextAsync(Path.Combine(incompleteStaging, "SHA256SUMS.txt"), sumsText, cancellationToken).ConfigureAwait(false);
             var downloaded = new StagedUpdate(asset, destination, expected);
             _stagedUpdate = downloaded;
             incompleteStaging = null;
             return await ApplyWhenIdleAsync(downloaded, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or OperationCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException
+            or OperationCanceledException or System.Text.Json.JsonException or System.ComponentModel.Win32Exception)
         {
             AppLog.Warn($"Auto-update stopped: {ex.Message}");
-            return Finish(ex is InvalidDataException ? UpdateOutcome.VerifyFailed : UpdateOutcome.DownloadFailed);
+            return Finish(ex switch
+            {
+                InvalidDataException or System.Text.Json.JsonException => UpdateOutcome.VerifyFailed,
+                System.ComponentModel.Win32Exception => UpdateOutcome.ApplyFailed,
+                _ => UpdateOutcome.DownloadFailed,
+            });
         }
         finally
         {
@@ -151,144 +156,235 @@ public sealed class AutoUpdateService(
 }
 
 /// <summary>Windows: silent Inno Setup upgrade (per-user, no UAC) or a staged portable swap.</summary>
-public sealed class WindowsUpdateApplier(AppPaths paths) : IUpdateApplier
+public sealed class WindowsUpdateApplier(AppPaths paths, Func<bool>? isBusy = null) : IUpdateApplier
 {
-    public Task<UpdateOutcome> ApplyAsync(ReleaseAsset asset, string stagedPath, CancellationToken cancellationToken = default)
+    internal Action<string> OpenArchive { get; init; } = path =>
+        Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true })?.Dispose();
+
+    public async Task<UpdateOutcome> ApplyAsync(ReleaseAsset asset, string stagedPath, CancellationToken cancellationToken = default)
     {
         var staging = Path.GetDirectoryName(stagedPath)!;
-        string script;
-        if (asset.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+        PortableUpdate? update = null;
+        try
         {
-            var extracted = Path.Combine(staging, "app");
-            if (Directory.Exists(extracted))
-                Directory.Delete(extracted, true);
-            ZipFile.ExtractToDirectory(stagedPath, extracted);
-            // The release ZIP carries a top-level Perenos folder; the swap source is inside it.
-            script = BuildPortableScript(paths.AppDirectory, Path.Combine(extracted, "Perenos"), staging, Environment.ProcessId);
+            if (asset.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                update = await PortableUpdate.PrepareAsync(paths.AppDirectory, stagedPath, windows: true, cancellationToken).ConfigureAwait(false);
+            var manual = update?.NeedsManualInstall == true;
+            cancellationToken.ThrowIfCancellationRequested();
+            var busy = isBusy?.Invoke() == true;
+            if (busy || manual)
+            {
+                update?.DiscardPreparation();
+                if (busy)
+                    return UpdateOutcome.Deferred;
+                OpenArchive(stagedPath);
+                return UpdateOutcome.FallbackOpened;
+            }
+            var start = CreateHelper(staging, update is null ? InstallerScript : PortableScript, Environment.ProcessId);
+            start.Environment["PERENOS_APP"] = Path.TrimEndingDirectorySeparator(paths.AppDirectory);
+            start.Environment["PERENOS_SETUP"] = stagedPath;
+            update?.Configure(start);
+            using var helper = Process.Start(start) ?? throw new IOException("Could not start the Windows update helper.");
+            return UpdateOutcome.RestartRequested;
         }
-        else
+        catch
         {
-            script = BuildInstallerScript(stagedPath, paths.AppDirectory, staging, Environment.ProcessId);
+            update?.DiscardPreparation();
+            throw;
         }
-        // The script lives outside the staging dir it deletes at the end.
-        var scriptPath = Path.Combine(Path.GetDirectoryName(staging)!, $"apply-{Path.GetFileName(staging)}.cmd");
-        return Task.FromResult(StartDetached(scriptPath, script));
     }
 
-    internal static string BuildPortableScript(string app, string source, string staging, int pid) => $"""
-        @echo off
-        :wait
-        tasklist /FI "PID eq {pid}" 2>nul | find "{pid}" >nul || goto swap
-        timeout /t 1 /nobreak >nul
-        goto wait
-        :swap
-        if not exist "{source}\Perenos.exe" exit /b 1
-        if exist "{app}\Data" move /y "{app}\Data" "{source}\Data" >nul
-        move /y "{app}" "{app}.old" >nul
-        if not exist "{app}.old" exit /b 1
-        move /y "{source}" "{app}" >nul
-        if exist "{app}\Perenos.exe" goto ok
-        move /y "{app}.old" "{app}" >nul
-        exit /b 1
-        :ok
-        rd /s /q "{app}.old" 2>nul
-        start "" "{app}\Perenos.exe"
-        rd /s /q "{staging}" 2>nul
-        del "%~f0"
-        """;
-
-    internal static string BuildInstallerScript(string stagedPath, string appDirectory, string staging, int pid) => $"""
-        @echo off
-        :wait
-        tasklist /FI "PID eq {pid}" 2>nul | find "{pid}" >nul || goto install
-        timeout /t 1 /nobreak >nul
-        goto wait
-        :install
-        start "" /wait "{stagedPath}" /SILENT /SUPPRESSMSGBOXES /NORESTART
-        start "" "{appDirectory.TrimEnd('\\')}\Perenos.exe"
-        rd /s /q "{staging}" 2>nul
-        del "%~f0"
-        """;
-
-    private static UpdateOutcome StartDetached(string scriptPath, string body)
+    internal static ProcessStartInfo CreateHelper(string staging, string script, int pid)
     {
-        File.WriteAllText(scriptPath, body);
-        Process.Start(new ProcessStartInfo
+        // Keep the command itself ASCII and path-free. The working directory is outside
+        // both the application and its staging directory, so Windows can rename/remove them.
+        var directory = Directory.GetParent(staging)!.FullName;
+        var name = $"apply-{Guid.NewGuid():N}.cmd";
+        File.WriteAllText(Path.Combine(directory, name), (WaitScript + "\n" + script).ReplaceLineEndings("\r\n"), System.Text.Encoding.ASCII);
+        var start = new ProcessStartInfo
         {
-            FileName = "cmd.exe",
-            ArgumentList = { "/c", scriptPath },
+            FileName = Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+            ArgumentList = { "/d", "/v:off", "/c", name },
+            WorkingDirectory = directory,
             UseShellExecute = false,
             CreateNoWindow = true,
-        });
-        return UpdateOutcome.RestartRequested;
+        };
+        start.Environment["PERENOS_STAGE"] = staging;
+        start.Environment["PERENOS_PID"] = pid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return start;
     }
+
+    private const string WaitScript = """
+        @echo off
+        setlocal DisableDelayedExpansion
+        :wait
+        "%SystemRoot%\System32\tasklist.exe" /FI "PID eq %PERENOS_PID%" 2>nul | "%SystemRoot%\System32\find.exe" "%PERENOS_PID%" >nul || goto apply
+        "%SystemRoot%\System32\timeout.exe" /t 1 /nobreak >nul 2>nul
+        goto wait
+        :apply
+        """;
+
+    internal const string PortableScript = """
+        if not exist "%PERENOS_NEXT%\Perenos.exe" goto failed
+        if not exist "%PERENOS_NEXT%\portable.txt" goto failed
+        if exist "%PERENOS_NEXT%\Data" goto failed
+        if exist "%PERENOS_PREVIOUS%" goto failed
+        move "%PERENOS_APP%" "%PERENOS_PREVIOUS%" >nul || goto failed
+        move "%PERENOS_NEXT%" "%PERENOS_APP%" >nul || goto restore
+        if not exist "%PERENOS_APP%\Perenos.exe" goto undo
+        if not exist "%PERENOS_PREVIOUS%\Data" goto success
+        move "%PERENOS_PREVIOUS%\Data" "%PERENOS_APP%\Data" >nul || goto undo
+        :success
+        if exist "%PERENOS_PREVIOUS%\Data" exit /b 1
+        rd /s /q "%PERENOS_PREVIOUS%" 2>nul
+        rd "%PERENOS_WORK%" 2>nul
+        start "" "%PERENOS_APP%\Perenos.exe"
+        rd /s /q "%PERENOS_STAGE%" 2>nul
+        (del "%~f0" & exit 0)
+        :undo
+        move "%PERENOS_APP%" "%PERENOS_NEXT%" >nul || exit /b 1
+        :restore
+        if exist "%PERENOS_APP%" exit /b 1
+        move "%PERENOS_PREVIOUS%" "%PERENOS_APP%" >nul || exit /b 1
+        :failed
+        if exist "%PERENOS_APP%\Perenos.exe" start "" "%PERENOS_APP%\Perenos.exe"
+        exit /b 1
+        """;
+
+    internal const string InstallerScript = """
+        start "" /wait "%PERENOS_SETUP%" /SILENT /SUPPRESSMSGBOXES /NORESTART
+        start "" "%PERENOS_APP%\Perenos.exe"
+        rd /s /q "%PERENOS_STAGE%" 2>nul
+        (del "%~f0" & exit 0)
+        """;
 }
 
 /// <summary>macOS: mount the DMG, copy the bundle beside the running one, swap and relaunch.</summary>
 public sealed class MacUpdateApplier : IUpdateApplier
 {
     private readonly Action<string> _openPackage;
+    private readonly Func<bool>? _isBusy;
 
-    public MacUpdateApplier() : this(OpenPackage)
+    public MacUpdateApplier(Func<bool>? isBusy = null) : this(OpenPackage, isBusy)
     {
     }
 
-    internal MacUpdateApplier(Action<string> openPackage) => _openPackage = openPackage;
-
-    public Task<UpdateOutcome> ApplyAsync(ReleaseAsset asset, string stagedPath, CancellationToken cancellationToken = default)
+    internal MacUpdateApplier(Action<string> openPackage, Func<bool>? isBusy = null)
     {
-        // Development builds go through manual installation even when the update was deferred.
+        _openPackage = openPackage;
+        _isBusy = isBusy;
+    }
+
+    public async Task<UpdateOutcome> ApplyAsync(ReleaseAsset asset, string stagedPath, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        // Ad-hoc builds always go through manual installation.
         if (asset.Name.EndsWith("-test.dmg", StringComparison.OrdinalIgnoreCase))
-        {
-            _openPackage(stagedPath);
-            return Task.FromResult(UpdateOutcome.FallbackOpened);
-        }
+            return OpenManually(stagedPath);
 
         var bundle = BundlePath();
         if (bundle is null)
-            return Task.FromResult(UpdateOutcome.ApplyFailed);
-        var script = BuildScript(stagedPath, bundle, Environment.ProcessId);
-        var scriptPath = stagedPath + ".sh";
-        File.WriteAllText(scriptPath, script);
-        var psi = new ProcessStartInfo
+            return UpdateOutcome.ApplyFailed;
+
+        var work = Path.Combine(Path.GetDirectoryName(bundle)!, $".perenos-update-{Guid.NewGuid():N}");
+        var launched = false;
+        try
         {
-            FileName = "/bin/sh",
-            ArgumentList = { scriptPath },
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardError = true,
-        };
-        using var process = Process.Start(psi)!;
-        // The swap must not race the running bundle; give the script a moment to fail fast.
-        if (!process.WaitForExit(3000))
-            return Task.FromResult(UpdateOutcome.RestartRequested);
-        if (process.ExitCode == 0)
-            return Task.FromResult(UpdateOutcome.RestartRequested);
-        AppLog.Warn($"macOS update swap failed (exit {process.ExitCode}); opening the package for manual install.");
-        _openPackage(stagedPath);
-        return Task.FromResult(UpdateOutcome.FallbackOpened);
+            Directory.CreateDirectory(work);
+            using var prepare = Process.Start(Helper(PrepareScript, stagedPath, work))
+                ?? throw new IOException("Could not start the macOS update preparation.");
+            // Let the mount cleanup trap run even if a cancellation arrives during the copy.
+            await prepare.WaitForExitAsync().ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (prepare.ExitCode != 0)
+                return OpenManually(stagedPath);
+            if (_isBusy?.Invoke() == true)
+                return UpdateOutcome.Deferred;
+
+            var pid = Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            using var swap = Process.Start(Helper(SwapScript, bundle, work, pid, stagedPath))
+                ?? throw new IOException("Could not start the macOS update helper.");
+            launched = true;
+            return UpdateOutcome.RestartRequested;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            AppLog.Warn("macOS update preparation failed. Opening the verified package for manual installation.");
+            return OpenManually(stagedPath);
+        }
+        finally
+        {
+            // After launch this folder can contain the user's original bundle.
+            if (!launched && Directory.Exists(work))
+            {
+                try { Directory.Delete(work, recursive: true); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    AppLog.Debug("Could not remove the unpacked macOS update.");
+                }
+            }
+        }
+    }
+
+    private UpdateOutcome OpenManually(string path)
+    {
+        if (_isBusy?.Invoke() == true)
+            return UpdateOutcome.Deferred;
+        _openPackage(path);
+        return UpdateOutcome.FallbackOpened;
     }
 
     private static void OpenPackage(string path) =>
-        Process.Start(new ProcessStartInfo { FileName = "/usr/bin/open", ArgumentList = { path }, UseShellExecute = false });
+        Process.Start(new ProcessStartInfo { FileName = "/usr/bin/open", ArgumentList = { path }, UseShellExecute = false })?.Dispose();
 
-    internal static string BuildScript(string stagedPath, string bundle, int pid) => $"""
-        #!/bin/sh
+    internal static ProcessStartInfo Helper(string script, params string[] arguments)
+    {
+        var start = new ProcessStartInfo
+        {
+            FileName = "/bin/sh",
+            ArgumentList = { "-c", script.ReplaceLineEndings("\n"), "perenos-update" },
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        foreach (var argument in arguments)
+            start.ArgumentList.Add(argument);
+        return start;
+    }
+
+    internal const string PrepareScript = """
+        set -eu
         mnt=$(mktemp -d)
-        hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "{stagedPath}" || exit 1
-        src=$(find "$mnt" -maxdepth 1 -name '*.app' | head -1)
-        if ! ditto "$src" "{bundle}.new"; then hdiutil detach "$mnt"; exit 1; fi
-        hdiutil detach "$mnt"
-        mv "{bundle}" "{bundle}.old" || exit 1
-        if mv "{bundle}.new" "{bundle}"; then
-          rm -rf "{bundle}.old"
-        else
-          mv "{bundle}.old" "{bundle}"
-          open "{bundle}"
-          exit 1
+        trap 'hdiutil detach "$mnt" >/dev/null 2>&1 || true; rmdir "$mnt" 2>/dev/null || true' EXIT
+        hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$1"
+        dst="$2/Perenos.app"
+        ditto "$mnt/Perenos.app" "$dst"
+        [ -x "$dst/Contents/MacOS/Perenos" ] && [ -x "$dst/Contents/MacOS/tools/ipatool" ] || exit 1
+        /usr/bin/codesign --verify --deep --strict "$dst"
+        """;
+
+    internal const string SwapScript = """
+        set -u
+        bundle=$1
+        work=$2
+        src="$work/Perenos.app"
+        previous="$work/previous.app"
+        while kill -0 "$3" 2>/dev/null; do sleep 0.3; done
+        [ ! -e "$previous" ] && [ -x "$src/Contents/MacOS/Perenos" ] || { open "$bundle"; exit 1; }
+        mv "$bundle" "$previous" || { open "$bundle"; exit 1; }
+        if mv "$src" "$bundle"; then
+          if open "$bundle"; then
+            rm -rf "$previous"
+            rmdir "$work" 2>/dev/null || true
+            stage=$(dirname "$4")
+            rm -f "$4" "$stage/SHA256SUMS.txt"
+            rmdir "$stage" 2>/dev/null || true
+            exit 0
+          fi
+          mv "$bundle" "$src" || exit 1
         fi
-        while kill -0 {pid} 2>/dev/null; do sleep 0.3; done
-        open "{bundle}"
+        [ ! -e "$bundle" ] && mv "$previous" "$bundle" || exit 1
+        open "$bundle"
+        exit 1
         """;
 
     private static string? BundlePath()
@@ -308,61 +404,90 @@ public sealed class LinuxUpdateApplier : IUpdateApplier
 {
     private readonly AppPaths _paths;
     private readonly Action<string> _openPackage;
+    private readonly Func<bool>? _isBusy;
 
-    public LinuxUpdateApplier(AppPaths paths) : this(paths, OpenPackage)
+    public LinuxUpdateApplier(AppPaths paths, Func<bool>? isBusy = null) : this(paths, OpenPackage, isBusy)
     {
     }
 
-    internal LinuxUpdateApplier(AppPaths paths, Action<string> openPackage)
+    internal LinuxUpdateApplier(AppPaths paths, Action<string> openPackage, Func<bool>? isBusy = null)
     {
         _paths = paths;
         _openPackage = openPackage;
+        _isBusy = isBusy;
     }
 
-    public Task<UpdateOutcome> ApplyAsync(ReleaseAsset asset, string stagedPath, CancellationToken cancellationToken = default)
+    public async Task<UpdateOutcome> ApplyAsync(ReleaseAsset asset, string stagedPath, CancellationToken cancellationToken = default)
     {
         if (!_paths.IsPortable || !asset.Name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase))
         {
             _openPackage(stagedPath);
-            return Task.FromResult(UpdateOutcome.FallbackOpened);
+            return UpdateOutcome.FallbackOpened;
         }
 
-        var staging = Path.GetDirectoryName(stagedPath)!;
-        var scriptPath = Path.Combine(Path.GetDirectoryName(staging)!, $"apply-{Path.GetFileName(staging)}.sh");
-        var script = BuildPortableScript(_paths.AppDirectory, stagedPath, staging, Environment.ProcessId);
-        File.WriteAllText(scriptPath, script);
-        Process.Start(new ProcessStartInfo
+        var update = await PortableUpdate.PrepareAsync(_paths.AppDirectory, stagedPath, windows: false, cancellationToken).ConfigureAwait(false);
+        try
         {
-            FileName = "/bin/sh",
-            ArgumentList = { scriptPath },
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        });
-        return Task.FromResult(UpdateOutcome.RestartRequested);
+            var manual = update.NeedsManualInstall;
+            cancellationToken.ThrowIfCancellationRequested();
+            var busy = _isBusy?.Invoke() == true;
+            if (busy || manual)
+            {
+                update.DiscardPreparation();
+                if (busy)
+                    return UpdateOutcome.Deferred;
+                _openPackage(stagedPath);
+                return UpdateOutcome.FallbackOpened;
+            }
+            var staging = Path.GetDirectoryName(stagedPath)!;
+            var scriptPath = Path.Combine(staging, "apply.sh");
+            File.WriteAllText(scriptPath, PortableScript.ReplaceLineEndings("\n"));
+            var start = new ProcessStartInfo
+            {
+                FileName = "/bin/sh",
+                ArgumentList = { scriptPath, Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture), staging },
+                WorkingDirectory = update.Work,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            update.Configure(start);
+            using var helper = Process.Start(start) ?? throw new IOException("Could not start the Linux update helper.");
+            return UpdateOutcome.RestartRequested;
+        }
+        catch
+        {
+            update.DiscardPreparation();
+            throw;
+        }
     }
 
-    internal static string BuildPortableScript(string app, string archive, string staging, int pid) => $"""
+    internal const string PortableScript = """
         #!/bin/sh
-        while kill -0 {pid} 2>/dev/null; do sleep 0.3; done
-        extracted="{staging}/app"
-        rm -rf "$extracted"
-        mkdir -p "$extracted"
-        tar -xzf "{archive}" -C "$extracted" || exit 1
-        src="$extracted/Perenos"
-        if [ ! -x "$src/Perenos" ]; then exit 1; fi
-        if [ -d "{app}/Data" ]; then mv "{app}/Data" "$src/Data"; fi
-        if [ -f "{app}/portable.txt" ] && [ ! -f "$src/portable.txt" ]; then cp "{app}/portable.txt" "$src/portable.txt"; fi
-        mv "{app}" "{app}.old" || exit 1
-        if mv "$src" "{app}"; then
-          rm -rf "{app}.old"
-        else
-          mv "{app}.old" "{app}"
-          "{app}/Perenos" >/dev/null 2>&1 &
-          exit 1
+        set -u
+        while kill -0 "$1" 2>/dev/null; do sleep 0.3; done
+        app=$PERENOS_APP
+        src=$PERENOS_NEXT
+        previous=$PERENOS_PREVIOUS
+        cd "$(dirname "$app")" || exit 1
+        restart() {
+          "$app/Perenos" >/dev/null 2>&1 &
+          exit "$1"
+        }
+        [ -x "$src/Perenos" ] && [ -f "$src/portable.txt" ] && [ ! -e "$src/Data" ] && [ ! -e "$previous" ] || restart 1
+        mv -T -- "$app" "$previous" || restart 1
+        if mv -T -- "$src" "$app"; then
+          if [ -x "$app/Perenos" ] && { [ ! -e "$previous/Data" ] || mv -T -- "$previous/Data" "$app/Data"; }; then
+            if [ ! -e "$previous/Data" ]; then
+              rm -rf -- "$previous"
+            fi
+            rmdir -- "$PERENOS_WORK" 2>/dev/null || true
+            rm -rf -- "$2"
+            restart 0
+          fi
+          mv -T -- "$app" "$src" || exit 1
         fi
-        "{app}/Perenos" >/dev/null 2>&1 &
-        rm -rf "{staging}"
-        rm -f "$0"
+        [ ! -e "$app" ] && mv -T -- "$previous" "$app" || exit 1
+        restart 1
         """;
 
     private static void OpenPackage(string path) =>

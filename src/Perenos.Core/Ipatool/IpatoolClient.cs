@@ -1,8 +1,14 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Perenos.Core.Ipatool;
+
+[JsonSerializable(typeof(string[]))]
+internal sealed partial class IpatoolRequestJsonContext : JsonSerializerContext;
 
 /// <summary>
 /// Runs the bundled open-source ipatool (https://github.com/majd/ipatool) to sign in to the
@@ -18,9 +24,14 @@ public sealed class IpatoolClient : IAppStoreClient
     private static readonly TimeSpan CommandTimeout = TimeSpan.FromMinutes(5);
 
     private readonly string _executable;
-    private string _home;
-    private readonly Func<string> _passphraseFactory;
-    private string? _passphrase;
+    private sealed class Session(string home)
+    {
+        internal string Home { get; } = home;
+        internal string? Passphrase { get; set; }
+    }
+
+    private volatile Session _session;
+    private readonly Func<string>? _passphraseFactory;
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     public IpatoolClient(string executable, string home)
@@ -31,18 +42,14 @@ public sealed class IpatoolClient : IAppStoreClient
     internal IpatoolClient(string executable, string home, Func<string>? passphraseFactory)
     {
         _executable = executable;
-        _home = home;
-        _passphraseFactory = passphraseFactory ?? (() => KeychainPassphrase.GetOrCreate(_home));
+        _session = new Session(home);
+        _passphraseFactory = passphraseFactory;
     }
 
     public bool IsAvailable => File.Exists(_executable);
 
     /// <summary>Points the client at another Apple Account's private home (multi-account switching).</summary>
-    public void UseHome(string home)
-    {
-        _home = home;
-        _passphrase = null;
-    }
+    public void UseHome(string home) => _session = new Session(home);
 
     /// <summary>Returns the signed-in account, or null when nobody is signed in.</summary>
     public async Task<IpatoolAccount?> GetAccountAsync(CancellationToken cancellationToken = default)
@@ -76,7 +83,7 @@ public sealed class IpatoolClient : IAppStoreClient
             return new LoginResult(LoginStatus.CodeRequired);
 
         var error = output.Error ?? "Sign-in failed.";
-        AppLog.Warn($"App Store sign-in failed: {error}");
+        AppLog.Warn($"App Store sign-in failed: {IpatoolOutput.Classify(error)}.");
         return new LoginResult(LoginStatus.Failed, Error: error);
     }
 
@@ -190,8 +197,8 @@ public sealed class IpatoolClient : IAppStoreClient
             args.Add("--purchase");
 
         // ipatool only draws its progress bar in interactive mode. Every value it could prompt
-        // for is passed on the command line and stdin is closed, so it never waits for input.
-        double? lastFraction = null;
+        // for is included in the private request, then stdin is closed.
+        var lastFraction = -1d;
         var tempFile = request.OutputPath + ".tmp";
         using var poll = new CancellationTokenSource();
         var pollTask = Task.Run(async () =>
@@ -208,10 +215,11 @@ public sealed class IpatoolClient : IAppStoreClient
                 }
 
                 var bytes = TryGetLength(tempFile);
-                if (lastFraction >= 1.0)
+                var fraction = Volatile.Read(ref lastFraction);
+                if (fraction >= 1.0)
                     progress?.Report(new DownloadProgress(DownloadPhase.Finalizing, 1.0, bytes));
                 else if (bytes > 0)
-                    progress?.Report(new DownloadProgress(DownloadPhase.Downloading, lastFraction, bytes));
+                    progress?.Report(new DownloadProgress(DownloadPhase.Downloading, fraction < 0 ? null : fraction, bytes));
             }
         }, CancellationToken.None);
 
@@ -221,7 +229,7 @@ public sealed class IpatoolClient : IAppStoreClient
             output = await RunAsync(args, interactive: true, segment =>
             {
                 if (IpatoolOutput.ParseProgressFraction(segment) is { } fraction)
-                    lastFraction = fraction;
+                    Volatile.Write(ref lastFraction, fraction);
             }, timeout: null, cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -275,58 +283,89 @@ public sealed class IpatoolClient : IAppStoreClient
         }
     }
 
+    internal static ProcessStartInfo CreateStartInfo(string executable, string home)
+    {
+        var start = new ProcessStartInfo(executable)
+        {
+            ArgumentList = { "--perenos-stdin" },
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardInputEncoding = new UTF8Encoding(false),
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+            WorkingDirectory = home,
+        };
+        ConfigureEnvironment(start.Environment, home);
+        return start;
+    }
+
+    internal static byte[] EncodeRequest(IReadOnlyList<string> args, bool interactive, string passphrase)
+    {
+        List<string> request = [.. args, "--format", "json"];
+        if (!interactive)
+            request.Add("--non-interactive");
+        request.AddRange(["--keychain-passphrase", passphrase]);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(request.ToArray(), IpatoolRequestJsonContext.Default.StringArray);
+        if (bytes.Length <= 64 * 1024)
+            return bytes;
+        CryptographicOperations.ZeroMemory(bytes);
+        throw new IpatoolException(IpatoolErrorKind.Unknown, "The ipatool request is too large.");
+    }
+
     private async Task<IpatoolOutput> RunAsync(IReadOnlyList<string> args, bool interactive, Action<string>? onSegment, TimeSpan? timeout, CancellationToken cancellationToken)
     {
         if (!IsAvailable)
             throw new IpatoolException(IpatoolErrorKind.ToolMissing, $"ipatool was not found at {_executable}.");
 
+        // A queued request must never migrate to a different home after an account switch.
+        var session = _session;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            Directory.CreateDirectory(_home);
-            var psi = new ProcessStartInfo(_executable)
-            {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                StandardOutputEncoding = Encoding.UTF8,
-                StandardErrorEncoding = Encoding.UTF8,
-                WorkingDirectory = _home,
-            };
-            foreach (var arg in args)
-                psi.ArgumentList.Add(arg);
-            psi.ArgumentList.Add("--format");
-            psi.ArgumentList.Add("json");
-            if (!interactive)
-                psi.ArgumentList.Add("--non-interactive");
-            psi.ArgumentList.Add("--keychain-passphrase");
+            EnsureCurrentSession();
+            Directory.CreateDirectory(session.Home);
+            var psi = CreateStartInfo(_executable, session.Home);
             // Resolved under _gate, so concurrent commands share one lookup; a failure is not
             // cached and the next command retries.
-            psi.ArgumentList.Add(_passphrase ??= _passphraseFactory());
-            ConfigureEnvironment(psi.Environment, _home);
+            var passphrase = session.Passphrase ??= _passphraseFactory?.Invoke() ?? KeychainPassphrase.GetOrCreate(session.Home);
+            EnsureCurrentSession();
 
             // Log the verb only: arguments can contain the Apple Account password.
-            AppLog.Info($"ipatool {string.Join(' ', args.Take(2))}");
+            AppLog.Info($"ipatool {(args[0] == "auth" ? $"auth {args[1]}" : args[0])}");
 
             using var process = new Process { StartInfo = psi };
-            process.Start();
-            process.StandardInput.Close();
-
-            var output = new IpatoolOutput();
-            var stderr = process.StandardError.ReadToEndAsync(CancellationToken.None);
-            var stdout = PumpAsync(process.StandardOutput, segment =>
-            {
-                if (!output.TryAdd(segment))
-                    onSegment?.Invoke(segment);
-            });
-
             using var timeoutCts = timeout is { } t ? new CancellationTokenSource(t) : new CancellationTokenSource();
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
+            var request = EncodeRequest(args, interactive, passphrase);
             try
             {
+                try
+                {
+                    process.Start();
+                    // The pinned engine reads exactly one request before producing any output.
+                    // An incompatible executable must fail closed, never retry with CLI secrets.
+                    using var input = process.StandardInput;
+                    await input.BaseStream.WriteAsync(request, linked.Token).ConfigureAwait(false);
+                }
+                finally
+                {
+                    CryptographicOperations.ZeroMemory(request);
+                }
+                var output = new IpatoolOutput();
+                var stderr = process.StandardError.BaseStream.CopyToAsync(Stream.Null);
+                var stdout = PumpAsync(process.StandardOutput, segment =>
+                {
+                    if (!output.TryAdd(segment))
+                        onSegment?.Invoke(segment);
+                });
                 await process.WaitForExitAsync(linked.Token).ConfigureAwait(false);
+                await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
+                if (output.Error is { } error)
+                    AppLog.Warn($"ipatool error: {IpatoolOutput.Classify(error)}.");
+                return output;
             }
             catch (OperationCanceledException)
             {
@@ -334,7 +373,7 @@ public sealed class IpatoolClient : IAppStoreClient
                 {
                     process.Kill(entireProcessTree: true);
                 }
-                catch (InvalidOperationException)
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
                 {
                 }
 
@@ -343,17 +382,17 @@ public sealed class IpatoolClient : IAppStoreClient
                 throw new IpatoolException(IpatoolErrorKind.Network, "ipatool did not respond in time.");
             }
 
-            await stdout.ConfigureAwait(false);
-            var errorText = (await stderr.ConfigureAwait(false)).Trim();
-            if (errorText.Length > 0)
-                AppLog.Warn($"ipatool stderr: {errorText}");
-            if (output.Error is { } error)
-                AppLog.Warn($"ipatool error: {error}");
-            return output;
         }
         finally
         {
             _gate.Release();
+        }
+
+        void EnsureCurrentSession()
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(session, _session))
+                throw new IpatoolException(IpatoolErrorKind.AccountMismatch, "The active Apple Account changed.");
         }
     }
 

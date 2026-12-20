@@ -14,7 +14,7 @@ internal static class KeychainPassphrase
     public static string GetOrCreate(string ipatoolHome)
     {
         if (OperatingSystem.IsMacOS())
-            return GetOrCreateMac(ipatoolHome);
+            return GetOrCreateMac(MacKeychain.Default);
         if (OperatingSystem.IsWindows())
             return GetOrCreateWindows(ipatoolHome);
         if (OperatingSystem.IsLinux())
@@ -39,19 +39,28 @@ internal static class KeychainPassphrase
             }
         }
 
-        DeleteSavedAccount(ipatoolHome);
         var passphrase = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
         Directory.CreateDirectory(ipatoolHome);
-        File.WriteAllBytes(keyFile, ProtectedData.Protect(Encoding.UTF8.GetBytes(passphrase), Entropy, DataProtectionScope.CurrentUser));
+        var temp = $"{keyFile}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllBytes(temp, ProtectedData.Protect(Encoding.UTF8.GetBytes(passphrase), Entropy, DataProtectionScope.CurrentUser));
+            File.Move(temp, keyFile, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+        DeleteSavedAccount(ipatoolHome);
         return passphrase;
     }
 
-    private static string GetOrCreateMac(string ipatoolHome)
+    internal static string GetOrCreateMac(MacKeychain keychain)
     {
-        if (MacKeychain.Read() is { Length: > 0 } existing)
+        if (keychain.Read() is { Length: > 0 } existing)
             return existing;
         var passphrase = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-        MacKeychain.Write(passphrase);
+        keychain.Write(passphrase);
         return passphrase;
     }
 

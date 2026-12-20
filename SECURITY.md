@@ -13,9 +13,12 @@ reproduce it. You should get a reply within a week.
 
 ## How Perenos handles secrets
 
-- The Apple Account password is passed to the bundled ipatool for a single sign-in request
-  and is never stored or logged by Perenos. While that request runs, its command-line
-  arguments can be visible to other processes under the same OS user.
+- The original 1.12.0 release can expose the password, verification code or session
+  passphrase to local process inspection through ipatool command-line arguments.
+  In 1.12.0 build 1 the bundled engine reads one size-limited request from redirected
+  standard input. The command line contains only `--perenos-stdin`. There is no
+  fallback to secrets in arguments. Upgrade the application and its engine together.
+  Perenos does not persist the Apple Account password. Use a trusted computer.
 - ipatool's session file is encrypted with a random passphrase. On Windows it is protected
   with current-user DPAPI in `%LOCALAPPDATA%\Perenos\ipatool\keychain.key` (or portable
   `Data`). On macOS the passphrase is stored in the current user's login Keychain as
@@ -35,15 +38,22 @@ reproduce it. You should get a reply within a week.
   `~/.local/share/Perenos/ipatool` (or portable `Data`) on headless or minimal desktops.
 - Diagnostic logs never intentionally contain passwords, verification codes or passphrases;
   device identifiers are shortened. Review any log before sharing it.
+- New download journals use a SHA-256 digest of the normalized account identifier
+  to keep interrupted transfers separate. This digest is pseudonymous and can be
+  guessed from a known email. Treat journals, logs and IPA metadata as private.
+  Older journals lack this identifier. Check the purchasing account before resuming.
 - The bundled ipatool binary is built from an upstream snapshot pinned by full commit and
   SHA-256 (`build/ipatool.json`) with a fixed Go toolchain. Local patches listed in the same
   manifest are checksum-verified and applied before building. macOS and Linux require native CGO.
 - [Release 1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) lists SHA-256 checksums for all six packages.
   Sigstore attestations cover the Windows and macOS packages in this release, not the Linux packages.
   Example for the Windows installer: `gh attestation verify Perenos-1.12.0-setup-x64.exe -R kr0nsch/perenos-ios`.
-- The built-in auto-updater only installs packages whose SHA-256 matches the release
-  `SHA256SUMS.txt` fetched over HTTPS from the same GitHub release; a mismatch aborts the
-  update. It never runs while a transfer is in progress and can be disabled in Settings.
+- The built-in updater uses HTTPS and checks packages against the release's
+  `SHA256SUMS.txt`. A mismatch aborts the update. These checks cover integrity and
+  rely on the same release account for both files. They cannot establish an independent
+  publisher identity. Automatic installation waits for an idle start screen and can be
+  disabled in Settings. It looks for a newer public version, so switching from the
+  original release to 1.12.0 build 1 is manual.
 - Windows Authenticode signing turns on when `WINDOWS_SIGNING_CERT` (base64 .pfx) and
   `WINDOWS_SIGNING_CERT_PASSWORD` are configured. Provenance is not an Authenticode
   publisher signature.

@@ -21,7 +21,11 @@ public sealed partial class SignInWindow : Window
             DialogTitleBar.IsVisible = false;
         }
         account.PropertyChanged += OnAccountChanged;
-        Closed += (_, _) => account.PropertyChanged -= OnAccountChanged;
+        Closed += (_, _) =>
+        {
+            account.PropertyChanged -= OnAccountChanged;
+            account.DismissSignIn();
+        };
     }
 
     private void DragTitleBar(object? sender, PointerPressedEventArgs e)

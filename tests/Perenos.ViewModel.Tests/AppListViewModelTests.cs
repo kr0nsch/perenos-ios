@@ -37,6 +37,21 @@ public sealed class AppListViewModelTests
     }
 
     [Fact]
+    public void BulkSelectionReportsOneTotalEvenWithALargeCatalog()
+    {
+        var vm = new TestAppList();
+        vm.Replace(Enumerable.Range(1, 2000).Select(n => Item(n.ToString(), $"Demo {n}", n)).ToArray());
+        var changes = 0;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.SelectedCount)) changes++; };
+        vm.ToggleSelectAllCommand.Execute(null);
+        Assert.Equal(2000, vm.SelectedCount);
+        Assert.Equal(1, changes);
+        vm.ClearSelection();
+        Assert.Equal(0, vm.SelectedCount);
+        Assert.Equal(2, changes);
+    }
+
+    [Fact]
     public void SearchMatchesSavedAppsAppleAccount()
     {
         var vm = new TestAppList();

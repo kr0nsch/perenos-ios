@@ -9,7 +9,8 @@
     <ResourceDictionary x:Key="Light">
       <Color x:Key="AccentColor">#007AFF</Color>
       <SolidColorBrush x:Key="AccentBrush" Color="#007AFF"/>
-      <SolidColorBrush x:Key="AccentTextBrush" Color="#007AFF"/>
+      <SolidColorBrush x:Key="AccentTextBrush" Color="#0057B8"/>
+      <SolidColorBrush x:Key="WarningTextBrush" Color="#8A4600"/>
       <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
       <SolidColorBrush x:Key="AccentHoverBrush" Color="#0066DB"/>
       <SolidColorBrush x:Key="AccentButtonBrush" Color="#0066DB"/>
@@ -96,7 +97,8 @@
     <ResourceDictionary x:Key="Dark">
       <Color x:Key="AccentColor">#0A84FF</Color>
       <SolidColorBrush x:Key="AccentBrush" Color="#0A84FF"/>
-      <SolidColorBrush x:Key="AccentTextBrush" Color="#0A84FF"/>
+      <SolidColorBrush x:Key="AccentTextBrush" Color="#69B4FF"/>
+      <SolidColorBrush x:Key="WarningTextBrush" Color="#FFB547"/>
       <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
       <SolidColorBrush x:Key="AccentHoverBrush" Color="#0070DB"/>
       <SolidColorBrush x:Key="AccentButtonBrush" Color="#0070DB"/>

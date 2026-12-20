@@ -11,6 +11,18 @@ namespace Perenos.ViewModels;
 public sealed partial class AppItemViewModel(InstalledApp app, SavedApp? saved = null) : ObservableObject
 {
     public InstalledApp App { get; private set; } = app;
+    private readonly string? _defaultVersionId = app.LatestExternalVersionId;
+    private AppVersionInfo? _pinned;
+
+    public string? TargetOsVersion { get; init; }
+
+    public bool CanChooseVersion => IsSelectable && Saved is null && App.AppStoreId is > 0;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasVersionMessage))]
+    public partial string? VersionMessage { get; set; }
+
+    public bool HasVersionMessage => !string.IsNullOrEmpty(VersionMessage);
 
     /// <summary>Available builds, loaded on demand for the version picker.</summary>
     public System.Collections.ObjectModel.ObservableCollection<AppVersionInfo> Versions { get; } = [];
@@ -34,9 +46,44 @@ public sealed partial class AppItemViewModel(InstalledApp app, SavedApp? saved =
     [RelayCommand]
     private void PinVersion(AppVersionInfo info)
     {
+        _pinned = info;
         App = App with { LatestExternalVersionId = info.ExternalVersionId };
         PinnedVersionId = info.DisplayVersion ?? info.ExternalVersionId;
+        UpdateOsWarning();
+        IsVersionsOpen = false;
         OnPropertyChanged((string?)null);
+    }
+
+    [RelayCommand]
+    private void UnpinVersion()
+    {
+        _pinned = null;
+        App = App with { LatestExternalVersionId = _defaultVersionId };
+        PinnedVersionId = null;
+        UpdateOsWarning();
+        IsVersionsOpen = false;
+        OnPropertyChanged((string?)null);
+    }
+
+    internal readonly record struct Choice(bool Selected, AppVersionInfo? Pinned);
+
+    internal Choice SnapshotChoice() => new(IsSelected, _pinned);
+
+    internal void RestoreChoice(Choice previous)
+    {
+        if (!IsSelectable)
+            return;
+        IsSelected = previous.Selected;
+        if (CanChooseVersion && previous.Pinned is { } pinned)
+            PinVersion(pinned);
+    }
+
+    public void UpdateOsWarning()
+    {
+        if (TargetOsVersion is null)
+            return;
+        var minimum = _pinned is null ? App.MinimumOsVersion : _pinned.MinimumOsVersion;
+        OsWarning = OsCompatibility.RequiresNewerOs(minimum, TargetOsVersion) ? Loc.Format("Restore_MinOs", minimum) : null;
     }
 
     /// <summary>The file to install from, for apps saved on this PC.</summary>
@@ -50,9 +97,16 @@ public sealed partial class AppItemViewModel(InstalledApp app, SavedApp? saved =
     {
         get
         {
-            var version = Loc.Format("App_Version", App.Version);
-            var detail = string.IsNullOrEmpty(App.Developer) ? version : $"{App.Developer}  ·  {version}";
-            return string.IsNullOrEmpty(Account) ? detail : $"{detail}  ·  {Account}";
+            List<string> parts = [];
+            if (!string.IsNullOrWhiteSpace(App.Developer) && App.Developer != App.Name)
+                parts.Add(App.Developer);
+            if (!string.IsNullOrWhiteSpace(App.Version))
+                parts.Add(Loc.Format("App_Version", App.Version));
+            if (Restore is not null)
+                parts.Add($"ID {Restore.Owned.AppId}");
+            if (!string.IsNullOrWhiteSpace(Account))
+                parts.Add(Account);
+            return string.Join("  ·  ", parts);
         }
     }
 
@@ -74,7 +128,7 @@ public sealed partial class AppItemViewModel(InstalledApp app, SavedApp? saved =
 
     public string AvailabilityText => IsUnavailableInRussia ? Loc.Get("Storefront_Unavailable") : "";
 
-    public bool HasAvailability => IsUnavailableInRussia;
+    public bool HasAvailability => IsUnavailableInRussia && Restore is null;
 
     /// <summary>Warning when the connected iPhone runs an iOS older than the app requires.</summary>
     [ObservableProperty]
@@ -112,11 +166,21 @@ public sealed partial class AppItemViewModel(InstalledApp app, SavedApp? saved =
     [ObservableProperty]
     public partial bool ShowSeparator { get; set; }
 
-    public void RefreshLocalization() => OnPropertyChanged((string?)null);
+    public void RefreshLocalization()
+    {
+        UpdateOsWarning();
+        if (Restore is not null)
+            Caption = Loc.Get(!Restore.InPurchaseHistory ? "Restore_CatalogCandidate"
+                : Restore.Installed?.IsOffloaded == true ? "Restore_Offloaded"
+                : Restore.Installed is null ? "Restore_Reinstall" : "Restore_Update");
+        OnPropertyChanged((string?)null);
+    }
 
     public override string ToString() => HasCaption ? $"{Name}, {Detail}, {Caption}" : $"{Name}, {Detail}";
 
-    public bool Matches(string query) =>
+    public bool Matches(string query) => Matches(query, ParseAppStoreId(query));
+
+    internal bool Matches(string query, long? storeId) =>
         string.IsNullOrWhiteSpace(query)
         || App.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
         || (App.Developer?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false)
@@ -126,7 +190,7 @@ public sealed partial class AppItemViewModel(InstalledApp app, SavedApp? saved =
         || (Restore?.ServiceFamily?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false)
         || (Restore?.ServiceAlias?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false)
         || (Restore is not null && Restore.Owned.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase))
-        || (ParseAppStoreId(query) is { } appId && App.AppStoreId == appId);
+        || (storeId is { } appId && App.AppStoreId == appId);
 
     /// <summary>Accepts a numeric App Store ID or an apps.apple.com link, so users can paste either.</summary>
     internal static long? ParseAppStoreId(string query)

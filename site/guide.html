@@ -533,7 +533,7 @@
           <a href="https://github.com/kr0nsch/perenos-ios/blob/main/SECURITY.md">Подробно о безопасности <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <ul class="privacy-facts">
-          <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Пароль не сохраняется</h3><p>Во время входа пароль может быть временно виден в аргументах процесса <code>ipatool</code>. Используйте компьютер, которому доверяете.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Пароль не сохраняется</h3><p>В исходном выпуске 1.12.0 пароль может быть временно виден в аргументах <code>ipatool</code>. В сборке 1 пароль и код передаются через стандартный ввод. Используйте доверенный компьютер.</p></div></li>
           <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Защита сессии</h3><p>Для защиты ключа сессии используются Windows DPAPI, связка ключей macOS или Secret Service в Linux. Если Secret Service недоступен, ключ сохраняется в файле с правами <code>0600</code>.</p></div></li>
           <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>Открытый код MIT</h3><p>Весь код «Переноса» и сборка <code>ipatool</code> открыты на GitHub.</p></div></li>
           <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>SHA-256 и Sigstore</h3><p>В релизе 1.12.0 контрольные суммы есть для всех пакетов, а аттестации Sigstore доступны для Windows и macOS.</p></div></li>

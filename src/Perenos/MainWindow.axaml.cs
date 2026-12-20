@@ -122,7 +122,9 @@ public sealed partial class MainWindow : Window
 
     private async void ShowSettings(object? sender, RoutedEventArgs e)
     {
-        await new SettingsWindow(ViewModel).ShowDialog(this);
+        if (!ViewModel.CanNavigate)
+            return;
+        await ViewModel.RunDialogAsync(() => new SettingsWindow(ViewModel).ShowDialog(this));
         await ViewModel.Library.RefreshAsync();
     }
 

@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 using Netimobiledevice.Plist;
+using static Perenos.Core.Devices.IpaPackage;
 
 namespace Perenos.Core.Library;
 
@@ -18,6 +19,7 @@ public static partial class SavedAppLibrary
     private static readonly EnumerationOptions Search = new()
     {
         RecurseSubdirectories = true,
+        AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint,
         MaxRecursionDepth = 4,
         IgnoreInaccessible = true,
         MatchCasing = MatchCasing.CaseInsensitive,
@@ -57,14 +59,13 @@ public static partial class SavedAppLibrary
     {
         var file = new FileInfo(path);
         using var zip = ZipFile.OpenRead(path);
-        var infoEntry = FindInfoPlist(zip) ?? throw new InvalidDataException("The file does not contain an iPhone app.");
+        var infoEntry = FindMainInfo(zip);
         var info = PropertyList.LoadFromByteArray(ReadEntry(infoEntry, MaxPlistBytes)).AsDictionaryNode();
         var metadataEntry = zip.GetEntry("iTunesMetadata.plist");
         var metadata = metadataEntry is null ? null : PropertyList.LoadFromByteArray(ReadEntry(metadataEntry, MaxPlistBytes)) as DictionaryNode;
 
         var bundleId = GetString(info, "CFBundleIdentifier") ?? throw new InvalidDataException("The app has no bundle identifier.");
-        var appFolder = infoEntry.FullName[..^"Info.plist".Length];
-        if (!zip.Entries.Any(e => e.FullName.StartsWith(appFolder + "SC_Info/", StringComparison.Ordinal) && e.Name.EndsWith(".sinf", StringComparison.OrdinalIgnoreCase)))
+        if (FindLicense(zip, infoEntry) is null)
             throw new InvalidDataException("The app carries no App Store license.");
         var accountInfo = GetDictionary(GetDictionary(metadata, "com.apple.iTunesStore.downloadInfo"), "accountInfo");
         var externalVersion = GetLong(metadata, "softwareVersionExternalIdentifier");
@@ -91,9 +92,7 @@ public static partial class SavedAppLibrary
         try
         {
             using var zip = ZipFile.OpenRead(path);
-            var infoEntry = FindInfoPlist(zip);
-            if (infoEntry is null)
-                return null;
+            var infoEntry = FindMainInfo(zip);
 
             var appFolder = infoEntry.FullName[..^"Info.plist".Length];
             var info = PropertyList.LoadFromByteArray(ReadEntry(infoEntry, MaxPlistBytes)).AsDictionaryNode();
@@ -199,12 +198,6 @@ public static partial class SavedAppLibrary
     [GeneratedRegex("\"?([A-Za-z]+)\"?\\s*=\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\s*;")]
     private static partial Regex StringsPair();
 
-    private static ZipArchiveEntry? FindInfoPlist(ZipArchive zip) => zip.Entries.FirstOrDefault(e =>
-    {
-        var parts = e.FullName.Split('/');
-        return parts.Length == 3 && parts[0] == "Payload" && parts[1].EndsWith(".app", StringComparison.OrdinalIgnoreCase) && parts[2] == "Info.plist";
-    });
-
     private static List<string> IconBaseNames(DictionaryNode info)
     {
         List<string> names = [];
@@ -234,16 +227,6 @@ public static partial class SavedAppLibrary
             StringNode s => s.Value == "1",
             _ => false,
         });
-    }
-
-    private static byte[] ReadEntry(ZipArchiveEntry entry, long limit)
-    {
-        if (entry.Length > limit)
-            throw new InvalidDataException($"{entry.FullName} is unexpectedly large.");
-        using var stream = entry.Open();
-        using var buffer = new MemoryStream((int)entry.Length);
-        stream.CopyTo(buffer);
-        return buffer.ToArray();
     }
 
     private static string? FirstNonEmpty(params string?[] values) => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));

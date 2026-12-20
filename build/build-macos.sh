@@ -16,6 +16,13 @@ if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   exit 2
 fi
 
+BUILD_NUMBER="$(DOTNET_NOLOGO=1 dotnet msbuild "$ROOT/Directory.Build.props" -nologo -p:Version="$VERSION" -getProperty:PerenosBuild)"
+IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+# Keep the marketing version intact. The bundle build has three numeric fields.
+[[ "$BUILD_NUMBER" =~ ^[0-9]{1,2}$ && ${#MAJOR} -le 2 && ${#MINOR} -le 2 && ${#PATCH} -le 2 ]] ||
+  { echo "Version or build number exceeds the bundle field width" >&2; exit 2; }
+BUNDLE_BUILD="$((10#$MAJOR * 100 + 10#$MINOR)).$PATCH.$BUILD_NUMBER"
+
 RIDS=("${@:2}")
 if [[ ${#RIDS[@]} -eq 0 ]]; then
   case "$(uname -m)" in
@@ -70,7 +77,7 @@ for RID in "${RIDS[@]}"; do
   cp -R "$PUBLISH"/ "$APP/Contents/MacOS/"
   cp "$ROOT/build/macos/Info.plist" "$APP/Contents/Info.plist"
   plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"
-  plutil -replace CFBundleVersion -string "$VERSION" "$APP/Contents/Info.plist"
+  plutil -replace CFBundleVersion -string "$BUNDLE_BUILD" "$APP/Contents/Info.plist"
   for resource in LICENSE.txt THIRD-PARTY-NOTICES.txt Licenses; do
     if [[ -e "$APP/Contents/MacOS/$resource" ]]; then
       mv "$APP/Contents/MacOS/$resource" "$APP/Contents/Resources/$resource"
@@ -134,7 +141,7 @@ for RID in "${RIDS[@]}"; do
   else
     echo "Built an ad-hoc development package. Use a Developer ID and notarization for public distribution."
   fi
-  (cd "$RELEASE" && shasum -a 256 "$(basename "$DMG")") >> "$WORK/checksum.txt"
-  cat "$WORK/checksum.txt" >> "$RELEASE/SHA256SUMS.txt"
+  (cd "$RELEASE" && shasum -a 256 "$(basename "$DMG")") > "$WORK/checksum.txt"
+  bash "$ROOT/build/update-checksums.sh" "$RELEASE/SHA256SUMS.txt" "$WORK/checksum.txt"
   echo "Created $DMG"
 done

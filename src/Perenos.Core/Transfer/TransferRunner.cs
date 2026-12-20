@@ -23,7 +23,7 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
     public const string StagingFolderName = ".perenos-downloads";
 
     // Survives between runs so "Retry" does not download the same package twice.
-    // Key: download folder, bundle id and requested version; value: where that package is now.
+    // Never reuse another Apple Account's package after switching users.
     private readonly ConcurrentDictionary<string, string> _downloaded = new();
 
     public Task RunAsync(
@@ -32,11 +32,8 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
         TransferOptions options,
         Action<InstalledApp, TransferUpdate> report,
         CancellationToken cancellationToken) =>
-        RunCoreAsync(apps, async (app, update, token) =>
-        {
-            var path = await DownloadAsync(app, options, update, token).ConfigureAwait(false);
-            return options.KeepDownloads ? KeepAsSaved(path, app, options.DownloadDirectory) : path;
-        }, targetUdid, Staging(options.DownloadDirectory), report, cancellationToken);
+        RunCoreAsync(apps, (app, update, token) => DownloadAsync(app, options, update, token),
+            targetUdid, Staging(options.DownloadDirectory), report, cancellationToken);
 
     /// <summary>Downloads the apps into <see cref="TransferOptions.DownloadDirectory"/> to install later.</summary>
     public Task SaveAsync(
@@ -44,11 +41,8 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
         TransferOptions options,
         Action<InstalledApp, TransferUpdate> report,
         CancellationToken cancellationToken) =>
-        RunCoreAsync(apps, async (app, update, token) =>
-        {
-            var path = await DownloadAsync(app, options, update, token).ConfigureAwait(false);
-            return KeepAsSaved(path, app, options.DownloadDirectory);
-        }, targetUdid: null, Staging(options.DownloadDirectory), report, cancellationToken);
+        RunCoreAsync(apps, (app, update, token) => DownloadAsync(app, options with { KeepDownloads = true }, update, token),
+            targetUdid: null, Staging(options.DownloadDirectory), report, cancellationToken);
 
     /// <summary>Continues interrupted downloads and saves the packages to the library.</summary>
     public Task ResumeAsync(
@@ -64,9 +58,11 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
             var entry = entries[app.PackageKey];
             if (!IsStagedDownload(entry, staging))
                 throw new InvalidDataException("The interrupted download is outside the staging folder.");
+            if (entry.AccountKey is not null && entry.AccountKey != options.AccountKey)
+                throw new IpatoolException(IpatoolErrorKind.AccountMismatch, "The download belongs to a different account.");
 
             var target = entry.TargetPath;
-            var path = IsValidPackage(target, app, requireLicense: true)
+            var path = IsValidPackage(target, app, entry.ExternalVersionId)
                 ? target
                 : await DownloadAsync(app, options, update, token, entry).ConfigureAwait(false);
             var saved = KeepAsSaved(path, app, options.DownloadDirectory);
@@ -91,7 +87,7 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
             var path = files[app.BundleId];
             if (!File.Exists(path))
                 throw new FileNotFoundException("The saved file is no longer there.", path);
-            if (!IsValidPackage(path, app))
+            if (!IsValidPackage(path, app, app.ExternalVersionId, saved: true))
                 throw new InvalidDataException("The saved file is damaged or holds a different app.");
             return Task.FromResult(path);
         }, targetUdid, stagingDirectory: null, report, cancellationToken);
@@ -125,7 +121,7 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
 
         void Fail(InstalledApp app, TransferFailure failure, string detail, bool fatal)
         {
-            AppLog.Warn($"{app.PackageKey}: {failure} - {detail}");
+            AppLog.Warn($"{app.PackageKey}: {failure}");
             Finish(app, new TransferUpdate(TransferStage.Failed, Failure: failure, Detail: detail));
             if (fatal)
                 abort.Cancel();
@@ -183,6 +179,7 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
         {
             await foreach (var (app, path) in ready.Reader.ReadAllAsync(token).ConfigureAwait(false))
             {
+                token.ThrowIfCancellationRequested();
                 try
                 {
                     var progress = new InlineProgress<InstallProgress>(p => report(app, new TransferUpdate(
@@ -241,15 +238,20 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
             ? options.VersionPolicy == VersionPolicy.SameAsSource ? app.ExternalVersionId : app.LatestExternalVersionId
             : pending.ExternalVersionId;
         var downloadFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(options.DownloadDirectory));
-        var cacheKey = $"{downloadFolder}|{app.AppStoreId ?? 0}|{app.BundleId}|{externalVersion}";
-        if (pending is null && _downloaded.TryGetValue(cacheKey, out var known) && IsValidPackage(known, app))
+        var cacheKey = $"{options.AccountKey}|{downloadFolder}|{app.AppStoreId ?? 0}|{app.BundleId}|{externalVersion}";
+        if (pending is null && _downloaded.TryGetValue(cacheKey, out var known) && IsValidPackage(known, app, externalVersion))
         {
             AppLog.Info($"{app.PackageKey}: using the package already downloaded.");
-            return known;
+            var reused = options.KeepDownloads ? KeepAsSaved(known, app, downloadFolder) : known;
+            if (IsInside(known, Staging(downloadFolder)))
+                DownloadJournal.Complete(downloadFolder, known);
+            return reused;
         }
 
         var staging = Staging(downloadFolder);
         var folder = Directory.CreateDirectory(staging);
+        if (folder.LinkTarget is not null)
+            throw new InvalidDataException("The staging folder may not be a symbolic link.");
         folder.Attributes |= FileAttributes.Hidden;
         // A request for "latest" can name a different build after a restart. Its old bytes cannot be resumed safely.
         var target = pending is not null && !string.IsNullOrEmpty(externalVersion)
@@ -264,27 +266,42 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
         var request = new DownloadRequest(app.AppStoreId ?? 0, app.BundleId, target, externalVersion, pending is null && options.AcquireFreeLicenses);
         AppLog.Info($"{app.PackageKey}: downloading{(externalVersion is null ? "" : $" version {externalVersion}")}.");
         if (pending is null)
-            DownloadJournal.Record(options.DownloadDirectory, new PendingDownload(app.AppStoreId ?? 0, app.BundleId, app.Name, app.Version, externalVersion, target));
-        var path = await ipatool.DownloadAsync(request, progress, token).ConfigureAwait(false);
-
-        if (!IsValidPackage(path, app))
+            DownloadJournal.Record(downloadFolder, new PendingDownload(app.AppStoreId ?? 0, app.BundleId, app.Name, app.Version, externalVersion, target, options.AccountKey));
+        try
         {
-            DeleteDownload(path);
-            throw new IpatoolException(IpatoolErrorKind.Unknown, "The downloaded package is not the expected app.");
-        }
+            var path = await ipatool.DownloadAsync(request, progress, token).ConfigureAwait(false);
+            if (!string.Equals(Path.GetFullPath(path), Path.GetFullPath(target), PathComparison)
+                || new FileInfo(target).LinkTarget is not null)
+                throw new InvalidDataException("The package is not at the requested staging path.");
+            if (!IsValidPackage(target, app, externalVersion))
+            {
+                DeleteDownload(target);
+                throw new IpatoolException(IpatoolErrorKind.Unknown, "The downloaded package is not the expected licensed app.");
+            }
 
-        if (pending is null)
-            DownloadJournal.Complete(options.DownloadDirectory, target);
-        _downloaded[cacheKey] = path;
-        return path;
+            _downloaded[cacheKey] = target;
+            if (pending is not null)
+                return target;
+            var result = options.KeepDownloads ? KeepAsSaved(target, app, downloadFolder) : target;
+            DownloadJournal.Complete(downloadFolder, target);
+            return result;
+        }
+        catch
+        {
+            if (pending is null && !File.Exists(target) && !File.Exists(target + ".tmp"))
+                DownloadJournal.Complete(downloadFolder, target);
+            throw;
+        }
     }
 
     /// <summary>Interrupted downloads from a previous run that can be resumed.</summary>
-    public static IReadOnlyList<PendingDownload> ScanPending(string downloadDirectory)
+    public static IReadOnlyList<PendingDownload> ScanPending(string downloadDirectory, string? accountKey = null)
     {
         var staging = Staging(downloadDirectory);
-        return Enumerable.Reverse(DownloadJournal.Pending(downloadDirectory))
+        return Enumerable.Reverse(DownloadJournal.Load(downloadDirectory))
+            .Where(entry => accountKey is null || entry.AccountKey is null || accountKey == entry.AccountKey)
             .Where(entry => IsStagedDownload(entry, staging))
+            .Where(entry => File.Exists(entry.TargetPath) || File.Exists(entry.TargetPath + ".tmp"))
             .DistinctBy(entry => entry.ToInstalledApp().PackageKey)
             .ToList();
     }
@@ -323,7 +340,9 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
         var keep = new HashSet<string>(_downloaded.Values.Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase);
         // Keep interrupted downloads (and their .tmp) so a restart can resume them.
         var directory = Path.GetDirectoryName(staging)!;
-        foreach (var pending in DownloadJournal.Load(directory).Where(entry => IsStagedDownload(entry, staging)))
+        if (!DownloadJournal.TryLoad(directory, out var journal))
+            return;
+        foreach (var pending in journal.Where(entry => IsStagedDownload(entry, staging)))
         {
             keep.Add(Path.GetFullPath(pending.TargetPath));
             keep.Add(Path.GetFullPath(pending.TargetPath + ".tmp"));
@@ -331,7 +350,7 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
 
         foreach (var file in Directory.EnumerateFiles(staging))
         {
-            if (keep.Contains(Path.GetFullPath(file)))
+            if (keep.Contains(Path.GetFullPath(file)) || !IsGeneratedDownload(file))
                 continue;
             try
             {
@@ -342,6 +361,15 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
                 AppLog.Debug($"Could not remove {Path.GetFileName(file)}: {ex.Message}");
             }
         }
+    }
+
+    private static bool IsGeneratedDownload(string path)
+    {
+        var name = Path.GetFileName(path);
+        if (name.EndsWith(".tmp", StringComparison.Ordinal))
+            name = name[..^4];
+        return name.EndsWith(".ipa", StringComparison.Ordinal) && name.Length > 37
+            && name[^37] == '_' && Guid.TryParseExact(name.AsSpan(name.Length - 36, 32), "N", out _);
     }
 
     /// <summary>File name for an app saved to install later, readable in Explorer: "Name 1.2.3.ipa".</summary>
@@ -360,8 +388,8 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
     }
 
     /// <summary>
-    /// Moves a fresh download out of staging under its readable name. Only a file holding the
-    /// same app at the same version is ever replaced; any other file keeps its name.
+    /// Moves a fresh download out of staging without replacing any library file. Two builds
+    /// or two purchasers can have identical display names and versions.
     /// </summary>
     private string KeepAsSaved(string path, InstalledApp app, string folder)
     {
@@ -371,10 +399,10 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
 
         var version = IpaPackage.Read(path).Version;
         var target = Path.Combine(folder, SavedFileName(app.Name, version, app.BundleId));
-        for (var n = 2; File.Exists(target) && !IsSamePackage(target, app, version); n++)
+        for (var n = 2; Path.Exists(target); n++)
             target = Path.Combine(folder, SavedFileName(app.Name, version, app.BundleId, copy: n));
 
-        File.Move(path, target, overwrite: true);
+        File.Move(path, target);
         foreach (var (key, value) in _downloaded)
         {
             if (string.Equals(value, path, StringComparison.OrdinalIgnoreCase))
@@ -384,26 +412,18 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
         return target;
     }
 
-    private static bool IsSamePackage(string path, InstalledApp app, string version)
-    {
-        try
-        {
-            return IsValidPackage(path, app) && IpaPackage.Read(path).Version == version;
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            return false;
-        }
-    }
-
-    private static bool IsValidPackage(string path, InstalledApp app, bool requireLicense = false)
+    private static bool IsValidPackage(string path, InstalledApp app, string? externalVersion, bool saved = false)
     {
         if (!File.Exists(path))
             return false;
         try
         {
             var package = IpaPackage.Read(path);
-            if (requireLicense && (package.ITunesMetadata is not { Length: > 0 } || package.Sinf is not { Length: > 0 }))
+            if (package.Sinf is not { Length: > 0 } || (!saved && package.ITunesMetadata is not { Length: > 0 }))
+                return false;
+            if (!string.IsNullOrEmpty(externalVersion) && package.ExternalVersionId is not null && package.ExternalVersionId != externalVersion)
+                return false;
+            if (saved && !string.IsNullOrEmpty(app.Version) && package.Version != app.Version)
                 return false;
             if (app.BundleId.Length == 0)
                 return app.AppStoreId is not > 0 || package.AppStoreId == app.AppStoreId;
@@ -439,6 +459,7 @@ public sealed class TransferRunner(IAppStoreClient ipatool, IDeviceService devic
     private static (TransferFailure Failure, bool Fatal) Map(IpatoolErrorKind kind) => kind switch
     {
         IpatoolErrorKind.NotSignedIn or IpatoolErrorKind.SessionExpired or IpatoolErrorKind.ToolMissing => (TransferFailure.NotSignedIn, true),
+        IpatoolErrorKind.AccountMismatch => (TransferFailure.AccountMismatch, false),
         IpatoolErrorKind.LicenseRequired => (TransferFailure.NotPurchased, false),
         IpatoolErrorKind.PaidAppNotSupported or IpatoolErrorKind.SubscriptionRequired => (TransferFailure.PaidApp, false),
         IpatoolErrorKind.AppNotFound or IpatoolErrorKind.TemporarilyUnavailable => (TransferFailure.NotAvailable, false),

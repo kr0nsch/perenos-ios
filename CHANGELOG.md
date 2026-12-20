@@ -6,6 +6,24 @@ All notable changes to Perenos are listed here. The format follows
 
 ## [Unreleased]
 
+### 1.12.0 · сборка 1 / build 1
+
+Кандидат для проверки. Номер релиза остаётся `1.12.0`, версия файлов Windows — `1.12.0.1`. Для перехода с исходного выпуска потребуется ручная установка.
+
+- На экране восстановления можно отдельно посмотреть покупки, каталог и выбранные приложения. F5 сохраняет выбор и закреплённые версии для того же iPhone и аккаунта. При смене владельца список загружается заново.
+- Восстановление различает переизданные приложения по App Store ID. Приложения из каталога помечены отдельно, а при сбое проверки витрины видно, что список неполный.
+- Перед установкой проверяются идентификаторы, версия и наличие подписи покупки в IPA. При совпадении имён новая копия сохраняется отдельно. Прерванные загрузки учитывают аккаунт.
+- Уточнены прогресс и повтор после отмены. Демо изолировано от рабочих данных. При замене portable-версии предусмотрен откат, а удаление в Windows сохраняет посторонние файлы.
+- Пароль и код передаются встроенному `ipatool` через стандартный ввод. Обновлены Go и зависимости движка. Перед выпуском необходимы проверки входа и USB на реальных устройствах.
+
+Release candidate. The public version stays at `1.12.0`, with Windows file version `1.12.0.1`. The update from the original release is manual.
+
+- Filter restoration results by purchases, catalog or selection. F5 keeps selections and version choices for the same device and account. Switching purchasers reloads the list.
+- Distinguish reissued apps by App Store ID, label catalog suggestions and flag incomplete storefront results.
+- Check IPA identity, version and purchase signature presence before installation. Preserve existing copies and associate new interrupted downloads with the active account.
+- Improve progress and retry handling, isolate demo data, add portable rollback and preserve unrelated files on Windows uninstall.
+- Pass credentials to bundled `ipatool` via standard input. Update Go and engine dependencies. Verify sign-in and USB with real devices before distribution.
+
 ## [1.12.0] - 2026-12-02
 
 ### Добавлено

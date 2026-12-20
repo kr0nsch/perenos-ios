@@ -7,7 +7,7 @@ property of its respective owners and is used under the license shown.
 
 ------------------------------------------------------------------------------
 ipatool 2.8.0+3b02b4c (tools\ipatool.exe on Windows; tools/ipatool on macOS and Linux)
-The build applies the file-keyring patches listed in build/ipatool.json.
+The build applies the file-keyring, private stdin and dependency patches listed in build/ipatool.json.
 Native CGO is enabled on macOS and Linux.
 https://github.com/majd/ipatool/tree/3b02b4c55576562f2a55284cda9db9a4411d3067
 https://github.com/majd/ipatool

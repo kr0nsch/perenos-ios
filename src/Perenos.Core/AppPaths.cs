@@ -11,6 +11,11 @@ public sealed class AppPaths
     public const string ProductFolderName = "Perenos";
     public const string LegacyProductFolderName = "AppBridge";
 
+    // Both the single-instance lock and the application services must see the same,
+    // private directory. Never reuse another launch's demo data after PID recycling.
+    private static readonly Lazy<string> DemoDirectory = new(() =>
+        Directory.CreateTempSubdirectory($"PerenosDemo-{Environment.ProcessId}-").FullName);
+
     private readonly string? _legacyDataDirectory;
     private readonly string? _legacyDefaultDownloadDirectory;
     private readonly List<string> _migrationWarnings = [];
@@ -35,6 +40,8 @@ public sealed class AppPaths
 
     public bool IsPortable { get; }
 
+    public bool IsDemo { get; private init; }
+
     public string DataDirectory { get; }
 
     public string DefaultDownloadDirectory { get; }
@@ -49,7 +56,7 @@ public sealed class AppPaths
     public string AccountHome(string email)
     {
         var safe = string.Concat(email.Trim().Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_' or '@' ? c : '_'));
-        return Path.Combine(DataDirectory, "accounts", safe.Length > 0 ? safe : "account");
+        return Path.Combine(DataDirectory, "accounts", safe.Trim('.').Length > 0 ? safe : "account");
     }
 
     public string PairRecordsDirectory => Path.Combine(DataDirectory, "PairRecords");
@@ -65,10 +72,14 @@ public sealed class AppPaths
         appDirectory ??= AppContext.BaseDirectory;
         appDirectory = Path.GetFullPath(appDirectory);
 
-        if (Environment.GetEnvironmentVariable("PERENOS_DEMO") == "1")
+        if (Environment.GetEnvironmentVariable("PERENOS_DEMO") == "1"
+            || Environment.GetEnvironmentVariable("APPBRIDGE_DEMO") == "1"
+            || Environment.GetCommandLineArgs().Any(arg =>
+                arg.Equals("--demo", StringComparison.OrdinalIgnoreCase)
+                || arg.Equals("--demo-saved", StringComparison.OrdinalIgnoreCase)))
         {
-            var demoData = Path.Combine(Path.GetTempPath(), $"PerenosDemo-{Environment.ProcessId}");
-            return new AppPaths(appDirectory, true, demoData, Path.Combine(demoData, "Downloads"));
+            var demoData = DemoDirectory.Value;
+            return new AppPaths(appDirectory, true, demoData, Path.Combine(demoData, "Downloads")) { IsDemo = true };
         }
 
         if (File.Exists(Path.Combine(appDirectory, PortableMarkerFileName)))

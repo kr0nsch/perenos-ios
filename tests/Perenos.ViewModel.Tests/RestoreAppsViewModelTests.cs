@@ -111,6 +111,101 @@ public sealed class RestoreAppsViewModelTests
     }
 
     [Fact]
+    public async Task PurchaseAndCatalogFiltersNeverSelectHiddenItems()
+    {
+        var store = new FakeStore { Owned = [new OwnedApp(2, "app.two", "Zulu", "1.0", null)] };
+        var services = new[] { new Perenos.Core.Catalog.RussianServiceApp(7, "", "Alpha", "Family", null, "other", null) };
+        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog(), services), new IconCache(), new TestDispatcher());
+        await vm.LoadAsync(Target());
+        Assert.Equal("Zulu", vm.Visible.First().Name);
+        vm.SetFilterCommand.Execute(RestoreFilter.Purchases);
+        vm.ToggleSelectAllCommand.Execute(null);
+        Assert.Equal(2, Assert.Single(vm.SelectedApps).AppStoreId);
+        vm.Filter = RestoreFilter.Catalog;
+        Assert.Equal("ID 7", Assert.Single(vm.Visible).Detail);
+        Assert.Contains("Apps_HiddenSelection", vm.SelectionSummary);
+        vm.ToggleSelectAllCommand.Execute(null);
+        Assert.Equal(2, vm.SelectedCount);
+        vm.SearchText = "not in catalog";
+        Assert.True(vm.ShowNoMatches);
+        Assert.False(vm.CanSelectVisible);
+        vm.SetFilterCommand.Execute(RestoreFilter.Selected);
+        Assert.Equal("", vm.SearchText);
+        Assert.Equal(2, vm.VisibleCount);
+        vm.Visible[0].IsSelected = false;
+        Assert.Equal("Alpha", Assert.Single(vm.Visible).Name);
+        vm.Reset();
+        Assert.True(vm.ShowAll);
+        Assert.False(vm.HasSelection);
+    }
+
+    [Theory]
+    [InlineData("target", false, true)]
+    [InlineData("another", false, false)]
+    [InlineData("target", true, false)]
+    public async Task FailedRefreshPreservesOnlyChoicesForTheSameDeviceAndSession(string device, bool reset, bool keep)
+    {
+        var store = new FakeStore { Owned = [new OwnedApp(7, "app.a", "Test", "1.0", null)] };
+        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog()), new IconCache(), new TestDispatcher());
+        await vm.LoadAsync(Target());
+        var first = Assert.Single(vm.Visible);
+        first.IsSelected = true;
+        first.PinVersionCommand.Execute(new AppVersionInfo("pinned", "2.0"));
+
+        store.Error = new IpatoolException(IpatoolErrorKind.Network, "Offline");
+        await vm.LoadAsync(Target(), refresh: true);
+        Assert.True(vm.HasError);
+        Assert.False(vm.HasSelection);
+
+        if (reset)
+            vm.Reset();
+        store.Error = null;
+        await vm.LoadAsync(new DeviceItemViewModel(device, _ => Task.CompletedTask), refresh: true);
+        var item = Assert.Single(vm.Visible);
+        Assert.Equal(keep, item.IsSelected);
+        Assert.Equal(keep, item.HasPinned);
+    }
+
+    [Fact]
+    public async Task RefreshPreservesAPinnedBuildForTheSamePurchaseAndUpdatesCompatibility()
+    {
+        var store = new FakeStore { Owned = [new OwnedApp(7, "app.a", "Test", "1.0", null, "latest")] };
+        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog()), new IconCache(), new TestDispatcher());
+        var target = Target();
+        target.OsVersion = "17.0";
+        await vm.LoadAsync(target);
+        var item = Assert.Single(vm.Visible);
+        item.IsSelected = true;
+        item.PinVersionCommand.Execute(new AppVersionInfo("pinned", "2.0", MinimumOsVersion: "18.0"));
+        Assert.True(item.HasOsWarning);
+        await vm.LoadAsync(target, refresh: true);
+        var refreshed = Assert.Single(vm.Visible);
+        Assert.NotSame(item, refreshed);
+        Assert.True(refreshed.HasOsWarning);
+        Assert.Equal("pinned", Assert.Single(vm.SelectedApps).LatestExternalVersionId);
+        refreshed.UnpinVersionCommand.Execute(null);
+        Assert.False(refreshed.HasPinned);
+        Assert.False(refreshed.HasOsWarning);
+        Assert.Equal("latest", Assert.Single(vm.SelectedApps).LatestExternalVersionId);
+    }
+
+    [Fact]
+    public async Task OfflineAvailabilityIsLabeledUntilARefreshSucceeds()
+    {
+        var store = new FakeStore { Owned = [new OwnedApp(2, "app.two", "Two", "1.0", null)] };
+        var catalog = new FakeCatalog { Error = new HttpRequestException() };
+        var services = new[] { new Perenos.Core.Catalog.RussianServiceApp(7, "", "Alpha", "Family", null, "other", null) };
+        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, catalog, services), new IconCache(), new TestDispatcher());
+        await vm.LoadAsync(Target());
+        Assert.Equal("Restore_PartialResults", vm.Footnote);
+        Assert.Single(vm.Visible);
+        catalog.Error = null;
+        await vm.LoadAsync(Target(), refresh: true);
+        Assert.Equal(2, vm.VisibleCount);
+        Assert.False(vm.HasFootnote);
+    }
+
+    [Fact]
     public async Task CatalogTimeoutShowsNetworkErrorAndAllowsRetry()
     {
         var store = new FakeStore { Owned = [new OwnedApp(1, "app.one", "Owned", "1.0", null)] };
@@ -183,6 +278,36 @@ public sealed class RestoreAppsViewModelTests
 
         Assert.Equal("222", item.App.LatestExternalVersionId);
         Assert.True(item.HasPinned);
+    }
+
+    [Theory]
+    [InlineData(IpatoolErrorKind.SessionExpired, "Restore_VersionsSignIn")]
+    [InlineData(IpatoolErrorKind.Network, "Restore_VersionsFailed")]
+    public async Task VersionPickerStopsAfterASharedFailure(IpatoolErrorKind failure, string message)
+    {
+        var store = new FakeStore
+        {
+            Owned = [new OwnedApp(1, "app.one", "One", "1.0", null)],
+            Versions = ["111", "222", "333"],
+            MetadataFailure = failure,
+        };
+        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog()), new IconCache(), new TestDispatcher());
+        await vm.LoadAsync(Target());
+        var item = vm.Visible.Single();
+        item.Versions.Add(new AppVersionInfo("stale"));
+
+        await vm.LoadVersionsCommand.ExecuteAsync(item);
+
+        Assert.Equal(1, store.MetadataCalls);
+        Assert.Empty(item.Versions);
+        Assert.Equal(Loc.Get(message), item.VersionMessage);
+        Assert.False(item.IsLoadingVersions);
+
+        store.MetadataFailure = IpatoolErrorKind.AppNotFound;
+        await vm.LoadVersionsCommand.ExecuteAsync(item);
+        Assert.Equal(4, store.MetadataCalls);
+        Assert.Equal(["333", "222", "111"], item.Versions.Select(info => info.ExternalVersionId));
+        Assert.False(item.HasVersionMessage);
     }
 
     [Fact]
@@ -270,8 +395,16 @@ public sealed class RestoreAppsViewModelTests
             return pending.Task;
         }
 
-        public Task<AppVersionInfo> GetVersionMetadataAsync(long appId, string externalVersionId, CancellationToken cancellationToken = default) =>
-            Task.FromResult(new AppVersionInfo(externalVersionId, "9.9", null, "15.0"));
+        public IpatoolErrorKind? MetadataFailure { get; set; }
+        public int MetadataCalls { get; private set; }
+
+        public Task<AppVersionInfo> GetVersionMetadataAsync(long appId, string externalVersionId, CancellationToken cancellationToken = default)
+        {
+            MetadataCalls++;
+            return MetadataFailure is { } failure
+                ? Task.FromException<AppVersionInfo>(new IpatoolException(failure, "Metadata unavailable."))
+                : Task.FromResult(new AppVersionInfo(externalVersionId, "9.9", null, "15.0"));
+        }
     }
 
     private sealed class FakeDevices : IDeviceService

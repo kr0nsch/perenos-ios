@@ -12,16 +12,43 @@
     <c:PngConverter x:Key="Png"/>
     <c:InverseBoolConverter x:Key="Not"/>
   </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.scope">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+      <Setter Property="Padding" Value="6,3"/>
+      <Setter Property="MinHeight" Value="30"/>
+      <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    <Style Selector="Button.scope.active">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+    </Style>
+  </UserControl.Styles>
   <Grid Margin="24,4,24,8">
-    <Grid MaxWidth="640" HorizontalAlignment="Center" RowDefinitions="Auto,Auto,Auto,*,Auto" IsVisible="{Binding ShowRestoreContent}">
+    <Grid MaxWidth="640" HorizontalAlignment="Stretch" RowDefinitions="Auto,Auto,Auto,*,Auto" IsVisible="{Binding ShowRestoreContent}">
       <StackPanel>
         <TextBlock Text="{Binding AppsTitle}" Classes="h1" TextAlignment="Center" HorizontalAlignment="Center"/>
         <TextBlock Text="{Binding AppsSubtitle}" Classes="body muted" Margin="0,8,0,0" TextAlignment="Center" HorizontalAlignment="Center"/>
       </StackPanel>
-      <StackPanel Grid.Row="1" Margin="0,22,0,12" IsVisible="{Binding AppList.ShowList}">
-        <TextBox x:Name="SearchBox" PlaceholderText="{s:Text Apps_Search}" Text="{Binding AppList.SearchText}" AutomationProperties.Name="{s:Text Apps_Search}"/>
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,10,0,0">
-          <Button Content="{Binding AppList.SortButtonText}" AutomationProperties.Name="{Binding AppList.SortButtonText}" ToolTip.Tip="{Binding AppList.SortButtonText}">
+      <StackPanel Grid.Row="1" Margin="0,16,0,12" Spacing="10" IsVisible="{Binding AppList.ShowList}">
+        <Border Classes="soft" Padding="3" IsVisible="{Binding ShowSaveRestoreApps}">
+          <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="3">
+            <Button Classes="scope" Classes.active="{Binding Restore.ShowAll}" Content="{Binding Restore.AllText}"
+                    Command="{Binding Restore.SetFilterCommand}" CommandParameter="{x:Static vm:RestoreFilter.All}"/>
+            <Button Grid.Column="1" Classes="scope" Classes.active="{Binding Restore.ShowPurchases}" Content="{Binding Restore.PurchasesText}"
+                    Command="{Binding Restore.SetFilterCommand}" CommandParameter="{x:Static vm:RestoreFilter.Purchases}"/>
+            <Button Grid.Column="2" Classes="scope" Classes.active="{Binding Restore.ShowCatalog}" Content="{Binding Restore.CatalogText}"
+                    Command="{Binding Restore.SetFilterCommand}" CommandParameter="{x:Static vm:RestoreFilter.Catalog}"/>
+            <Button Grid.Column="3" Classes="scope" Classes.active="{Binding Restore.ShowSelected}" Content="{Binding Restore.SelectedText}"
+                    Command="{Binding Restore.SetFilterCommand}" CommandParameter="{x:Static vm:RestoreFilter.Selected}"/>
+          </Grid>
+        </Border>
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+          <TextBox x:Name="SearchBox" PlaceholderText="{Binding SearchPlaceholder}" Text="{Binding AppList.SearchText}" AutomationProperties.Name="{s:Text Apps_Search}"/>
+          <Button Grid.Column="1" Content="{Binding AppList.SortButtonText}" AutomationProperties.Name="{Binding AppList.SortButtonText}" ToolTip.Tip="{Binding AppList.SortButtonText}">
             <Button.Flyout>
               <MenuFlyout>
                 <MenuItem Header="{Binding AppList.SortByNameText}" Command="{Binding AppList.SetSortModeCommand}" CommandParameter="Name"/>
@@ -29,7 +56,11 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <Button Grid.Column="2" Content="{Binding AppList.SelectAllText}" Command="{Binding AppList.ToggleSelectAllCommand}" ToolTip.Tip="{Binding AppList.SelectAllHint}"/>
+          <Button Grid.Column="2" Padding="10,6" Command="{Binding RetryAppsCommand}" AutomationProperties.Name="{s:Text Apps_Refresh}" ToolTip.Tip="{s:Text Apps_Refresh}">
+            <PathIcon Width="16" Height="16" Foreground="{DynamicResource AccentTextBrush}" Data="M12,4 A8,8 0 1 0 20,12 L18,12 A6,6 0 1 1 16.25,7.75 L13,11 L21,11 L21,3 L17.7,6.3 A8,8 0 0 0 12,4 Z"/>
+          </Button>
+          <Button Grid.Column="3" Content="{Binding AppList.SelectAllText}" Command="{Binding AppList.ToggleSelectAllCommand}"
+                  IsEnabled="{Binding AppList.CanSelectVisible}" ToolTip.Tip="{Binding AppList.SelectAllHint}"/>
         </Grid>
       </StackPanel>
       <Border Grid.Row="2" Classes="card" Padding="14,10" Margin="0,0,0,12" IsVisible="{Binding ShowStorefrontStatus}">
@@ -45,7 +76,7 @@
               <DataTemplate DataType="vm:AppItemViewModel">
                 <StackPanel>
                   <TextBlock Text="{Binding SectionHeader}" Classes="eyebrow" Margin="12,16,12,6" IsVisible="{Binding ShowSectionHeader}"/>
-                  <primitives:ToggleButton x:Name="AppToggle" Classes="app-row" IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding IsSelectable}" AutomationProperties.Name="{Binding Name}">
+                  <primitives:ToggleButton x:Name="AppToggle" Classes="app-row" IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding IsSelectable}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Caption}">
                     <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="13">
                       <Border Width="24" Height="24" CornerRadius="12" BorderThickness="1.5" BorderBrush="{DynamicResource TertiaryTextBrush}" VerticalAlignment="Center">
                         <Border CornerRadius="12" Background="{DynamicResource AccentBrush}" IsVisible="{Binding IsChecked, ElementName=AppToggle}">
@@ -59,18 +90,25 @@
                         </Grid>
                       </Border>
                       <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
-                        <TextBlock Text="{Binding Name}" Classes="title"/>
-                        <TextBlock Text="{Binding Detail}" Classes="caption"/>
+                        <TextBlock Text="{Binding Name}" Classes="title" ToolTip.Tip="{Binding Name}"/>
+                        <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}"/>
                         <TextBlock Text="{Binding Caption}" Classes="caption" Foreground="{DynamicResource AccentTextBrush}" IsVisible="{Binding HasCaption}"/>
-                        <TextBlock Text="{Binding AvailabilityText}" Classes="caption" Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding HasAvailability}"/>
-                        <TextBlock Text="{Binding OsWarning}" Classes="caption" Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding HasOsWarning}"/>
+                        <TextBlock Text="{Binding AvailabilityText}" Classes="caption" Foreground="{DynamicResource WarningTextBrush}" IsVisible="{Binding HasAvailability}"/>
+                        <TextBlock Text="{Binding OsWarning}" Classes="caption" Foreground="{DynamicResource WarningTextBrush}" IsVisible="{Binding HasOsWarning}"/>
                         <TextBlock Text="{Binding PinnedText}" Classes="caption" Foreground="{DynamicResource AccentTextBrush}" IsVisible="{Binding HasPinned}"/>
-                        <Button Classes="link" Content="{s:Text Restore_VersionButton}" HorizontalAlignment="Left"
+                      </StackPanel>
+                      <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="2">
+                        <TextBlock Text="{Binding SizeText}" Classes="caption" HorizontalAlignment="Right" Margin="0,0,7,0"
+                                   IsVisible="{Binding SizeText, Converter={x:Static ac:StringConverters.IsNotNullOrEmpty}}"/>
+                        <Button Classes="link" Content="{s:Text Restore_VersionButton}" HorizontalAlignment="Right"
                                 Command="{Binding DataContext.Restore.LoadVersionsCommand, ElementName=AppListBox}" CommandParameter="{Binding}"
-                                IsVisible="{Binding IsSelectable}">
+                                IsVisible="{Binding CanChooseVersion}">
                           <Button.Flyout>
                             <Flyout Placement="Bottom" IsOpen="{Binding IsVersionsOpen, Mode=TwoWay}">
-                              <StackPanel MinWidth="240" Spacing="6">
+                              <StackPanel MinWidth="240" MaxWidth="320" Spacing="6">
+                                <Button Classes="link" Content="{s:Text Restore_VersionLatest}" IsVisible="{Binding HasPinned}"
+                                        Command="{Binding UnpinVersionCommand}"/>
+                                <TextBlock Text="{Binding VersionMessage}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasVersionMessage}"/>
                                 <TextBlock Text="{s:Text Restore_VersionsLoading}" Classes="caption" IsVisible="{Binding IsLoadingVersions}"/>
                                 <Button Classes="link" Content="{s:Text Common_Cancel}" HorizontalAlignment="Left"
                                         Command="{Binding DataContext.Restore.CancelVersionsCommand, ElementName=AppListBox}"
@@ -82,7 +120,7 @@
                                         <Button Classes="link" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                                 Command="{Binding $parent[ItemsControl].DataContext.PinVersionCommand}" CommandParameter="{Binding}">
                                           <StackPanel Spacing="1">
-                                            <TextBlock Text="{Binding DisplayVersion}" Classes="body"/>
+                                            <TextBlock Text="{Binding DisplayVersion}" Classes="body" IsVisible="{Binding DisplayVersion, Converter={x:Static ac:StringConverters.IsNotNullOrEmpty}}"/>
                                             <TextBlock Text="{Binding ExternalVersionId}" Classes="caption"/>
                                             <TextBlock Text="{Binding MinimumOsVersion}" Classes="caption" IsVisible="{Binding MinimumOsVersion, Converter={x:Static ac:StringConverters.IsNotNullOrEmpty}}"/>
                                           </StackPanel>
@@ -96,7 +134,6 @@
                           </Button.Flyout>
                         </Button>
                       </StackPanel>
-                      <TextBlock Grid.Column="3" Text="{Binding SizeText}" Classes="caption" VerticalAlignment="Center" Margin="8,0"/>
                     </Grid>
                   </primitives:ToggleButton>
                   <Border Classes="separator" Margin="76,0,10,0" IsVisible="{Binding ShowSeparator}"/>
@@ -104,7 +141,10 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <TextBlock Grid.Row="1" Text="{s:Text Apps_NoMatches}" Classes="body muted" Margin="20,28" HorizontalAlignment="Center" IsVisible="{Binding AppList.ShowNoMatches}"/>
+          <StackPanel VerticalAlignment="Center" Spacing="8" IsVisible="{Binding AppList.ShowNoMatches}">
+            <TextBlock Text="{s:Text Apps_NoMatches}" Classes="body muted" HorizontalAlignment="Center"/>
+            <Button Classes="link" Content="{s:Text Restore_ClearFilters}" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center"/>
+          </StackPanel>
         </Grid>
       </Border>
       <StackPanel Grid.Row="3" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" IsVisible="{Binding AppList.IsLoading}">

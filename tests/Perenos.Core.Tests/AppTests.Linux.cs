@@ -35,7 +35,8 @@ public sealed class LinuxAppTests
         var dir = TestPaths.TempDirectory();
         try
         {
-            var first = Ipatool.KeychainPassphrase.GetOrCreate(dir);
+            // Seed a private file so the adapter never reads or writes the user's Secret Service item.
+            var first = Ipatool.LinuxKeyring.GetOrCreate(dir, allowSecretService: false);
             var second = Ipatool.KeychainPassphrase.GetOrCreate(dir);
             Assert.Equal(first, second);
             Assert.True(first.Length >= 40);
@@ -56,7 +57,7 @@ public sealed class LinuxAppTests
         var home = TestPaths.TempDirectory();
         try
         {
-            var client = new Ipatool.IpatoolClient(exe, home);
+            var client = new Ipatool.IpatoolClient(exe, home, () => Ipatool.LinuxKeyring.GetOrCreate(home, allowSecretService: false));
             var account = await client.GetAccountAsync();
 
             Assert.Null(account);

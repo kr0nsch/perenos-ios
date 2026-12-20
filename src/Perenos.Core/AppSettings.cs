@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -89,8 +90,35 @@ public sealed class SettingsStore
     {
         try
         {
-            if (File.Exists(path))
-                return JsonSerializer.Deserialize(File.ReadAllText(path), SettingsJsonContext.Default.AppSettings) ?? new AppSettings();
+            if (File.Exists(path) &&
+                JsonSerializer.Deserialize(File.ReadAllText(path), SettingsJsonContext.Default.AppSettings) is { } settings)
+            {
+                // JSON can contain null and out-of-range numbers even for non-nullable properties.
+                // Repair individual fields without losing valid preferences or session mappings.
+                settings.ActiveAccount = settings.ActiveAccount?.Trim() ?? "";
+                settings.KnownAccounts = (settings.KnownAccounts ?? [])
+                    .Where(email => !string.IsNullOrWhiteSpace(email)).Select(email => email.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                settings.AccountHomeKeys = (settings.AccountHomeKeys ?? [])
+                    .Where(pair => !string.IsNullOrWhiteSpace(pair.Key) && pair.Value is not null)
+                    .ToDictionary();
+                if (!Enum.IsDefined(settings.VersionPolicy))
+                    settings.VersionPolicy = VersionPolicy.Latest;
+                if (!Enum.IsDefined(settings.Theme))
+                    settings.Theme = ThemePreference.System;
+                settings.Language ??= "";
+                try { _ = CultureInfo.GetCultureInfo(settings.Language); }
+                catch (CultureNotFoundException) { settings.Language = ""; }
+                if (!string.IsNullOrWhiteSpace(settings.DownloadDirectory))
+                {
+                    try { _ = Path.GetFullPath(settings.DownloadDirectory); }
+                    catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+                    {
+                        settings.DownloadDirectory = null;
+                    }
+                }
+                return settings;
+            }
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {

@@ -29,7 +29,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.26.5"
+          go-version: "1.26.12"
           cache: false
 
       - name: Build ipatool (checksum-verified source)
@@ -52,6 +52,10 @@ jobs:
 
       - name: Build app (ARM64)
         run: dotnet build src/Perenos/Perenos.csproj -c Release -r win-arm64
+
+      - name: Check release validation against isolated fixtures
+        shell: pwsh
+        run: ./tests/Test-ReleaseValidation.ps1
 
       - uses: actions/setup-node@v7
         with:
@@ -81,7 +85,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.26.5"
+          go-version: "1.26.12"
           cache: false
 
       - name: Build ipatool (checksum-verified source)
@@ -142,7 +146,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.26.5"
+          go-version: "1.26.12"
           cache: false
 
       - name: Build ipatool (checksum-verified source)

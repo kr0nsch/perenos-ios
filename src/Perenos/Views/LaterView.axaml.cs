@@ -12,6 +12,6 @@ public sealed partial class LaterView : UserControl
     private async void ShowSignIn(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel viewModel && TopLevel.GetTopLevel(this) is Window owner)
-            await new SignInWindow(viewModel.Account).ShowDialog(owner);
+            await viewModel.RunDialogAsync(() => new SignInWindow(viewModel.Account).ShowDialog(owner));
     }
 }

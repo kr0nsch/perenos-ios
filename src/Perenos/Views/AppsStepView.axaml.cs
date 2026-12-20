@@ -12,7 +12,6 @@ public sealed partial class AppsStepView : UserControl
     public AppsStepView()
     {
         AvaloniaXamlLoader.Load(this);
-        SizeChanged += (_, _) => UpdateListHeight();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(DoubleTappedEvent, OnDoubleTapped, RoutingStrategies.Bubble);
     }
@@ -20,7 +19,9 @@ public sealed partial class AppsStepView : UserControl
     /// <summary>Double-click a row to install just that app, without ticking checkboxes.</summary>
     private void OnDoubleTapped(object? sender, TappedEventArgs e)
     {
-        if (DataContext is not MainViewModel vm || (e.Source as Control)?.DataContext is not AppItemViewModel item || !item.IsSelectable)
+        if (DataContext is not MainViewModel vm || e.Source is not Control control
+            || control.DataContext is not AppItemViewModel item || !item.IsSelectable
+            || control.FindAncestorOfType<Button>(includeSelf: true) is { } button && !button.Classes.Contains("app-row"))
             return;
         vm.AppList.ClearSelection();
         item.IsSelected = true;
@@ -47,16 +48,16 @@ public sealed partial class AppsStepView : UserControl
             vm.RetryAppsCommand.Execute(null);
             e.Handled = true;
         }
-        else if (e.Key == Key.Enter && e.Source is not TextBox && vm.PrimaryCommand.CanExecute(null))
+        else if (e.Key == Key.Escape && SearchBox.IsFocused && vm.AppList.SearchText.Length > 0)
+        {
+            vm.AppList.SearchText = "";
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && e.Source is not (TextBox or Button) && vm.PrimaryCommand.CanExecute(null))
         {
             vm.PrimaryCommand.Execute(null);
             e.Handled = true;
         }
     }
 
-    private void UpdateListHeight()
-    {
-        var listBox = this.GetVisualDescendants().OfType<ListBox>().Single();
-        listBox.MaxHeight = Math.Max(128, Bounds.Height - 280);
-    }
 }

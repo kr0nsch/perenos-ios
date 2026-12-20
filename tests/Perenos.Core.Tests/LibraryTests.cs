@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
+using Perenos.Core.Devices;
 using Perenos.Core.Library;
 
 namespace Perenos.Core.Tests;
@@ -10,6 +11,30 @@ public sealed class LibraryTests : IDisposable
     private readonly string _folder = TestPaths.TempDirectory();
 
     public void Dispose() => Directory.Delete(_folder, true);
+
+    [Fact]
+    public void ScanningAndInstallingRejectArchivesWithTwoDifferentMainApps()
+    {
+        var path = TestIpa.Create(_folder, "com.example.weather");
+        using (var zip = ZipFile.Open(path, ZipArchiveMode.Update))
+            Write(zip, "Payload/Other.app/Info.plist", TestIpa.Plist(new Dictionary<string, string?> { ["CFBundleIdentifier"] = "com.example.other" }));
+        Assert.Throws<InvalidDataException>(() => IpaPackage.Read(path));
+        Assert.Throws<InvalidDataException>(() => SavedAppLibrary.Read(path));
+        Assert.Equal(path, Assert.Single(SavedAppLibrary.Scan(_folder).UnreadableFiles));
+    }
+
+    [Theory]
+    [InlineData("Payload/Other.app/SC_Info/Other.sinf", "other")]
+    [InlineData("Payload/Demo.app/SC_Info/Nested/Other.sinf", "other")]
+    [InlineData("Payload/Demo.app/SC_Info/Demo.sinf", "")]
+    public void OnlyNonemptyLicenseDataForTheMainAppCounts(string entry, string contents)
+    {
+        var path = TestIpa.Create(_folder, "com.example.weather", withSinf: false);
+        using (var zip = ZipFile.Open(path, ZipArchiveMode.Update))
+            Write(zip, entry, contents);
+        Assert.Null(IpaPackage.Read(path).Sinf);
+        Assert.Throws<InvalidDataException>(() => SavedAppLibrary.Read(path));
+    }
 
     [Fact]
     public void ReadsAppStoreMetadata()
@@ -31,6 +56,7 @@ public sealed class LibraryTests : IDisposable
         Assert.Equal("Example LLC", app.Developer);
         Assert.Equal(123456, app.AppStoreId);
         Assert.Equal("987", app.ExternalVersionId);
+        Assert.Equal(app.ExternalVersionId, IpaPackage.Read(path).ExternalVersionId);
         Assert.Equal("owner@example.com", app.PurchaserAppleId);
         Assert.Equal("16.0", app.MinimumOsVersion);
         Assert.True(app.RunsOnIPhone);

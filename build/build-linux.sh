@@ -16,6 +16,11 @@ if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   exit 2
 fi
 
+BUILD_NUMBER="$(DOTNET_NOLOGO=1 dotnet msbuild "$ROOT/Directory.Build.props" -nologo -p:Version="$VERSION" -getProperty:PerenosBuild)"
+[[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]] || { echo "Invalid build number" >&2; exit 2; }
+DEB_VERSION="$VERSION"
+if [[ "$BUILD_NUMBER" != 0 ]]; then DEB_VERSION="$VERSION-$BUILD_NUMBER"; fi
+
 RIDS=("${@:2}")
 if [[ ${#RIDS[@]} -eq 0 ]]; then
   case "$(uname -m)" in
@@ -131,7 +136,7 @@ EOF
   INSTALLED_KB="$(du -sk "$DEB_ROOT/opt" "$DEB_ROOT/usr" | awk '{sum += $1} END {print sum}')"
   cat > "$DEB_ROOT/DEBIAN/control" <<EOF
 Package: perenos
-Version: ${VERSION}
+Version: ${DEB_VERSION}
 Section: utils
 Priority: optional
 Architecture: ${DEB_ARCH}
@@ -152,7 +157,8 @@ EOF
   rm -f "$DEB_OUT"
   dpkg-deb --root-owner-group --build "$DEB_ROOT" "$DEB_OUT" >/dev/null
 
-  (cd "$RELEASE" && sha256sum "$TAR_NAME" "$DEB_NAME") >> "$RELEASE/SHA256SUMS.txt"
+  (cd "$RELEASE" && sha256sum "$TAR_NAME" "$DEB_NAME") > "$WORK/checksum.txt"
+  bash "$ROOT/build/update-checksums.sh" "$RELEASE/SHA256SUMS.txt" "$WORK/checksum.txt"
   echo "Created $TAR_OUT"
   echo "Created $DEB_OUT"
 

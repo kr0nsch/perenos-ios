@@ -39,9 +39,9 @@ public sealed partial class AppsViewModel(
     [ObservableProperty]
     public partial bool HasUnavailableApps { get; set; }
 
-    public async Task LoadAsync(DeviceItemViewModel source)
+    public async Task LoadAsync(DeviceItemViewModel source, bool refresh = false)
     {
-        if (LoadedFromUdid == source.Udid && Error is null)
+        if (!refresh && LoadedFromUdid == source.Udid && Error is null)
             return;
 
         _loading?.Cancel();
@@ -49,11 +49,10 @@ public sealed partial class AppsViewModel(
         var loading = new CancellationTokenSource();
         _loading = loading;
         var token = loading.Token;
-        LoadedFromUdid = null;
-
         IsLoading = true;
         Error = null;
-        Clear();
+        ClearForReload(LoadedFromUdid, source.Udid);
+        LoadedFromUdid = null;
         try
         {
             var apps = await devices.GetUserAppsAsync(source.Udid, token);
@@ -61,13 +60,17 @@ public sealed partial class AppsViewModel(
             if (!ReferenceEquals(_loading, loading))
                 return;
             _notFromStore = apps.Count(a => !a.IsFromAppStore);
-            SetItems(apps.Where(a => a.IsFromAppStore).Select(a => new AppItemViewModel(a)).ToList());
+            var items = apps.Where(a => a.IsFromAppStore).Select(a => new AppItemViewModel(a)).ToList();
+            SetItems(items);
             UpdateFootnote();
             LoadedFromUdid = source.Udid;
             _ = LoadIconsAsync(source.Udid, token);
             CheckStorefront();
         }
         catch (OperationCanceledException)
+        {
+        }
+        catch (Exception) when (token.IsCancellationRequested || !ReferenceEquals(_loading, loading))
         {
         }
         catch (DeviceOperationException ex) when (!token.IsCancellationRequested && ReferenceEquals(_loading, loading))
@@ -106,6 +109,7 @@ public sealed partial class AppsViewModel(
         Error = null;
         IsLoading = false;
         Clear();
+        SearchText = "";
     }
 
     /// <summary>Checks the loaded source iPhone again after the account changes.</summary>

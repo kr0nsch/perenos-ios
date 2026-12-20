@@ -6,7 +6,7 @@
   ./build/build.ps1 -Version 1.2.3 -RuntimeIdentifier win-x64, win-arm64
 .NOTES
   Outputs go to artifacts\release together with SHA256SUMS.txt.
-  Requires the .NET 10 SDK, Go 1.26.5 and Inno Setup 6 (ISCC.exe) for the installer.
+  Requires the .NET 10 SDK, Go 1.26.12 and Inno Setup 6 (ISCC.exe) for the installer.
 #>
 [CmdletBinding()]
 param(
@@ -33,7 +33,9 @@ function Remove-BuildDirectory([string] $Path) {
     if (-not $target.StartsWith($artifactsPrefix, [StringComparison]::OrdinalIgnoreCase)) {
         throw "Refusing to remove a directory outside artifacts: $target"
     }
-    Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $target) {
+        Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction Stop
+    }
 }
 
 function Invoke-Checked([scriptblock] $Command) {
@@ -63,6 +65,8 @@ if (-not $PSBoundParameters.ContainsKey('Version')) {
     if ($LASTEXITCODE -ne 0) { throw 'Could not read Version from Directory.Build.props.' }
 }
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 1.2.3 (got '$Version')." }
+$expectedFileVersion = dotnet msbuild (Join-Path $root 'Directory.Build.props') -nologo -p:Version=$Version -getProperty:FileVersion
+if ($LASTEXITCODE -ne 0) { throw 'Could not read the file version.' }
 
 $signTool = $null
 if ($SignCertificate) {
@@ -86,6 +90,18 @@ if (-not $SkipTests) {
     Invoke-Checked { dotnet test (Join-Path $root 'tests\Perenos.Core.Tests\Perenos.Core.Tests.csproj') -c Release }
     Invoke-Checked { dotnet test (Join-Path $root 'tests\Perenos.ViewModel.Tests\Perenos.ViewModel.Tests.csproj') -c Release }
     Invoke-Checked { dotnet test (Join-Path $root 'tests\Perenos.Ui.Tests\Perenos.Ui.Tests.csproj') -c Release }
+    if (-not $SkipInstaller) {
+        $iscc = Find-Iscc
+        if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) is required for the installer checks.' }
+        $checks = Join-Path $artifacts 'installer-tests'
+        New-Item -ItemType Directory -Force -Path $checks | Out-Null
+        Invoke-Checked { & $iscc /Q "/O$checks" (Join-Path $root 'installer\StorageChecks.iss') }
+        $test = Start-Process -FilePath (Join-Path $checks 'StorageChecks.exe') -WindowStyle Hidden -Wait -PassThru `
+            -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$checks\checks.log`"")
+        if ($test.ExitCode -ne 0 -or -not (Select-String -Quiet -SimpleMatch 'Perenos storage checks passed' -LiteralPath (Join-Path $checks 'checks.log'))) {
+            throw 'Isolated installer storage checks failed.'
+        }
+    }
 }
 
 foreach ($rid in $RuntimeIdentifier) {
@@ -101,7 +117,12 @@ foreach ($rid in $RuntimeIdentifier) {
             -p:Version=$Version -p:ContinuousIntegrationBuild=true -o $publish
     }
     if (-not (Test-Path (Join-Path $publish 'tools\ipatool.exe'))) { throw "ipatool.exe is missing from the $rid build." }
-    # Sign the application and its Core library; ipatool retains its upstream build.
+    foreach ($file in @('Perenos.exe', 'Perenos.Core.dll', 'Perenos.Presentation.dll')) {
+        if ((Get-Item -LiteralPath (Join-Path $publish $file)).VersionInfo.FileVersionRaw.ToString() -ne $expectedFileVersion) {
+            throw "Unexpected file version in $file. Expected $expectedFileVersion."
+        }
+    }
+    # Sign the application and Core library. Keep the pinned ipatool build byte-for-byte intact.
     Invoke-Sign @((Join-Path $publish 'Perenos.exe'), (Join-Path $publish 'Perenos.dll'), (Join-Path $publish 'Perenos.Core.dll'))
 
     # Portable: same files plus the marker that keeps all data next to the app.
@@ -129,6 +150,9 @@ foreach ($rid in $RuntimeIdentifier) {
             $isccArgs += "/Ssigntool=`"$signTool`" sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f `"$SignCertificate`" /p `"$SignPassword`" " + '$f'
         }
         Invoke-Checked { & $iscc @isccArgs (Join-Path $root 'installer\Perenos.iss') }
+        if ((Get-Item -LiteralPath (Join-Path $release "Perenos-$Version-setup-$arch.exe")).VersionInfo.FileVersionRaw.ToString() -ne $expectedFileVersion) {
+            throw "Unexpected installer version. Expected $expectedFileVersion."
+        }
         Write-Host "Created Perenos-$Version-setup-$arch.exe" -ForegroundColor Green
     }
 }
@@ -138,5 +162,6 @@ $sums = Get-ChildItem $release -File | Where-Object Name -ne 'SHA256SUMS.txt' | 
 }
 # LF line endings so `sha256sum -c SHA256SUMS.txt` works on Linux, macOS and Git Bash.
 [IO.File]::WriteAllText((Join-Path $release 'SHA256SUMS.txt'), (($sums -join "`n") + "`n"), [Text.Encoding]::ASCII)
+& (Join-Path $PSScriptRoot 'Test-Release.ps1') -Directory $release -Version $Version
 Write-Host ""
 Get-ChildItem $release | Format-Table Name, @{ n = 'Size (MB)'; e = { [math]::Round($_.Length / 1MB, 1) } } -AutoSize

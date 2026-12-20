@@ -1,0 +1,25 @@
+--- a/cmd/root.go
++++ b/cmd/root.go
+@@ -3,4 +3,7 @@ package cmd
+ import (
+ 	"context"
++	"encoding/json"
+ 	"errors"
++	"io"
++	"os"
+ 	"reflect"
+@@ -61,3 +64,14 @@ func rootCmd() *cobra.Command {
+ func Execute() int {
+ 	cmd := rootCmd()
++	// Perenos sends a single JSON argument array over a private pipe, then closes it.
++	// Keep the native CLI intact. Never print input on malformed or oversized requests.
++	if len(os.Args) == 2 && os.Args[1] == "--perenos-stdin" {
++		const limit = 64 * 1024
++		payload, err := io.ReadAll(io.LimitReader(os.Stdin, limit+1))
++		var args []string
++		if err != nil || len(payload) > limit || json.Unmarshal(payload, &args) != nil || len(args) == 0 {
++			return 2
++		}
++		cmd.SetArgs(args)
++	}
+ 	err := cmd.Execute()

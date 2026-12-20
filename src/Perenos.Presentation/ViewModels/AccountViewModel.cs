@@ -37,8 +37,9 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
     [RelayCommand]
     private async Task SwitchAccountAsync(string email)
     {
-        if (services is null || IsBusy || string.IsNullOrWhiteSpace(email))
+        if (services is null || IsBusy || IsChecking || string.IsNullOrWhiteSpace(email))
             return;
+        DismissSignIn();
         IsBusy = true;
         try
         {
@@ -118,6 +119,7 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
 
     public async Task RefreshAsync()
     {
+        RefreshKnown();
         if (!ipatool.IsAvailable)
         {
             State = AccountState.Unavailable;
@@ -130,6 +132,8 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
             var account = services is null ? await ipatool.GetAccountAsync() : await services.GetAccountAsync();
             if (account is null)
             {
+                Email = "";
+                Name = "";
                 State = AccountState.SignedOut;
                 return;
             }
@@ -150,7 +154,7 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
         IsSignedOut && !IsBusy && InputEmail.Trim().Length > 0 && InputPassword.Length > 0 && (!IsCodeRequired || InputCode.Trim().Length >= 6);
 
     [RelayCommand(CanExecute = nameof(CanSignIn))]
-    private async Task SignInAsync()
+    private async Task SignInAsync(CancellationToken cancellationToken)
     {
         if (!CanSignIn())
             return;
@@ -161,7 +165,9 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
         {
             var email = InputEmail.Trim();
             services?.PrepareAccountSignIn(email);
-            var result = await ipatool.LoginAsync(email, InputPassword, IsCodeRequired ? InputCode : null);
+            var result = await ipatool.LoginAsync(email, InputPassword, IsCodeRequired ? InputCode : null, cancellationToken);
+            if (cancellationToken.IsCancellationRequested && result.Status != LoginStatus.SignedIn)
+                return;
             switch (result.Status)
             {
                 case LoginStatus.SignedIn:
@@ -183,6 +189,10 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
                     Error = FriendlyError(result.Error);
                     break;
             }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The user closed the form or left the sign-in step.
         }
         catch (IpatoolException ex)
         {
@@ -253,6 +263,13 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
     }
 
     public void RefreshLocalization() => OnPropertyChanged((string?)null);
+
+    public void DismissSignIn()
+    {
+        if (SignInCommand.IsRunning && !IsSignedIn)
+            SignInCommand.Cancel();
+        ResetForm();
+    }
 
     private void ResetForm()
     {

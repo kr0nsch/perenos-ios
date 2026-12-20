@@ -25,7 +25,6 @@ public sealed partial class InstallViewModel : ObservableObject
     private readonly AppServices _services;
     private readonly IconCache _icons;
     private readonly IUiDispatcher _dispatcher;
-    private readonly ConcurrentDictionary<string, TransferUpdate> _lastUpdate = new();
     private readonly Dictionary<string, SavedApp> _saved = new(StringComparer.Ordinal);
     private CancellationTokenSource? _run;
     private int _runGeneration;
@@ -134,6 +133,8 @@ public sealed partial class InstallViewModel : ObservableObject
 
     public Task RetryAsync()
     {
+        if (IsRunning)
+            return Task.CompletedTask;
         var retry = Items.Where(i => i.IsFailed || i.Stage == TransferStage.Canceled).Select(i => i.App).ToList();
         if (retry.Count == 0 || (_targetUdid is null && Flow != Flow.Save))
             return Task.CompletedTask;
@@ -163,7 +164,6 @@ public sealed partial class InstallViewModel : ObservableObject
         // Busy from the first moment, so a second click can't start another run while icons load.
         State = InstallState.Running;
         Items.Clear();
-        _lastUpdate.Clear();
         for (var i = 0; i < apps.Count; i++)
             Items.Add(new TransferItemViewModel(apps[i], null, flow) { ShowSeparator = i > 0 });
 
@@ -195,7 +195,6 @@ public sealed partial class InstallViewModel : ObservableObject
         _saveFromRestore = false;
         _run?.Cancel();
         Items.Clear();
-        _lastUpdate.Clear();
         State = InstallState.Ready;
         OverallProgress = 0;
         CompletedCount = 0;
@@ -214,6 +213,10 @@ public sealed partial class InstallViewModel : ObservableObject
         var targetUdid = _targetUdid;
         State = InstallState.Running;
         WasCanceled = false;
+        var updates = new ConcurrentDictionary<string, TransferUpdate>();
+        var active = apps.Select(app => app.PackageKey).ToHashSet(StringComparer.Ordinal);
+        foreach (var item in Items.Where(item => active.Contains(item.App.PackageKey)))
+            item.Apply(new TransferUpdate(TransferStage.Waiting));
         Recount();
 
         var useRestoreOptions = flow == Flow.Restore || _saveFromRestore;
@@ -221,10 +224,12 @@ public sealed partial class InstallViewModel : ObservableObject
             _resumeDirectory ?? _services.DownloadDirectory,
             _services.Settings.Current.KeepDownloads,
             useRestoreOptions ? VersionPolicy.Latest : _services.Settings.Current.VersionPolicy,
-            !useRestoreOptions && _services.Settings.Current.AcquireFreeLicenses);
+            !useRestoreOptions && _services.Settings.Current.AcquireFreeLicenses,
+            TransferOptions.KeyFor(_services.Settings.Current.ActiveAccount));
 
         AppLog.Info($"{flow}: {apps.Count} app(s).");
         KeepAwake.Enable();
+        TransferUpdate? interrupted = null;
         try
         {
             if (loadIcons)
@@ -242,7 +247,12 @@ public sealed partial class InstallViewModel : ObservableObject
             run.Token.ThrowIfCancellationRequested();
             if (generation != _runGeneration)
                 return;
-            void ReportCurrent(InstalledApp app, TransferUpdate update) => Report(app, update, generation);
+            var rows = Items.DistinctBy(i => i.App.PackageKey).ToDictionary(i => i.App.PackageKey);
+            void ReportCurrent(InstalledApp app, TransferUpdate update)
+            {
+                if (rows.TryGetValue(app.PackageKey, out var item))
+                    Report(item, update, generation, updates);
+            }
             switch (flow)
             {
                 case Flow.Save:
@@ -265,8 +275,7 @@ public sealed partial class InstallViewModel : ObservableObject
             if (generation != _runGeneration)
                 return;
             WasCanceled = true;
-            foreach (var item in Items.Where(i => !i.IsCompleted && !i.IsFailed))
-                item.Apply(new TransferUpdate(TransferStage.Canceled));
+            interrupted = new TransferUpdate(TransferStage.Canceled);
             AppLog.Info("Installation stopped by the user.");
         }
         catch (Exception ex)
@@ -274,8 +283,7 @@ public sealed partial class InstallViewModel : ObservableObject
             if (generation != _runGeneration)
                 return;
             AppLog.Error("The installation run failed.", ex);
-            foreach (var item in Items.Where(i => !i.IsCompleted && !i.IsFailed))
-                item.Apply(new TransferUpdate(TransferStage.Failed, Failure: TransferFailure.Unknown, Detail: ex.Message));
+            interrupted = new TransferUpdate(TransferStage.Failed, Failure: TransferFailure.Unknown, Detail: ex.Message);
         }
         finally
         {
@@ -284,36 +292,48 @@ public sealed partial class InstallViewModel : ObservableObject
                 _run = null;
         }
 
-        // Let the last queued progress updates land before summarising.
-        await Task.Delay(150);
         if (generation != _runGeneration)
             return;
+        // A busy UI queue can outlive the transfer. Reconcile the worker's final states
+        // on this continuation before showing the summary, without relying on a delay.
+        foreach (var item in Items.Where(item => active.Contains(item.App.PackageKey)))
+        {
+            if (updates.TryGetValue(item.App.PackageKey, out var latest))
+                item.Apply(latest);
+            if (interrupted is { } stop && !item.IsCompleted && !item.IsFailed)
+                item.Apply(stop);
+        }
         Recount();
         State = InstallState.Finished;
         AppLog.Info($"Finished: {CompletedCount} done, {FailedCount} failed.");
     }
 
-    private void Report(InstalledApp app, TransferUpdate update, int generation)
+    private void Report(TransferItemViewModel item, TransferUpdate update, int generation, ConcurrentDictionary<string, TransferUpdate> updates)
     {
         if (generation != _runGeneration)
             return;
 
         // Progress arrives very often; only forward visible changes to the UI thread.
-        if (_lastUpdate.TryGetValue(app.PackageKey, out var last) && last.Stage == update.Stage
+        var key = item.App.PackageKey;
+        if (updates.TryGetValue(key, out var last) && last.Stage == update.Stage
             && Math.Abs((last.Fraction ?? 0) - (update.Fraction ?? 0)) < 0.005
             && Math.Abs(last.BytesReceived - update.BytesReceived) < 2_000_000)
             return;
-        _lastUpdate[app.PackageKey] = update;
+        updates[key] = update;
 
         _dispatcher.TryEnqueue(() =>
         {
-            if (generation != _runGeneration)
+            if (generation != _runGeneration || !IsRunning || updates[key] != update)
                 return;
-            var item = Items.FirstOrDefault(i => i.App.PackageKey == app.PackageKey);
-            if (item is null)
-                return;
+            var progress = item.OverallFraction;
+            var completed = item.IsCompleted;
+            var failed = item.IsFailed;
             item.Apply(update);
-            Recount();
+            if (item.IsCompleted != completed)
+                CompletedCount += item.IsCompleted ? 1 : -1;
+            if (item.IsFailed != failed)
+                FailedCount += item.IsFailed ? 1 : -1;
+            OverallProgress = Math.Clamp(OverallProgress + (item.OverallFraction - progress) * 100 / Items.Count, 0, 100);
         });
     }
 

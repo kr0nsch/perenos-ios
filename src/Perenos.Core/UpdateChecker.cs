@@ -19,25 +19,23 @@ public sealed record AppRelease(string Version, IReadOnlyList<ReleaseAsset> Asse
 /// </summary>
 public sealed class UpdateChecker(HttpClient http)
 {
+    private const string ReleaseApi = "https://api.github.com/repos/kr0nsch/perenos-ios/releases/latest";
+    private const string Releases = "https://github.com/kr0nsch/perenos-ios/releases";
+    private const int MaxMetadataBytes = 1024 * 1024;
+    private const long MaxPackageBytes = 1024L * 1024 * 1024;
+
     public async Task<AppUpdateInfo?> CheckAppAsync(string currentVersion, CancellationToken cancellationToken = default)
     {
-        var json = await GetJsonAsync("https://api.github.com/repos/kr0nsch/perenos-ios/releases/latest", cancellationToken).ConfigureAwait(false);
-        var tag = json.TryGetProperty("tag_name", out var t) ? t.GetString() : null;
-        var url = json.TryGetProperty("html_url", out var u) ? u.GetString() : null;
-        if (string.IsNullOrWhiteSpace(tag))
-            return null;
-        var latest = tag.TrimStart('v', 'V');
-        return IsNewer(currentVersion, latest) ? new AppUpdateInfo("Perenos", latest, url ?? "") : null;
+        var json = await GetJsonAsync(ReleaseApi, cancellationToken).ConfigureAwait(false);
+        var (tag, latest) = ReadTag(json);
+        return IsNewer(currentVersion, latest) ? new AppUpdateInfo("Perenos", latest, $"{Releases}/tag/{tag}") : null;
     }
 
     /// <summary>The newest release with its assets, or null when the current version is up to date.</summary>
     public async Task<AppRelease?> CheckAppReleaseAsync(string currentVersion, CancellationToken cancellationToken = default)
     {
-        var json = await GetJsonAsync("https://api.github.com/repos/kr0nsch/perenos-ios/releases/latest", cancellationToken).ConfigureAwait(false);
-        var tag = json.TryGetProperty("tag_name", out var t) ? t.GetString() : null;
-        if (string.IsNullOrWhiteSpace(tag))
-            return null;
-        var latest = tag.TrimStart('v', 'V');
+        var json = await GetJsonAsync(ReleaseApi, cancellationToken).ConfigureAwait(false);
+        var (tag, latest) = ReadTag(json);
         if (!IsNewer(currentVersion, latest))
             return null;
         var assets = new List<ReleaseAsset>();
@@ -45,14 +43,31 @@ public sealed class UpdateChecker(HttpClient http)
         {
             foreach (var asset in array.EnumerateArray())
             {
-                var name = asset.TryGetProperty("name", out var n) ? n.GetString() : null;
-                var url = asset.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
-                if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(url))
+                if (asset.ValueKind != JsonValueKind.Object
+                    || !asset.TryGetProperty("name", out var n) || n.ValueKind != JsonValueKind.String
+                    || !asset.TryGetProperty("browser_download_url", out var u) || u.ValueKind != JsonValueKind.String)
                     continue;
-                assets.Add(new ReleaseAsset(name, url, asset.TryGetProperty("size", out var s) ? s.GetInt64() : 0));
+                var name = n.GetString()!;
+                var url = u.GetString()!;
+                if (string.IsNullOrWhiteSpace(name) || url != $"{Releases}/download/{tag}/{Uri.EscapeDataString(name)}")
+                    continue;
+                var size = asset.TryGetProperty("size", out var s) && s.ValueKind == JsonValueKind.Number &&
+                    s.TryGetInt64(out var bytes) ? bytes : 0;
+                assets.Add(new ReleaseAsset(name, url, size));
             }
         }
         return new AppRelease(latest, assets);
+    }
+
+    private static (string Tag, string Version) ReadTag(JsonElement json)
+    {
+        if (json.ValueKind != JsonValueKind.Object || !json.TryGetProperty("tag_name", out var property)
+            || property.ValueKind != JsonValueKind.String || property.GetString() is not { Length: > 0 } tag)
+            throw new InvalidDataException("Missing release tag.");
+        var version = tag[0] is 'v' or 'V' ? tag[1..] : tag;
+        if (ParseVersion(version) is null)
+            throw new InvalidDataException("Unsupported release tag.");
+        return (tag, version);
     }
 
     /// <summary>Picks the package for this platform and install kind; null when the release has none.</summary>
@@ -86,20 +101,27 @@ public sealed class UpdateChecker(HttpClient http)
     /// <summary>The SHA-256 recorded for <paramref name="assetName"/> in a SHA256SUMS.txt body.</summary>
     public static string? Sha256For(string sumsText, string assetName)
     {
+        string? match = null;
         foreach (var line in sumsText.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length >= 2 && parts[^1].TrimStart('*') == assetName && parts[0].Length == 64)
-                return parts[0];
+            var parts = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2 || (parts[^1] != assetName && parts[^1] != "*" + assetName))
+                continue;
+            if (match is not null || parts.Length != 2 || parts[0].Length != 64 || !parts[0].All(char.IsAsciiHexDigit))
+                return null;
+            match = parts[0];
         }
-        return null;
+        return match;
     }
 
     /// <summary>Downloads a small text artifact (checksums) over HTTPS.</summary>
     public async Task<string> DownloadTextAsync(string url, CancellationToken cancellationToken = default)
     {
-        using var response = await http.GetAsync(url, cancellationToken).ConfigureAwait(false);
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.UserAgent.ParseAdd("Perenos");
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
+        await response.Content.LoadIntoBufferAsync(MaxMetadataBytes, cancellationToken).ConfigureAwait(false);
         return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -115,45 +137,50 @@ public sealed class UpdateChecker(HttpClient http)
     }
 
     /// <summary>True when <paramref name="latest"/> is a strictly newer semantic version.</summary>
-    public static bool IsNewer(string current, string latest)
+    public static bool IsNewer(string current, string latest) =>
+        ParseVersion(current.Trim()) is { } installed && ParseVersion(latest.Trim()) is { } available && available > installed;
+
+    private static Version? ParseVersion(string version)
     {
-        if (!Version.TryParse(Pad(current), out var c) || !Version.TryParse(Pad(latest), out var l))
-            return false;
-        return l > c;
+        if (!version.All(c => char.IsAsciiDigit(c) || c == '.') || !Version.TryParse(version, out var value))
+            return null;
+        return new Version(value.Major, value.Minor, Math.Max(0, value.Build), Math.Max(0, value.Revision));
     }
 
-    private static string Pad(string version)
+    /// <summary>Streams a bounded release asset to disk and accepts it only after verification.</summary>
+    public async Task DownloadVerifiedAsync(string url, string expectedSha256, string destination,
+        CancellationToken cancellationToken = default, long expectedSize = 0)
     {
-        var parts = version.Trim().Split('.', StringSplitOptions.RemoveEmptyEntries).ToList();
-        if (parts.Count is < 2 or > 4)
-            return version;
-        while (parts.Count < 3)
-            parts.Add("0");
-        return string.Join('.', parts);
-    }
-
-    /// <summary>Streams <paramref name="url"/> to disk and keeps it only if its SHA-256 matches.</summary>
-    public async Task DownloadVerifiedAsync(string url, string expectedSha256, string destination, CancellationToken cancellationToken = default)
-    {
+        if (expectedSize < 0 || expectedSize > MaxPackageBytes)
+            throw new InvalidDataException("Invalid update package size.");
         var fullPath = Path.GetFullPath(destination);
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
-        var temp = fullPath + ".download";
+        var temp = $"{fullPath}.{Guid.NewGuid():N}.download";
         try
         {
             using (var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false))
             {
                 response.EnsureSuccessStatusCode();
+                if (response.Content.Headers.ContentLength is long length &&
+                    (length > MaxPackageBytes || (expectedSize > 0 && length != expectedSize)))
+                    throw new InvalidDataException("Unexpected update package size.");
                 using var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-                using var target = File.Create(temp);
+                using var target = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
                 using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 var buffer = new byte[81920];
+                long total = 0;
                 int read;
                 while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
                 {
+                    total += read;
+                    if (total > (expectedSize > 0 ? expectedSize : MaxPackageBytes))
+                        throw new InvalidDataException("The update package is too large.");
                     sha.AppendData(buffer, 0, read);
                     await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
                 }
-                var hash = Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
+                if (total == 0 || (expectedSize > 0 && total != expectedSize))
+                    throw new InvalidDataException("Incomplete update package.");
+                var hash = Convert.ToHexString(sha.GetHashAndReset());
                 if (!string.Equals(hash, expectedSha256.Trim(), StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("The downloaded file failed its SHA-256 check.");
             }
@@ -167,11 +194,7 @@ public sealed class UpdateChecker(HttpClient http)
 
     private async Task<JsonElement> GetJsonAsync(string url, CancellationToken cancellationToken)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.UserAgent.ParseAdd("Perenos");
-        using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
-        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
+        using var document = JsonDocument.Parse(await DownloadTextAsync(url, cancellationToken).ConfigureAwait(false));
         return document.RootElement.Clone();
     }
 }

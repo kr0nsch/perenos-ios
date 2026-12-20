@@ -29,7 +29,8 @@ AppPublisherURL={#AppUrl}
 AppSupportURL={#AppUrl}/issues
 AppUpdatesURL={#AppUrl}/releases
 AppCopyright=Copyright (c) 2026 Perenos contributors
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#GetVersionNumbersString(AddBackslash(SourceDir) + AppExe)}
+VersionInfoProductVersion={#AppVersion}
 VersionInfoProductName={#AppName}
 VersionInfoDescription={#AppName} Setup
 ; Keep the installation identity for upgrades. Only the legacy default folder is renamed.
@@ -82,14 +83,6 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "portable.txt"
 
-[InstallDelete]
-Type: files; Name: "{app}\Perenos.exe"
-Type: files; Name: "{app}\Perenos.dll"
-Type: files; Name: "{app}\Perenos.deps.json"
-Type: files; Name: "{app}\Perenos.runtimeconfig.json"
-Type: files; Name: "{app}\Perenos.pri"
-Type: files; Name: "{app}\Perenos.Core.dll"
-
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
@@ -98,10 +91,11 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
-Type: filesandordirs; Name: "{app}\tools"
+Type: dirifempty; Name: "{app}\tools"
 
 [Code]
 #include "Migration.inc"
+#include "DataCleanup.inc"
 
 procedure RemoveLegacyShortcut(const LinkPath: String);
 var
@@ -161,10 +155,8 @@ begin
     if (DirExists(DataDir) or DirExists(LegacyDataDir)) and
        (MsgBox(CustomMessage('RemoveData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
     begin
-      if DirExists(DataDir) then
-        DelTree(DataDir, True, True, True);
-      if DirExists(LegacyDataDir) then
-        DelTree(LegacyDataDir, True, True, True);
+      RemoveManagedData(DataDir);
+      RemoveManagedData(LegacyDataDir);
     end;
   end;
 end;

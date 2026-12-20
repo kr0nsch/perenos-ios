@@ -38,7 +38,15 @@ TARGET="$TARGET_DIR/ipatool"
 STAMP="$TARGET_DIR/ipatool.sha256"
 STAMP_VALUE="${ARCHIVE_SHA256};${GO_VERSION};${RID};${PATCH_HASHES}"
 
-if [[ -f "$TARGET" && -f "$STAMP" && "$(cat "$STAMP")" == "$STAMP_VALUE" ]]; then
+for i in "${!PATCH_FILES[@]}"; do
+  PATCH_PATH="$ROOT/build/${PATCH_FILES[$i]}"
+  if [[ "$(sha256sum "$PATCH_PATH" | awk '{print $1}')" != "${PATCH_SHAS[$i]}" ]]; then
+    echo "Checksum mismatch for ${PATCH_FILES[$i]}" >&2
+    exit 1
+  fi
+done
+
+if [[ -f "$TARGET" && -f "$STAMP" && "$(cat "$STAMP")" == "$STAMP_VALUE;$(sha256sum "$TARGET" | awk '{print $1}')" ]]; then
   chmod 0755 "$TARGET" || true
   echo "ipatool $VERSION ($RID) is already present."
   exit 0
@@ -77,12 +85,6 @@ fi
 
 for i in "${!PATCH_FILES[@]}"; do
   PATCH_PATH="$ROOT/build/${PATCH_FILES[$i]}"
-  EXPECTED_PATCH_SHA="${PATCH_SHAS[$i]}"
-  ACTUAL_PATCH_SHA="$(sha256sum "$PATCH_PATH" | awk '{print $1}')"
-  if [[ "$ACTUAL_PATCH_SHA" != "$EXPECTED_PATCH_SHA" ]]; then
-    echo "Checksum mismatch for ${PATCH_FILES[$i]}: expected $EXPECTED_PATCH_SHA, got $ACTUAL_PATCH_SHA" >&2
-    exit 1
-  fi
   git -C "$SOURCE_DIR" apply --whitespace=nowarn "$PATCH_PATH"
   echo "Applied ${PATCH_FILES[$i]}"
 done
@@ -102,8 +104,8 @@ BUILT="$WORK/ipatool"
   if [[ -n "$CC_BIN" ]]; then
     export CC="$CC_BIN"
   fi
-  GOOS=linux GOARCH="$GOARCH" CGO_ENABLED=1 GOTOOLCHAIN=local GOWORK=off \
-    go build -trimpath -buildvcs=false \
+  GOOS=linux GOARCH="$GOARCH" CGO_ENABLED=1 GOTOOLCHAIN="$ACTUAL_GO" GOWORK=off \
+    go build -mod=readonly -trimpath -buildvcs=false \
     -ldflags "-X github.com/majd/ipatool/v2/cmd.version=${VERSION}" \
     -o "$BUILT" .
 )
@@ -111,5 +113,5 @@ BUILT="$WORK/ipatool"
 mkdir -p "$TARGET_DIR"
 cp "$BUILT" "$TARGET"
 chmod 0755 "$TARGET"
-printf '%s' "$STAMP_VALUE" > "$STAMP"
+printf '%s;%s' "$STAMP_VALUE" "$(sha256sum "$TARGET" | awk '{print $1}')" > "$STAMP"
 echo "ipatool $VERSION ($RID) built from $COMMIT and saved to $TARGET"

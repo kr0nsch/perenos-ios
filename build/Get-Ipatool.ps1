@@ -25,7 +25,16 @@ $stamp = Join-Path $targetDir 'ipatool.sha256'
 $patchHashes = (@($manifest.patches) | ForEach-Object { $_.sha256 }) -join ','
 $stampValue = "$($asset.sha256);$($manifest.go_version);$RuntimeIdentifier;$patchHashes"
 
-if ((Test-Path $target) -and (Test-Path $stamp) -and ((Get-Content $stamp -Raw).Trim() -eq $stampValue)) {
+foreach ($patch in @($manifest.patches)) {
+    $patchPath = Join-Path $PSScriptRoot $patch.file
+    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $patchPath).Hash -ne $patch.sha256) {
+        throw "Checksum mismatch for $($patch.file)"
+    }
+}
+
+# Verify the cached binary itself, as well as the inputs that produced it.
+if ((Test-Path -LiteralPath $target -PathType Leaf) -and (Test-Path -LiteralPath $stamp -PathType Leaf) -and
+    [IO.File]::ReadAllText($stamp).Trim() -eq "$stampValue;$((Get-FileHash -Algorithm SHA256 -LiteralPath $target).Hash.ToLowerInvariant())") {
     Write-Host "ipatool $($manifest.version) ($RuntimeIdentifier) is already present."
     return
 }
@@ -45,6 +54,10 @@ $tar = if ($onWindows) { Join-Path $env:SystemRoot 'System32\tar.exe' } else { (
 if (-not $tar -or -not (Test-Path $tar)) { throw 'tar is required to unpack the pinned source archive.' }
 
 $work = Join-Path ([IO.Path]::GetTempPath()) ("ipatool-" + [Guid]::NewGuid().ToString('N'))
+$originalEnvironment = @{}
+foreach ($key in @('CC', 'GOOS', 'GOARCH', 'CGO_ENABLED', 'GOTOOLCHAIN', 'GOWORK')) {
+    $originalEnvironment[$key] = [Environment]::GetEnvironmentVariable($key)
+}
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 try {
     $archive = Join-Path $work $asset.file
@@ -67,10 +80,6 @@ try {
 
     foreach ($patch in @($manifest.patches)) {
         $patchPath = Join-Path $PSScriptRoot $patch.file
-        $patchHash = (Get-FileHash -Algorithm SHA256 $patchPath).Hash.ToLowerInvariant()
-        if ($patchHash -ne $patch.sha256) {
-            throw "Checksum mismatch for $($patch.file): expected $($patch.sha256), got $patchHash"
-        }
         & git -C $sourceDir.FullName apply --whitespace=nowarn $patchPath
         if ($LASTEXITCODE -ne 0) { throw "git apply failed for $($patch.file) with exit code $LASTEXITCODE" }
         Write-Host "Applied $($patch.file)"
@@ -87,12 +96,14 @@ try {
     $env:GOOS = if ($windows) { 'windows' } elseif ($linux) { 'linux' } else { 'darwin' }
     $env:GOARCH = if ($RuntimeIdentifier.EndsWith('arm64')) { 'arm64' } else { 'amd64' }
     $env:CGO_ENABLED = if ($windows) { '0' } else { '1' }
-    $env:GOTOOLCHAIN = 'local'
+    # Respect the exact version verified above, including an explicit GOTOOLCHAIN
+    # selection on machines with an older system Go installation.
+    $env:GOTOOLCHAIN = $actualGoVersion
     $env:GOWORK = 'off'
     $ldflags = "-X github.com/majd/ipatool/v2/cmd.version=$($manifest.version)"
     Push-Location $sourceDir.FullName
     try {
-        & $goExe build -trimpath -buildvcs=false -ldflags $ldflags -o $built .
+        & $goExe build -mod=readonly -trimpath -buildvcs=false -ldflags $ldflags -o $built .
         if ($LASTEXITCODE -ne 0) { throw "go build failed with exit code $LASTEXITCODE" }
     }
     finally {
@@ -102,9 +113,13 @@ try {
     New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
     Copy-Item $built $target -Force
     if (-not $windows -and -not $onWindows) { chmod +x $target }
-    Set-Content -Path $stamp -Value $stampValue -NoNewline
+    $binaryHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $target).Hash.ToLowerInvariant()
+    Set-Content -LiteralPath $stamp -Value "$stampValue;$binaryHash" -Encoding ascii -NoNewline
     Write-Host "ipatool $($manifest.version) ($RuntimeIdentifier) built from $($manifest.commit) and saved to $target"
 }
 finally {
-    Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
+    foreach ($key in $originalEnvironment.Keys) {
+        [Environment]::SetEnvironmentVariable($key, $originalEnvironment[$key])
+    }
+    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
 }

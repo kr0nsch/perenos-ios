@@ -8,6 +8,28 @@ namespace Perenos.ViewModel.Tests;
 public class AccountViewModelTests
 {
     [Fact]
+    public async Task ClosingTheFormClearsCredentialsAndIgnoresALateCodeChallenge()
+    {
+        var response = new TaskCompletionSource<LoginResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var account = new AccountViewModel(new FakeStore { Account = null, LoginBehavior = () => response.Task });
+        await account.RefreshAsync();
+        account.InputEmail = "owner@example.com";
+        account.InputPassword = "private";
+        account.InputCode = "123456";
+        var request = account.SignInCommand.ExecuteAsync(null);
+
+        account.DismissSignIn();
+        Assert.Empty(account.InputPassword);
+        Assert.Empty(account.InputCode);
+        response.SetResult(new LoginResult(LoginStatus.CodeRequired));
+        await request;
+        Assert.False(account.IsCodeRequired);
+        Assert.False(account.IsBusy);
+        Assert.True(account.IsSignedOut);
+        Assert.Null(account.Error);
+    }
+
+    [Fact]
     public async Task BothLoginRequestsUseTheSameAccountBeforeSwitchingTheVisibleState()
     {
         var attempts = 0;

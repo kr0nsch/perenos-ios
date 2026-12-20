@@ -12,15 +12,15 @@ namespace Perenos.Core.Ipatool;
 /// a short-lived argument of the Apple-signed <c>security</c> tool and can briefly appear
 /// in the process list; the exposure window and threat model are documented in SECURITY.md.
 /// </remarks>
-internal static class MacKeychain
+internal sealed class MacKeychain(string service)
 {
-    private const string Service = "Perenos.ipatool.session";
+    public static MacKeychain Default { get; } = new("Perenos.ipatool.session");
     private const string Account = "ipatool-keychain-passphrase";
     private const int ItemNotFound = 44;
 
-    public static string? Read()
+    public string? Read()
     {
-        var (status, output) = Run("find-generic-password", "-s", Service, "-a", Account, "-w");
+        var (status, output) = Run("find-generic-password", "-s", service, "-a", Account, "-w");
         if (status == ItemNotFound)
             return null;
         if (status != 0)
@@ -28,14 +28,14 @@ internal static class MacKeychain
         return output.Trim();
     }
 
-    public static void Write(string passphrase)
+    public void Write(string passphrase)
     {
-        var (status, output) = Run("add-generic-password", "-U", "-A", "-s", Service, "-a", Account, "-w", passphrase);
+        var (status, output) = Run("add-generic-password", "-U", "-A", "-s", service, "-a", Account, "-w", passphrase);
         if (status != 0)
         {
             // An item left by an older build can carry an app-bound ACL; replace it once.
-            Run("delete-generic-password", "-s", Service, "-a", Account);
-            (status, output) = Run("add-generic-password", "-A", "-s", Service, "-a", Account, "-w", passphrase);
+            Run("delete-generic-password", "-s", service, "-a", Account);
+            (status, output) = Run("add-generic-password", "-A", "-s", service, "-a", Account, "-w", passphrase);
         }
         if (status != 0)
             throw KeychainError("save to the login keychain", status, output);

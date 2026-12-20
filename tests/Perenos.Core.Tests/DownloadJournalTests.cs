@@ -49,6 +49,50 @@ public class DownloadJournalTests : IDisposable
     }
 
     [Fact]
+    public void NullEntriesDoNotHideOtherInterruptedDownloadsOrCrashTheApp()
+    {
+        Directory.CreateDirectory(_dir);
+        var file = Path.Combine(_dir, ".perenos-downloads.json");
+        File.WriteAllText(file, """[null, {}, {"AppId": 2, "TargetPath": null}]""");
+        var target = Path.Combine(_dir, "app.ipa");
+        File.WriteAllText(target + ".tmp", "partial");
+        DownloadJournal.Record(_dir, new PendingDownload(1, "app.a", "A", "1.0", "123", target));
+        Assert.Equal(1, Assert.Single(DownloadJournal.Pending(_dir)).AppId);
+        Assert.Empty(Directory.GetFiles(_dir, ".perenos-downloads.json.*.tmp"));
+    }
+
+    [Fact]
+    public void ConcurrentJournalChangesPreserveAllEntries()
+    {
+        Parallel.For(0, 30, id =>
+        {
+            var path = Path.Combine(_dir, $"{id}.ipa");
+            DownloadJournal.Record(_dir, new PendingDownload(id, "app.a", "A", "1", null, path));
+            if (id % 2 == 0)
+                DownloadJournal.Complete(_dir, path);
+        });
+
+        Assert.Equal(Enumerable.Range(0, 30).Where(i => i % 2 != 0).Select(i => (long)i), DownloadJournal.Load(_dir).Select(e => e.AppId).Order());
+    }
+
+    [Fact]
+    public void DamagedJournalIsPreservedWhileNewDownloadsCanStillResume()
+    {
+        Directory.CreateDirectory(_dir);
+        var damaged = Path.Combine(_dir, ".perenos-downloads.json");
+        File.WriteAllText(damaged, "{truncated");
+        var target = Path.Combine(_dir, "new.ipa");
+        File.WriteAllText(target + ".tmp", "partial");
+        DownloadJournal.Record(_dir, new PendingDownload(7, "app", "App", "1.0", "7", target));
+        Assert.False(DownloadJournal.TryLoad(_dir, out var recoverable));
+        Assert.Equal(7, Assert.Single(recoverable).AppId);
+        Assert.Equal(target, Assert.Single(DownloadJournal.Pending(_dir)).TargetPath);
+        DownloadJournal.Complete(_dir, target);
+        Assert.Empty(DownloadJournal.Load(_dir));
+        Assert.Equal("{truncated", File.ReadAllText(damaged));
+    }
+
+    [Fact]
     public void MissingOrCorruptJournalIsEmpty()
     {
         Assert.Empty(DownloadJournal.Pending(_dir));

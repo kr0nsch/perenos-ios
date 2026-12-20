@@ -1,7 +1,7 @@
 # Contributing
 
 Clone the repository and run the commands below from its root. Use the .NET 10 SDK
-([global.json](global.json)) and **Go 1.26.5**. The build checks the exact Go version
+([global.json](global.json)) and **Go 1.26.12**. The build checks the exact Go version
 and verifies the upstream archive and local patches against [build/ipatool.json](build/ipatool.json).
 
 ```bash
@@ -9,6 +9,11 @@ git clone https://github.com/kr0nsch/perenos-ios.git
 cd perenos-ios
 go env GOVERSION
 ```
+
+If your Go installation supports toolchain selection, set `$env:GOTOOLCHAIN = 'go1.26.12'`
+in PowerShell or `export GOTOOLCHAIN=go1.26.12` in Bash for this shell. Verify the
+reported version again before building. Keep the Perenos application and its patched
+engine together. The app expects the private `--perenos-stdin` interface.
 
 ## Build on your platform
 
@@ -31,8 +36,8 @@ The release workflow passes the tag version explicitly.
 
 ## Run and test
 
-On **macOS**, run the full suite in a separate test user account. Keychain tests
-can overwrite or remove the key used by an existing Perenos session.
+Current macOS tests use a unique test-only Keychain service. Run tests from the
+original `v1.12.0` tag under a separate macOS user to protect saved sessions.
 
 ```bash
 dotnet run --project src/Perenos -- --demo
@@ -85,6 +90,26 @@ compatible browser. Run the catalog tests with
 Website-only changes do not need a new app release.
 
 ## Releasing
+
+### Rebuild 1.12.0 without publishing
+
+The public version stays at `1.12.0`. Use `PerenosBuild` in `Directory.Build.props`
+for the build number. On GitHub Actions, dispatch the release workflow on the
+candidate commit's branch with `version=1.12.0` and `artifacts_only=true` (default).
+Leave the published tag and existing downloads intact. Build in a clean checkout
+because packaging recreates the release directory. Verify the packages in PowerShell.
+
+```powershell
+./build/Test-Release.ps1 -Directory artifacts/release -Version 1.12.0
+go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 -mode=binary ./artifacts/tools/win-x64/ipatool.exe
+```
+
+The original updater compares three version components. Installing build 1 over the
+original release requires a manual update. Check sign-in, session persistence, USB,
+library preservation and rollback on real hardware before distributing this build.
+See the [audit and platform checklist](docs/AUDIT-1.12.0.md).
+
+### New release versions
 
 1. Update `Directory.Build.props`, `CHANGELOG.md` and version references in both READMEs and the website.
 2. Check the Windows, Linux and macOS CI jobs, including the .NET suites and website tests.

@@ -14,6 +14,11 @@ public class UpdateCheckerTests
     [InlineData("1.9", "1.9.1", true)]
     [InlineData("1.9.0", "2.0", true)]
     [InlineData("bad", "1.0.0", false)]
+    [InlineData("1.12.0", "1.12.0", false)]
+    [InlineData("1.12.0", "1.12.0.0", false)]
+    [InlineData("1.12.0", "1..13", false)]
+    [InlineData("1.12.0", "1.13.0.", false)]
+    [InlineData("1.12.0", "1.13.0-beta.1", false)]
     public void ComparesVersions(string current, string latest, bool expected) =>
         Assert.Equal(expected, UpdateChecker.IsNewer(current, latest));
 
@@ -55,6 +60,42 @@ public class UpdateCheckerTests
         var checker = new UpdateChecker(new HttpClient(new FakeHandler("""{"sha":"3b02b4c55576562f"}""")));
 
         Assert.Null(await checker.CheckIpatoolAsync("3b02b4c"));
+    }
+
+    [Fact]
+    public async Task OnlyUsesReleaseLinksBelongingToThisRepositoryAndTag()
+    {
+        var checker = new UpdateChecker(new HttpClient(new FakeHandler("""
+            {"tag_name":"v1.13.0","html_url":"file:///unexpected","assets":[
+             {"name":"setup.exe","browser_download_url":"https://example/setup.exe","size":1},
+             {"name":"other.exe","browser_download_url":"https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/other.exe","size":1},
+             {"name":"ok.zip","browser_download_url":"https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/ok.zip","size":1}]}
+            """)));
+        var release = await checker.CheckAppReleaseAsync("1.12.0");
+        Assert.Equal("ok.zip", Assert.Single(release!.Assets).Name);
+        Assert.Equal("https://github.com/kr0nsch/perenos-ios/releases/tag/v1.13.0", (await checker.CheckAppAsync("1.12.0"))!.Url);
+    }
+
+    [Fact]
+    public async Task SizeMismatchLeavesOriginalFileInPlace()
+    {
+        var dir = TestPaths.TempDirectory();
+        try
+        {
+            var path = Path.Combine(dir, "package.zip");
+            File.WriteAllText(path, "old");
+            var hash = Convert.ToHexString(SHA256.HashData("payload"u8));
+            var checker = new UpdateChecker(new HttpClient(new FakeHandler("payload", "text/plain")));
+            foreach (var size in new long[] { 1, 200 })
+                await Assert.ThrowsAsync<InvalidDataException>(() =>
+                    checker.DownloadVerifiedAsync("https://example/package.zip", hash, path, expectedSize: size));
+            Assert.Equal("old", File.ReadAllText(path));
+            Assert.Single(Directory.GetFiles(dir));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
     }
 
     [Fact]
@@ -131,6 +172,9 @@ public class UpdateCheckerTests
         Assert.Equal(hashB, UpdateChecker.Sha256For(sums, "Perenos-1.11.0-portable-x64.zip"));
         Assert.Null(UpdateChecker.Sha256For(sums, "missing.exe"));
         Assert.Null(UpdateChecker.Sha256For("short  Perenos-1.11.0-setup-x64.exe\n", "Perenos-1.11.0-setup-x64.exe"));
+        Assert.Null(UpdateChecker.Sha256For($"{new string('z', 64)}  package.zip", "package.zip"));
+        Assert.Null(UpdateChecker.Sha256For($"{hashA}  package.zip\n{hashB} *package.zip", "package.zip"));
+        Assert.Null(UpdateChecker.Sha256For($"{hashA} other package.zip", "package.zip"));
     }
 
     private sealed class FakeHandler(string body, string contentType = "application/json") : HttpMessageHandler

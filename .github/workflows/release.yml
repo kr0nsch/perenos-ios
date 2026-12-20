@@ -6,8 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to build, e.g. 1.8.1 (creates a draft release)"
+        description: "Version to build, e.g. 1.12.0"
         required: true
+        type: string
+      artifacts_only:
+        description: "Only build and verify packages. Leave GitHub releases and tags unchanged."
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -34,7 +39,7 @@ jobs:
           global-json-file: global.json
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.26.5"
+          go-version: "1.26.12"
           cache: false
 
       - name: Determine version
@@ -103,7 +108,7 @@ jobs:
           global-json-file: global.json
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.26.5"
+          go-version: "1.26.12"
           cache: false
       - name: Ensure PowerShell
         run: command -v pwsh >/dev/null || brew install --cask powershell
@@ -205,7 +210,7 @@ jobs:
           global-json-file: global.json
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.26.5"
+          go-version: "1.26.12"
           cache: false
 
       - name: Determine version
@@ -261,9 +266,10 @@ jobs:
       - name: Merge platform checksums
         shell: pwsh
         run: |
-          $sums = Get-ChildItem artifacts/release -Filter 'SHA256SUMS*' | Get-Content | Sort-Object -Unique
+          $sums = Get-ChildItem artifacts/release -Filter 'SHA256SUMS*' | Get-Content | Sort-Object
           Get-ChildItem artifacts/release -Filter 'SHA256SUMS*' | Remove-Item
           [IO.File]::WriteAllLines("$PWD/artifacts/release/SHA256SUMS.txt", [string[]]$sums, [Text.UTF8Encoding]::new($false))
+          ./build/Test-Release.ps1 -Directory artifacts/release -Version ${{ needs.release-windows.outputs.version }} -Complete
 
       - name: Release notes from CHANGELOG
         shell: pwsh
@@ -334,6 +340,7 @@ jobs:
           path: artifacts/release/*
 
       - name: Publish GitHub release
+        if: github.event_name != 'workflow_dispatch' || !inputs.artifacts_only
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

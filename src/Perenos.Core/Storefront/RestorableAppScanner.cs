@@ -22,9 +22,18 @@ public sealed record RestorableApp(
             Owned.BundleId, Owned.Name, Owned.Version, CatalogEntry?.Developer, Owned.AppId, null, null,
             catalogVersionMatches ? CatalogEntry?.MinimumOsVersion : null,
             catalogVersionMatches ? CatalogEntry?.SizeBytes : null);
-        return app with { LatestExternalVersionId = Owned.LatestExternalVersionId ?? app.LatestExternalVersionId };
+        // The purchase (or the specific catalog reissue) is the identity selected for download.
+        // The iPhone may have no store metadata, especially for offloaded apps.
+        return app with
+        {
+            AppStoreId = Owned.AppId,
+            BundleId = string.IsNullOrEmpty(app.BundleId) ? Owned.BundleId : app.BundleId,
+            LatestExternalVersionId = Owned.LatestExternalVersionId ?? app.LatestExternalVersionId,
+        };
     }
 }
+
+public sealed record RestoreScan(IReadOnlyList<RestorableApp> Apps, bool StorefrontCheckFailed);
 
 /// <summary>Lists all owned iPhone apps, marks storefront availability and adds optional service candidates.</summary>
 public sealed class RestorableAppScanner(
@@ -42,6 +51,10 @@ public sealed class RestorableAppScanner(
         appStore.GetVersionMetadataAsync(appId, externalVersionId, cancellationToken);
 
     public async Task<IReadOnlyList<RestorableApp>> ScanAsync(
+        IReadOnlyList<InstalledApp> installedApps, string storefront = "ru", CancellationToken cancellationToken = default) =>
+        (await ScanWithStatusAsync(installedApps, storefront, cancellationToken).ConfigureAwait(false)).Apps;
+
+    public async Task<RestoreScan> ScanWithStatusAsync(
         IReadOnlyList<InstalledApp> installedApps, string storefront = "ru", CancellationToken cancellationToken = default)
     {
         var owned = (await appStore.GetOwnedAppsAsync(cancellationToken).ConfigureAwait(false))
@@ -56,7 +69,9 @@ public sealed class RestorableAppScanner(
         var installedById = installedApps.Where(app => app.AppStoreId is > 0)
             .GroupBy(app => app.AppStoreId!.Value)
             .ToDictionary(group => group.Key, group => group.First());
-        var installedByBundle = installedApps.GroupBy(app => app.BundleId, StringComparer.Ordinal)
+        var installedByBundle = installedApps
+            .Where(app => !app.IsFromAppStore && !string.IsNullOrWhiteSpace(app.BundleId))
+            .GroupBy(app => app.BundleId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var services = (await servicesTask.ConfigureAwait(false)).Where(app => app.AppId > 0)
             .GroupBy(app => app.AppId)
@@ -83,7 +98,7 @@ public sealed class RestorableAppScanner(
             IsUnavailableInRussia: !service.ListedInRussia,
             InPurchaseHistory: false,
             CatalogEntry: service)));
-        return result;
+        return new RestoreScan(result, StorefrontCheckFailed: listed is null);
     }
 
     private async Task<IReadOnlySet<long>?> GetListedAppsAsync(

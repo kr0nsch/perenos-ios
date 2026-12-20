@@ -229,6 +229,19 @@ public sealed class TransferRunnerTests : IDisposable
     }
 
     [Fact]
+    public async Task ReplacingASavedBuildBetweenSelectionAndInstallIsDetected()
+    {
+        var saved = SavedAppLibrary.Read(TestIpa.Create(_downloads, "a", version: "2.0"));
+        File.Delete(saved.FilePath);
+        TestIpa.Create(_downloads, "a", version: "1.0");
+        await new TransferRunner(_store, _devices).InstallSavedAsync([saved], "target",
+            (app, update) => _final[app.PackageKey] = update, CancellationToken.None);
+        Assert.Empty(_devices.Installed);
+        Assert.Equal(TransferFailure.FileDamaged, _final[saved.ToInstalledApp().PackageKey].Failure);
+        Assert.True(File.Exists(saved.FilePath));
+    }
+
+    [Fact]
     public async Task SavedAppsInstallWithoutDownloading()
     {
         var saved = new[] { "a", "b", "c" }.Select(id => SavedAppLibrary.Read(TestIpa.Create(_downloads, id))).ToList();
@@ -259,6 +272,112 @@ public sealed class TransferRunnerTests : IDisposable
         Assert.Equal(
             [($"a_{100 + 'a'}.ipa", "a", "0.9"), ("App a (2) 1.2.3.ipa", "a", "1.2.3"), ("App a 1.2.3.ipa", "other.app", "1.2.3")],
             versions);
+    }
+
+    [Fact]
+    public async Task SwitchingAccountsNeverReusesThePreviousPurchase()
+    {
+        var runner = new TransferRunner(_store, _devices);
+        var options = new TransferOptions(_downloads, true, VersionPolicy.Latest, false, TransferOptions.KeyFor("a@example.test"));
+        Assert.Equal(options.AccountKey, TransferOptions.KeyFor(" A@Example.Test "));
+        Assert.DoesNotContain("@", options.AccountKey!);
+        await runner.SaveAsync([App("a")], options, (_, _) => { }, CancellationToken.None);
+        await runner.SaveAsync([App("a")], options with { AccountKey = TransferOptions.KeyFor("b@example.test") }, (_, _) => { }, CancellationToken.None);
+        Assert.Equal(2, _store.Requests.Count);
+        Assert.Equal(2, Directory.GetFiles(_downloads, "*.ipa").Length);
+    }
+
+    [Fact]
+    public async Task InterruptedDownloadStaysIntactUntilTheOriginalAccountResumesIt()
+    {
+        var entry = RecordInterruptedDownload("123") with { AccountKey = TransferOptions.KeyFor("a@example.test") };
+        DownloadJournal.Record(_downloads, entry);
+        var runner = new TransferRunner(_store, _devices);
+        var options = new TransferOptions(_downloads, true, VersionPolicy.Latest, false, TransferOptions.KeyFor("b@example.test"));
+        await runner.ResumeAsync(TransferRunner.ScanPending(_downloads), options,
+            (app, update) => _final[app.PackageKey] = update, CancellationToken.None);
+        Assert.Empty(_store.Requests);
+        Assert.Equal(TransferFailure.AccountMismatch, _final[App("a").PackageKey].Failure);
+        Assert.Equal("partial", File.ReadAllText(entry.TargetPath + ".tmp"));
+        Assert.Equal(entry, Assert.Single(TransferRunner.ScanPending(_downloads)));
+
+        await runner.ResumeAsync([entry], options with { AccountKey = entry.AccountKey },
+            (app, update) => _final[app.PackageKey] = update, CancellationToken.None);
+        Assert.Equal(TransferStage.Completed, _final[App("a").PackageKey].Stage);
+        Assert.Empty(TransferRunner.ScanPending(_downloads));
+    }
+
+    [Fact]
+    public void SameAppCanBeResumedByEachAccountIndependently()
+    {
+        var first = RecordInterruptedDownload("123") with { AccountKey = TransferOptions.KeyFor("one@example.test") };
+        var second = first with
+        {
+            AccountKey = TransferOptions.KeyFor("two@example.test"),
+            TargetPath = Path.Combine(Path.GetDirectoryName(first.TargetPath)!, "second.ipa"),
+        };
+        File.WriteAllText(second.TargetPath + ".tmp", "other");
+        DownloadJournal.Record(_downloads, first);
+        DownloadJournal.Record(_downloads, second);
+
+        Assert.Equal(first, Assert.Single(TransferRunner.ScanPending(_downloads, first.AccountKey)));
+        Assert.Equal(second, Assert.Single(TransferRunner.ScanPending(_downloads, second.AccountKey)));
+        Assert.Empty(TransferRunner.ScanPending(_downloads, TransferOptions.KeyFor("third@example.test")));
+        Assert.Equal(2, DownloadJournal.Pending(_downloads).Count);
+    }
+
+    [Fact]
+    public async Task SameDisplayVersionCannotReplaceAnExistingLibraryCopy()
+    {
+        var existing = Path.Combine(_downloads, "App a 1.2.3.ipa");
+        File.Move(TestIpa.Create(_downloads, "a", minimumOs: "14.0"), existing);
+        var bytes = File.ReadAllBytes(existing);
+
+        await Run([App("a")]);
+
+        Assert.Equal(bytes, File.ReadAllBytes(existing));
+        Assert.Equal(2, Directory.GetFiles(_downloads, "*.ipa").Length);
+        Assert.Equal(TransferStage.Completed, _final[App("a").PackageKey].Stage);
+    }
+
+    [Fact]
+    public async Task UnexpectedEngineOutputCanNeverDeleteOrInstallAnUnrelatedFile()
+    {
+        var outside = TestIpa.Create(_downloads, "other");
+        _store.OverrideOutput = outside;
+
+        await Run([App("a")]);
+
+        Assert.True(File.Exists(outside));
+        Assert.Empty(_devices.Installed);
+        Assert.Equal(TransferStage.Failed, _final[App("a").PackageKey].Stage);
+    }
+
+    [Fact]
+    public async Task UnlicensedDownloadsAreNotSavedAndEmptyJournalEntriesAreRemoved()
+    {
+        _store.IncludeLicense = false;
+        _store.Failures["b"] = IpatoolErrorKind.LicenseRequired;
+        await Run([App("a"), App("b")]);
+
+        Assert.Empty(Directory.GetFiles(_downloads, "*.ipa"));
+        Assert.Empty(_devices.Installed);
+        Assert.Empty(DownloadJournal.Load(_downloads));
+    }
+
+    [Fact]
+    public async Task UnreadableJournalDoesNotCauseCleanupToDeletePartialFiles()
+    {
+        var staging = Directory.CreateDirectory(Path.Combine(_downloads, TransferRunner.StagingFolderName)).FullName;
+        var file = Path.Combine(staging, $"a_197_{Guid.NewGuid():N}.ipa.tmp");
+        File.WriteAllText(file, "partial");
+        var journal = Path.Combine(_downloads, ".perenos-downloads.json");
+        File.WriteAllText(journal, "corrupt");
+
+        await Run([App("b")]);
+
+        Assert.Equal("partial", File.ReadAllText(file));
+        Assert.Equal("corrupt", File.ReadAllText(journal));
     }
 
     [Fact]
@@ -387,6 +506,9 @@ public sealed class TransferRunnerTests : IDisposable
 
         public HashSet<long> WrongAppIds { get; } = [];
 
+        public string? OverrideOutput { get; set; }
+        public bool IncludeLicense { get; set; } = true;
+
         public ConcurrentQueue<DownloadRequest> Requests { get; } = new();
 
         public bool IsAvailable => true;
@@ -404,12 +526,15 @@ public sealed class TransferRunnerTests : IDisposable
         {
             cancellationToken.ThrowIfCancellationRequested();
             Requests.Enqueue(request);
+            if (OverrideOutput is not null)
+                return Task.FromResult(OverrideOutput);
             if (Failures.TryGetValue(request.BundleId, out var kind))
                 throw new IpatoolException(kind, kind.ToString());
             progress?.Report(new DownloadProgress(DownloadPhase.Downloading, 0.5, 10));
             var dir = Path.GetDirectoryName(request.OutputPath)!;
             var appId = WrongAppIds.Contains(request.AppId) ? request.AppId + 1 : request.AppId;
-            var built = TestIpa.Create(dir, WrongBundle.Contains(request.BundleId) ? "other.app" : request.BundleId, appName: appId.ToString(), appStoreId: appId.ToString());
+            var built = TestIpa.Create(dir, WrongBundle.Contains(request.BundleId) ? "other.app" : request.BundleId,
+                withSinf: IncludeLicense, appName: appId.ToString(), appStoreId: appId.ToString());
             File.Move(built, request.OutputPath, overwrite: true);
             return Task.FromResult(request.OutputPath);
         }

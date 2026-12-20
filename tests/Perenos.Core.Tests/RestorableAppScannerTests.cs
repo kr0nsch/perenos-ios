@@ -42,7 +42,34 @@ public sealed class RestorableAppScannerTests
 
         var result = await new RestorableAppScanner(store, new FakeCatalog()).ScanAsync([installed]);
 
-        Assert.Same(installed, Assert.Single(result).Installed);
+        var match = Assert.Single(result);
+        Assert.Same(installed, match.Installed);
+        Assert.Equal(1, match.ToInstalledApp().AppStoreId);
+        Assert.Equal("id:1", match.ToInstalledApp().PackageKey);
+    }
+
+    [Fact]
+    public async Task ReissuesWithTheSameBundleNeverBorrowAnotherStoreIdOrBuild()
+    {
+        var installed = new InstalledApp("app.bank", "Original", "2.0", null, 11, "100", null, null, null);
+        var store = new FakeStore { Owned = [new OwnedApp(22, "app.bank", "Reissue", "3.0", null, "200")] };
+        var services = new[] { new RussianServiceApp(33, "app.bank", "Catalog", "Bank", null, "other", null) };
+
+        var result = await new RestorableAppScanner(store, new FakeCatalog(), services).ScanAsync([installed]);
+
+        Assert.All(result, item => Assert.Null(item.Installed));
+        Assert.Equal(["id:22", "id:33"], result.Select(item => item.ToInstalledApp().PackageKey));
+        Assert.Equal("200", result[0].ToInstalledApp().LatestExternalVersionId);
+        Assert.Null(result[1].ToInstalledApp().LatestExternalVersionId);
+    }
+
+    [Fact]
+    public async Task EmptyBundleIsNeverUsedForFallbackMatching()
+    {
+        var installed = new InstalledApp("", "Other", "2", null, null, null, null, null, null);
+        var store = new FakeStore { Owned = [new OwnedApp(34, "", "Unknown bundle", "1", null)] };
+        var result = await new RestorableAppScanner(store, new FakeCatalog()).ScanAsync([installed]);
+        Assert.Null(Assert.Single(result).Installed);
     }
 
     [Fact]

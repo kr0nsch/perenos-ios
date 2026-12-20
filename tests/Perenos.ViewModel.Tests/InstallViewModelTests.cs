@@ -110,6 +110,23 @@ public sealed class InstallViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task FinalCountsAreCorrectEvenWhenTheUiQueueHasNotDrained()
+    {
+        var queued = new ConcurrentQueue<Action>();
+        var vm = CreateViewModel(new TestDispatcher { Handler = action => { queued.Enqueue(action); return true; } });
+        await vm.StartSaveAsync([App("a"), App("b")]);
+        Assert.Equal(2, vm.CompletedCount);
+        Assert.Equal(100, vm.OverallProgress);
+        Assert.True(vm.IsFinished);
+        Assert.All(vm.Items, item => Assert.True(item.IsCompleted));
+        while (queued.TryDequeue(out var delayed))
+        {
+            delayed();
+            Assert.Equal(2, vm.CompletedCount);
+        }
+    }
+
+    [Fact]
     public async Task QueuedProgressFromAnOldRunCannotChangeANewRun()
     {
         var queued = new Queue<Action>();

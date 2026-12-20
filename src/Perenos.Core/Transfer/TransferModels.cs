@@ -33,6 +33,7 @@ public enum TransferFailure
 
     /// <summary>A saved app's file can't be read or holds a different app.</summary>
     FileDamaged,
+    AccountMismatch,
     Unknown,
 }
 
@@ -47,4 +48,12 @@ public sealed record TransferOptions(
     string DownloadDirectory,
     bool KeepDownloads,
     VersionPolicy VersionPolicy,
-    bool AcquireFreeLicenses);
+    bool AcquireFreeLicenses,
+    string? AccountKey = null)
+{
+    // Keep email addresses out of the download journal. Legacy entries have no account key.
+    public static string? KeyFor(string? email) => string.IsNullOrWhiteSpace(email)
+        ? null
+        : Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(email.Trim().ToLowerInvariant())));
+}

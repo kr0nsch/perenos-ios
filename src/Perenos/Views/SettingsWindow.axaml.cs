@@ -69,12 +69,16 @@ public sealed partial class SettingsWindow : Window
         App.Instance?.ApplyTheme(theme);
     }
 
-    private void AccountChanged(object? sender, SelectionChangedEventArgs e)
+    private async void AccountChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_loading || AccountBox.SelectedItem is not string email)
+        if (_loading || !_viewModel.CanSwitchAccount || AccountBox.SelectedItem is not string email ||
+            (_viewModel.Account.IsSignedIn && email.Equals(_viewModel.Account.Email, StringComparison.OrdinalIgnoreCase)))
             return;
-        _viewModel.Account.SwitchAccountCommand.Execute(email);
-        _viewModel.NotifyAccountSwitched();
+        await _viewModel.Account.SwitchAccountCommand.ExecuteAsync(email);
+        _loading = true;
+        AccountBox.SelectedItem = _viewModel.Account.KnownAccounts
+            .FirstOrDefault(a => email.Equals(a, StringComparison.OrdinalIgnoreCase));
+        _loading = false;
     }
 
     private void OpenFolder(object? sender, RoutedEventArgs e) => Shell.Open(_viewModel.Services.DownloadDirectory);
@@ -93,49 +97,34 @@ public sealed partial class SettingsWindow : Window
 
     private async void CheckUpdates(object? sender, RoutedEventArgs e)
     {
+        if (sender is not Button button || !button.IsEnabled)
+            return;
+        button.IsEnabled = false;
         _viewModel.UpdateStatusText = Loc.Get("Settings_Checking");
         UpdateLink.IsVisible = false;
         try
         {
-            var checker = new UpdateChecker(new HttpClient());
-            var app = await checker.CheckAppAsync(_viewModel.Services.AppVersion);
-            var ipatool = await checker.CheckIpatoolAsync(ReadIpatoolCommit());
-            if (app is null && ipatool is null)
+            // Perenos needs its pinned engine patches. Only a complete app package is compatible.
+            var app = await _viewModel.Updates.CheckAppAsync(_viewModel.Services.AppVersion);
+            if (app is null)
             {
                 _viewModel.UpdateStatusText = Loc.Get("Settings_UpToDate");
                 _updateUrl = null;
                 return;
             }
 
-            var parts = new List<string>();
-            if (app is not null)
-                parts.Add(Loc.Format("Settings_UpdateAvailable", app.Component, app.Latest));
-            if (ipatool is not null)
-                parts.Add(Loc.Format("Settings_UpdateAvailable", ipatool.Component, ipatool.Latest));
-            _viewModel.UpdateStatusText = string.Join("; ", parts);
-            _updateUrl = app?.Url ?? ipatool?.Url;
-            UpdateLink.IsVisible = _updateUrl is not null;
+            _viewModel.UpdateStatusText = Loc.Format("Settings_UpdateAvailable", app.Component, app.Latest);
+            _updateUrl = app.Url;
+            UpdateLink.IsVisible = true;
         }
         catch (Exception ex)
         {
             AppLog.Warn($"Update check failed: {ex.Message}");
             _viewModel.UpdateStatusText = Loc.Get("Settings_UpdateFailed");
         }
-    }
-
-    private string ReadIpatoolCommit()
-    {
-        try
+        finally
         {
-            var path = Path.Combine(_viewModel.Services.Paths.AppDirectory, "ipatool.json");
-            if (!File.Exists(path))
-                return "";
-            using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
-            return document.RootElement.TryGetProperty("commit", out var commit) ? commit.GetString() ?? "" : "";
-        }
-        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
-        {
-            return "";
+            button.IsEnabled = true;
         }
     }
 

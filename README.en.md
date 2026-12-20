@@ -209,7 +209,9 @@ Sigstore proves build provenance, not a Windows Authenticode or Apple Developer 
 
 ### Build from source
 
-Run the commands from the repository root. All platforms require Git, the **.NET 10 SDK** and **Go 1.26.5**. The build scripts check the exact Go version. Windows also needs PowerShell 7, and Inno Setup 6 for the installer.
+This branch prepares **1.12.0, build 1** (Windows file version `1.12.0.1`). The [published v1.12.0 packages](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) are earlier builds. The first update within the same release requires manual installation. See the [audit and release checklist in Russian](docs/AUDIT-1.12.0.md).
+
+Run the commands from the repository root. All platforms require Git, the **.NET 10 SDK** and **Go 1.26.12**. The build scripts check the exact Go version. Windows also needs PowerShell 7, and Inno Setup 6 for the installer.
 
 ```powershell
 git clone https://github.com/kr0nsch/perenos-ios.git
@@ -238,7 +240,7 @@ For Intel, replace `osx-arm64` with `osx-x64`. Without `MACOS_SIGN_IDENTITY`, th
 
 ### Verification
 
-**On a Mac, run the full suite in a separate macOS user account.** Keychain tests can delete the key used by an existing session. Website checks require Node.js 24, Python 3.12+ and a browser. [Setup instructions](CONTRIBUTING.md).
+Build 1 isolates macOS Keychain tests under a unique service name. Use a separate macOS user account when testing the original `v1.12.0` tag to protect existing session keys. Website checks require Node.js 24, Python 3.12+ and a browser. [Setup instructions](CONTRIBUTING.md).
 
 ```bash
 dotnet test Perenos.sln

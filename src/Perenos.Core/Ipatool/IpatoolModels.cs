@@ -26,6 +26,7 @@ public enum IpatoolErrorKind
 {
     Unknown,
     ToolMissing,
+    AccountMismatch,
     NotSignedIn,
     SessionExpired,
     HistoryUnavailable,

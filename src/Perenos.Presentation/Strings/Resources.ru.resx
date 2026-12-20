@@ -273,9 +273,9 @@
   <data name="Restore_HistoryFailed" xml:space="preserve"><value>Apple не выдала историю покупок. Попробуйте позже. Список установленных приложений не используется вместо полной истории.</value></data>
   <data name="Restore_Network" xml:space="preserve"><value>Не удалось загрузить покупки. Проверьте подключение к интернету и повторите попытку.</value></data>
   <data name="Restore_Keychain" xml:space="preserve"><value>macOS не дала доступ к связке ключей. Разблокируйте связку «Вход» в приложении «Связка ключей» и повторите; в системном диалоге нажмите «Разрешить».</value></data>
-  <data name="Restore_Update" xml:space="preserve"><value>Обновить до последней версии, доступной у Apple</value></data>
+  <data name="Restore_Update" xml:space="preserve"><value>Обновить или переустановить приложение</value></data>
   <data name="Restore_Reinstall" xml:space="preserve"><value>Нет на этом iPhone — установить из покупок</value></data>
-  <data name="Restore_InstallFootnote" xml:space="preserve"><value>Скачиваются только ваши покупки с серверов Apple, в последних доступных аккаунту версиях. Новые приложения не приобретаются.</value></data>
+  <data name="Restore_InstallFootnote" xml:space="preserve"><value>Если вы выбрали версию, «Перенос» запросит её у Apple. Для остальных приложений будет запрошена последняя доступная версия. Новых покупок не будет.</value></data>
   <data name="Summary_Purchases" xml:space="preserve"><value>Покупки вашего Apple Account</value></data>
   <data name="Restore_CatalogCandidate" xml:space="preserve"><value>Из каталога — лицензия проверяется при установке</value></data>
   <data name="Restore_Offloaded" xml:space="preserve"><value>Сгружено — установить заново</value></data>
@@ -291,11 +291,11 @@
   <data name="Restore_VersionsEmpty" xml:space="preserve"><value>Нет доступных версий</value></data>
   <data name="Restore_VersionButton" xml:space="preserve"><value>Версия</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Проверить обновления</value></data>
-  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Проверяем GitHub на новую версию приложения и ipatool.</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Проверить версию «Переноса» на GitHub. Движок обновляется вместе с программой.</value></data>
   <data name="Settings_Checking" xml:space="preserve"><value>Проверяем обновления…</value></data>
   <data name="Settings_UpToDate" xml:space="preserve"><value>Всё актуально.</value></data>
   <data name="Settings_AutoUpdate" xml:space="preserve"><value>Автообновление</value></data>
-  <data name="Update_Status_Deferred" xml:space="preserve"><value>Обновление загружено и установится, когда завершатся текущие операции.</value></data>
+  <data name="Update_Status_Deferred" xml:space="preserve"><value>Обновление загружено. Установка начнётся на главном экране после закрытия диалогов.</value></data>
   <data name="Update_Status_Applying" xml:space="preserve"><value>Устанавливаю обновление и перезапущу приложение…</value></data>
   <data name="Update_Status_Fallback" xml:space="preserve"><value>Автоматически обновить не удалось — пакет открыт для установки вручную.</value></data>
   <data name="Settings_UpdateAvailable" xml:space="preserve"><value>{0}: доступна {1}</value></data>
@@ -333,4 +333,22 @@
   <data name="Window_Close" xml:space="preserve"><value>Закрыть</value></data>
   <data name="Account_SignInButton" xml:space="preserve"><value>Войти в Apple Account</value></data>
   <data name="Device_FreeSpaceHint" xml:space="preserve"><value>Свободно сейчас, без очищаемых кэшей iOS. В «Настройках» iPhone доступный объём может быть больше.</value></data>
+  <data name="Failure_AccountMismatch" xml:space="preserve"><value>Переключитесь на Apple Account, с которым начали загрузку, и повторите попытку.</value></data>
+  <data name="Apps_HiddenSelection" xml:space="preserve"><value>{0}  ·  Скрыто фильтрами: {1}</value></data>
+  <data name="Apps_Refresh" xml:space="preserve"><value>Обновить список (F5)</value></data>
+  <data name="Restore_Search" xml:space="preserve"><value>Название, сервис или App Store ID</value></data>
+  <data name="Restore_FilterAll" xml:space="preserve"><value>Все  ·  {0}</value></data>
+  <data name="Restore_FilterPurchases" xml:space="preserve"><value>Покупки  ·  {0}</value></data>
+  <data name="Restore_FilterCatalog" xml:space="preserve"><value>Каталог  ·  {0}</value></data>
+  <data name="Restore_FilterSelected" xml:space="preserve"><value>Выбрано  ·  {0}</value></data>
+  <data name="Restore_PartialResults" xml:space="preserve"><value>Не удалось проверить App Store. Список ограничен каталогом. Нажмите F5, чтобы повторить проверку.</value></data>
+  <data name="Restore_VersionsSignIn" xml:space="preserve"><value>Чтобы проверить версии, войдите в Apple Account.</value></data>
+  <data name="Restore_VersionsFailed" xml:space="preserve"><value>Не удалось получить версии. Откройте меню ещё раз.</value></data>
+  <data name="Restore_ClearFilters" xml:space="preserve"><value>Показать все приложения</value></data>
+  <data name="Settings_VersionBuild" xml:space="preserve"><value>{0} (сборка {1})</value></data>
+  <data name="Update_Status_NoAsset" xml:space="preserve"><value>У нового релиза нет пакета для этой платформы.</value></data>
+  <data name="Summary_RestoreSources" xml:space="preserve"><value>Из покупок {0}  ·  Из каталога {1}</value></data>
+  <data name="Restore_CatalogFootnote" xml:space="preserve"><value>Наличие в каталоге не подтверждает покупку. Apple проверит, доступна ли запрошенная версия вашему аккаунту. Новых покупок не будет.</value></data>
+  <data name="Restore_ReviewTitle" xml:space="preserve"><value>Проверьте выбор</value></data>
+  <data name="Restore_ReviewSubtitle" xml:space="preserve"><value>Перед загрузкой Apple проверит, есть ли у аккаунта лицензия на приложения из каталога.</value></data>
 </root>

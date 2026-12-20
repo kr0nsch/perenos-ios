@@ -6,6 +6,7 @@ using Shapes = Avalonia.Controls.Shapes;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -26,7 +27,10 @@ public static class TestAppBuilder
     public static AppBuilder BuildAvaloniaApp()
     {
         Environment.SetEnvironmentVariable("PERENOS_DEMO", "1");
-        return AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+        var builder = AppBuilder.Configure<App>();
+        if (Environment.GetEnvironmentVariable("PERENOS_UI_CAPTURES") is { Length: > 0 })
+            return builder.UseSkia().WithInterFont().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+        return builder.UseHeadless(new AvaloniaHeadlessPlatformOptions());
     }
 }
 
@@ -198,6 +202,41 @@ public sealed class AppBuilderTests : IDisposable
 
         Assert.Equal(Flow.Restore, vm.Flow);
         Assert.Equal(WizardStep.Apps, vm.Step);
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SwitchingPurchasersRequiresANewRestoreSelection(bool saveToLibrary)
+    {
+        var window = Track(CreateWindow("en-US"));
+        var vm = window.ViewModel;
+        await vm.Account.RefreshAsync();
+        await SignInToDemoAsync(vm.Account);
+        vm.RestoreAppsCommand.Execute(null);
+        await Until(() => vm.Source?.IsReady == true);
+        await vm.PrimaryCommand.ExecuteAsync(null);
+        var app = vm.Restore.Visible.First();
+        app.IsSelected = true;
+        if (saveToLibrary)
+            vm.SaveRestoreAppsCommand.Execute(null);
+        else
+            await vm.PrimaryCommand.ExecuteAsync(null);
+
+        Assert.Equal(WizardStep.Install, vm.Step);
+        await vm.Account.SignOutCommand.ExecuteAsync(null);
+        Assert.True(vm.ShowSignInPanel);
+        await SignInToDemoAsync(vm.Account, "another@example.com");
+        await Until(() => vm.Restore.ShowList && !vm.Restore.IsLoading);
+
+        Assert.Equal(Flow.Restore, vm.Flow);
+        Assert.Equal(WizardStep.Apps, vm.Step);
+        Assert.NotEmpty(vm.Restore.Visible);
+        Assert.DoesNotContain(app, vm.Restore.Visible);
+        Assert.False(vm.Restore.HasSelection);
+        Assert.False(vm.IsPrimaryEnabled);
+        Assert.False(vm.SaveRestoreAppsCommand.CanExecute(null));
         window.Close();
     }
 
@@ -463,6 +502,7 @@ public sealed class AppBuilderTests : IDisposable
         var window = Track(CreateWindow("ru-RU"));
         var vm = window.ViewModel;
         Assert.Contains("Выберите", vm.NowSubtitle);
+        Assert.Equal($"{AppServices.Version} (сборка {AppServices.BuildNumber})", vm.VersionDisplay);
         var settings = new SettingsWindow(vm);
         settings.Show();
         var keepDownloads = settings.GetVisualDescendants().OfType<ToggleSwitch>()
@@ -476,6 +516,7 @@ public sealed class AppBuilderTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("Home", vm.NavigationTitle);
+        Assert.Equal($"{AppServices.Version} (build {AppServices.BuildNumber})", vm.VersionDisplay);
         Assert.Equal(ThemeVariant.Dark, Application.Current!.RequestedThemeVariant);
         var text = window.GetVisualDescendants().OfType<TextBlock>()
             .First(block => block.Text?.StartsWith("Choose apps on your old", StringComparison.Ordinal) == true);
@@ -506,14 +547,160 @@ public sealed class AppBuilderTests : IDisposable
         });
 
         var flyout = Assert.IsType<Flyout>(versionButton!.Flyout);
+        Assert.Same(vm.Restore.LoadVersionsCommand, versionButton.Command);
+        Assert.Same(app, versionButton.CommandParameter);
+        await vm.Restore.LoadVersionsCommand.ExecuteAsync(app);
+        Assert.Equal(3, app.Versions.Count);
         flyout.ShowAt(versionButton);
         Dispatcher.UIThread.RunJobs();
         Assert.True(app.IsVersionsOpen);
 
-        flyout.Hide();
+        var picker = Assert.IsType<StackPanel>(flyout.Content);
+        var pin = picker.GetVisualDescendants().OfType<Button>()
+            .First(button => ReferenceEquals(button.DataContext, app.Versions[1]));
+        Assert.Same(app.PinVersionCommand, pin.Command);
+        pin.Command!.Execute(pin.CommandParameter);
         Dispatcher.UIThread.RunJobs();
+        Assert.True(app.HasPinned);
+        Assert.False(flyout.IsOpen);
+        Assert.False(app.IsVersionsOpen);
+        flyout.ShowAt(versionButton);
+        Dispatcher.UIThread.RunJobs();
+        var reset = picker.GetVisualDescendants().OfType<Button>().Single(button => ReferenceEquals(button.Command, app.UnpinVersionCommand));
+        Assert.True(reset.IsVisible);
+        reset.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(app.HasPinned);
         Assert.False(app.IsVersionsOpen);
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task UpdatesWaitForTheHomeScreenAndDismissedCredentials()
+    {
+        var window = Track(CreateWindow("en-US"));
+        var vm = window.ViewModel;
+        await vm.Account.RefreshAsync();
+        vm.AutoUpdateEnabled = true;
+        Assert.False(vm.IsUpdateDeferred);
+        await vm.RunDialogAsync(async () =>
+        {
+            var dialog = new SignInWindow(vm.Account);
+            dialog.Show();
+            Assert.True(vm.IsUpdateDeferred);
+            vm.Account.InputEmail = "demo@example.com";
+            vm.Account.InputPassword = "private";
+            await vm.Account.SignInCommand.ExecuteAsync(null);
+            Assert.True(vm.Account.IsCodeRequired);
+            vm.Account.InputCode = "123456";
+            dialog.Close();
+        });
+        Assert.Empty(vm.Account.InputPassword);
+        Assert.Empty(vm.Account.InputCode);
+        Assert.False(vm.IsUpdateDeferred);
+        vm.RestoreAppsCommand.Execute(null);
+        Assert.True(vm.IsUpdateDeferred);
+        vm.BackCommand.Execute(null);
+        Assert.False(vm.IsUpdateDeferred);
+        vm.AutoUpdateEnabled = false;
+        Assert.True(vm.IsUpdateDeferred);
+        vm.AutoUpdateEnabled = true;
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task RestorationFiltersAndRefreshKeepTheExactChoicesAtCompactWidth()
+    {
+        var window = Track(CreateWindow("ru-RU", 680));
+        window.Height = 600;
+        var vm = window.ViewModel;
+        await vm.Account.RefreshAsync();
+        await SignInToDemoAsync(vm.Account);
+        vm.RestoreAppsCommand.Execute(null);
+        await Until(() => vm.Source?.IsReady == true);
+        await vm.PrimaryCommand.ExecuteAsync(null);
+        var list = vm.Restore;
+        window.UpdateLayout();
+        AssertVisibleTextWithinWindow(window);
+        var filters = window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("scope")).ToList();
+        Assert.Equal(4, filters.Count);
+        Assert.All(filters, button => Assert.True(button.IsEffectivelyVisible && button.Bounds.Width > 80));
+        Assert.True(list.ShowAll);
+        var purchase = list.Visible.First();
+        Assert.True(purchase.Restore!.InPurchaseHistory);
+        purchase.IsSelected = true;
+        await Until(() => purchase.HasIcon);
+        await CaptureDemoAsync(window, "restore-compact-ru");
+
+        void Choose(RestoreFilter filter)
+        {
+            var button = filters.Single(b => Equals(b.CommandParameter, filter));
+            Assert.Same(list.SetFilterCommand, button.Command);
+            button.Command!.Execute(button.CommandParameter);
+            window.UpdateLayout();
+            Assert.Contains("active", button.Classes);
+        }
+
+        Choose(RestoreFilter.Catalog);
+        Assert.All(list.Visible, item => Assert.False(item.Restore!.InPurchaseHistory));
+        Assert.NotEmpty(list.Visible);
+        Assert.Contains("Скрыто", vm.FooterHint);
+        var candidate = list.Visible.First();
+        list.SearchText = $"https://apps.apple.com/app/id{candidate.App.AppStoreId}";
+        list.ToggleSelectAllCommand.Execute(null);
+        Assert.Equal(2, list.SelectedCount);
+        Choose(RestoreFilter.Selected);
+        Assert.Equal(2, list.VisibleCount);
+        var selected = list.SelectedApps.Select(app => app.PackageKey).ToList();
+        await vm.RetryAppsCommand.ExecuteAsync(null);
+        Assert.DoesNotContain(purchase, list.Visible);
+        Assert.Equal(selected, list.SelectedApps.Select(app => app.PackageKey));
+        Assert.True(vm.IsPrimaryEnabled);
+        Assert.True(vm.SaveRestoreAppsCommand.CanExecute(null));
+        vm.SaveRestoreAppsCommand.Execute(null);
+        Assert.Equal(Loc.Format("Summary_RestoreSources", 1, 1), vm.SummaryFrom);
+        Assert.Equal(Loc.Get("Restore_CatalogFootnote"), vm.InstallFootnote);
+        Assert.Equal(Loc.Get("Restore_ReviewSubtitle"), vm.InstallSubtitle);
+        Assert.False(vm.CanSwitchAccount);
+        vm.BackCommand.Execute(null);
+        await vm.PrimaryCommand.ExecuteAsync(null);
+        Assert.Equal(Loc.Format("Summary_RestoreSources", 1, 1), vm.SummaryFrom);
+        Assert.Equal(Loc.Get("Restore_CatalogFootnote"), vm.InstallFootnote);
+        AssertVisibleTextWithinWindow(window);
+        await CaptureDemoAsync(window, "restore-confirm-ru");
+        vm.BackCommand.Execute(null);
+        Assert.True(vm.CanSwitchAccount);
+
+        window.Width = 940;
+        window.Height = 780;
+        Choose(RestoreFilter.All);
+        list.SearchText = "Авито";
+        await Until(() => list.Visible.Any(item => item.HasIcon));
+        Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
+        await CaptureDemoAsync(window, "restore-ru-light");
+        Application.Current.RequestedThemeVariant = ThemeVariant.Dark;
+        await CaptureDemoAsync(window, "restore-ru-dark");
+        Loc.ApplyLanguage("en-US");
+        vm.RefreshLocalization();
+        Choose(RestoreFilter.Purchases);
+        Assert.Contains("Purchases", list.PurchasesText);
+        AssertVisibleTextWithinWindow(window);
+        await CaptureDemoAsync(window, "restore-en-dark");
+        Application.Current.RequestedThemeVariant = ThemeVariant.Light;
+        window.Close();
+    }
+
+    private static async Task CaptureDemoAsync(Window window, string name)
+    {
+        if (Environment.GetEnvironmentVariable("PERENOS_UI_CAPTURES") is not { Length: > 0 } directory)
+            return;
+        Directory.CreateDirectory(directory);
+        window.UpdateLayout();
+        await Task.Delay(350); // Allow the theme and navigation transitions to settle in screenshots.
+        Dispatcher.UIThread.RunJobs();
+        using var bitmap = window.CaptureRenderedFrame();
+        Assert.NotNull(bitmap);
+        bitmap.Save(Path.Combine(directory, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     }
 
     private MainWindow Track(MainWindow window)
@@ -573,9 +760,9 @@ public sealed class AppBuilderTests : IDisposable
         throw new TimeoutException("The UI did not reach the expected state.");
     }
 
-    private static async Task SignInToDemoAsync(AccountViewModel account)
+    private static async Task SignInToDemoAsync(AccountViewModel account, string email = "demo@example.com")
     {
-        account.InputEmail = "demo@example.com";
+        account.InputEmail = email;
         account.InputPassword = "demo-password";
         await account.SignInCommand.ExecuteAsync(null);
         account.InputCode = "123456";

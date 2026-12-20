@@ -38,7 +38,7 @@ public sealed class App : Application
         ApplyTheme(Services.Settings.Current.Theme);
         Services.Watcher.Start();
         _ = MainWindow.ViewModel.Account.RefreshAsync();
-        AppLog.Info($"Perenos {AppServices.Version} started on {Environment.OSVersion.Platform} ({Services.Paths.AppDirectory}).");
+        AppLog.Info($"Perenos {AppServices.Version} build {AppServices.BuildNumber} started on {Environment.OSVersion.Platform}.");
         base.OnFrameworkInitializationCompleted();
     }
 

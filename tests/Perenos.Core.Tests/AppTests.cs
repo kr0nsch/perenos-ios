@@ -7,6 +7,26 @@ namespace Perenos.Core.Tests;
 public class AppTests
 {
     [Fact]
+    public void DiagnosticRedactionCoversCommonAccountAndCredentialFormats()
+    {
+        var message = """
+            Operation failed for tester+alias@example.test
+            --password "a private value" --auth-code 123456
+            {"authCode":"654321","user":"demo@example.test"}
+            Authorization: Bearer something-private
+            /home/пользователь@пример.рф/accounts
+            Connection timeout
+            """;
+        var safe = AppLog.Redact(message);
+        Assert.DoesNotContain("@", safe);
+        Assert.DoesNotContain("private", safe);
+        Assert.DoesNotContain("123456", safe);
+        Assert.DoesNotContain("654321", safe);
+        Assert.Contains("Operation failed", safe);
+        Assert.Contains("Connection timeout", safe);
+    }
+
+    [Fact]
     public void SettingsRoundTrip()
     {
         var dir = TestPaths.TempDirectory();
@@ -25,6 +45,37 @@ public class AppTests
             Assert.Equal(VersionPolicy.SameAsSource, reloaded.VersionPolicy);
             Assert.False(reloaded.KeepDownloads);
             Assert.Contains("\"SameAsSource\"", File.ReadAllText(file));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
+    public void PartialSettingsKeepValidPreferencesAndRepairNullCollections()
+    {
+        var dir = TestPaths.TempDirectory();
+        try
+        {
+            var file = Path.Combine(dir, "settings.json");
+            File.WriteAllText(file, """
+                {"KeepDownloads":false,"ActiveAccount":null,"KnownAccounts":[null," ", "user@example.com","USER@example.com"],
+                 "AccountHomeKeys":null, "Language":"bad/culture", "Theme":123, "VersionPolicy":456,
+                 "DownloadDirectory":"a\u0000b"}
+                """);
+            var settings = new SettingsStore(file).Current;
+            Assert.False(settings.KeepDownloads);
+            Assert.Equal("", settings.ActiveAccount);
+            Assert.Equal(["user@example.com"], settings.KnownAccounts);
+            Assert.Empty(settings.AccountHomeKeys);
+            Assert.Equal("", settings.Language);
+            Assert.Equal(ThemePreference.System, settings.Theme);
+            Assert.Equal(VersionPolicy.Latest, settings.VersionPolicy);
+            Assert.Null(settings.DownloadDirectory);
+            var paths = new AppPaths(dir, true, dir, dir);
+            foreach (var key in new[] { ".", "..", "..." })
+                Assert.Equal(Path.Combine(dir, "accounts"), Path.GetDirectoryName(Path.GetFullPath(paths.AccountHome(key))));
         }
         finally
         {

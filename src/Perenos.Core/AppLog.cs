@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 
 namespace Perenos.Core;
@@ -24,6 +25,11 @@ public static class AppLog
 {
     private const int RetainDays = 14;
     private static readonly Lock Gate = new();
+    private static readonly Regex Address = new(
+        @"[\p{L}\d._%+'-]+@[\p{L}\d.-]+\.[\p{L}]{2,}", RegexOptions.NonBacktracking);
+    private static readonly Regex SensitiveLine = new(
+        """(?:--(?:password|auth-code|keychain-passphrase)\s+|["']?\b(?:password|passphrase|authorization|auth[-_]?code|verification[-_]?code|token|access_token|refresh_token|cookie|set-cookie|dsid)["']?\s*[:=])[^\r\n]*""",
+        RegexOptions.NonBacktracking | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static string? _directory;
 
     public static event Action<LogEntry>? EntryWritten;
@@ -42,7 +48,7 @@ public static class AppLog
                     file.Delete();
             }
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
         }
     }
@@ -57,10 +63,20 @@ public static class AppLog
 
     public static ILogger CreateLibraryLogger(string category) => new LibraryLogger(category);
 
-    private static string Append(string message, Exception? ex) => ex is null ? message : $"{message}{Environment.NewLine}{ex}";
+    private static string Append(string message, Exception? ex) => ex switch
+    {
+        null => message,
+        Ipatool.IpatoolException engine => $"{message} ({engine.Kind})",
+        _ => $"{message}{Environment.NewLine}{ex}",
+    };
+
+    // Defense in depth for third-party diagnostic text. Callers must still omit secrets.
+    internal static string Redact(string message) =>
+        Address.Replace(SensitiveLine.Replace(message, "[redacted]"), "[email]");
 
     private static void Write(LogLevelKind level, string message)
     {
+        message = Redact(message);
         var entry = new LogEntry(DateTimeOffset.Now, level, message);
         if (_directory is not null)
         {

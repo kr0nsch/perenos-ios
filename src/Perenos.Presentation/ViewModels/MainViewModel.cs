@@ -59,6 +59,8 @@ public sealed partial class MainViewModel : ObservableObject
     private static readonly WizardStep[] ResumeSteps = [WizardStep.Install];
     private IReadOnlyList<PendingDownload>? _resumeDownloads;
     private IReadOnlyList<InstalledApp>? _restoreAppsToSave;
+    private string? _restoreAccountKey;
+    private int _openDialogs;
 
     public MainViewModel(AppServices services, IUiDispatcher dispatcher)
     {
@@ -79,17 +81,21 @@ public sealed partial class MainViewModel : ObservableObject
         Library.PropertyChanged += OnChildChanged;
         Account.PropertyChanged += OnChildChanged;
         Install.PropertyChanged += OnChildChanged;
-        Install.Items.CollectionChanged += (_, _) => RefreshAll();
+        Install.Items.CollectionChanged += (_, change) =>
+        {
+            if (change.Action != System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
+                OnPropertyChanged(nameof(InstallSubtitle));
+        };
         AutoUpdate = new AutoUpdateService(
-            new UpdateChecker(new HttpClient()),
+            Updates,
             services.Paths,
             services.AppVersion,
-            () => Install.IsRunning || Apps.IsLoading || Restore.IsLoading || Account.IsBusy,
+            () => IsUpdateDeferred,
             OperatingSystem.IsWindows()
-                ? new WindowsUpdateApplier(services.Paths)
+                ? new WindowsUpdateApplier(services.Paths, () => IsUpdateDeferred)
                 : OperatingSystem.IsLinux()
-                    ? new LinuxUpdateApplier(services.Paths)
-                    : new MacUpdateApplier());
+                    ? new LinuxUpdateApplier(services.Paths, () => IsUpdateDeferred)
+                    : new MacUpdateApplier(() => IsUpdateDeferred));
         if (!services.IsDemo)
             _ = RunUpdateLoopAsync(dispatcher);
         _ = Library.RefreshAsync();
@@ -97,6 +103,20 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public AutoUpdateService AutoUpdate { get; }
+    public UpdateChecker Updates { get; } = new(new HttpClient());
+
+    public string VersionDisplay => Loc.Format("Settings_VersionBuild", Services.AppVersion, AppServices.BuildNumber);
+
+    // The updater checks this again after extraction. A user can start work while it downloads.
+    public bool IsUpdateDeferred => !AutoUpdateEnabled || !IsStartStep || Volatile.Read(ref _openDialogs) != 0
+        || Install.IsRunning || Apps.IsLoading || Restore.IsLoading || Account.IsBusy || Account.IsChecking || Account.IsCodeRequired;
+
+    public async Task RunDialogAsync(Func<Task> show)
+    {
+        Interlocked.Increment(ref _openDialogs);
+        try { await show(); }
+        finally { Interlocked.Decrement(ref _openDialogs); }
+    }
 
     [ObservableProperty]
     public partial string UpdateStatusText { get; set; } = Loc.Get("Settings_CheckUpdatesHint");
@@ -129,7 +149,8 @@ public sealed partial class MainViewModel : ObservableObject
                         nextCheck = TimeSpan.FromSeconds(30);
                     var key = outcome switch
                     {
-                        UpdateOutcome.UpToDate or UpdateOutcome.NoAsset => "Settings_UpToDate",
+                        UpdateOutcome.UpToDate => "Settings_UpToDate",
+                        UpdateOutcome.NoAsset => "Update_Status_NoAsset",
                         UpdateOutcome.Deferred => "Update_Status_Deferred",
                         UpdateOutcome.RestartRequested => "Update_Status_Applying",
                         UpdateOutcome.FallbackOpened => "Update_Status_Fallback",
@@ -173,6 +194,8 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsToolMissing => !Services.AppStore.IsAvailable;
 
     public bool CanNavigate => !Install.IsRunning;
+
+    public bool CanSwitchAccount => !IsInstallStep && !Account.IsBusy && !Account.IsChecking;
 
     public NavigationSection NavigationSection => Step switch
     {
@@ -331,6 +354,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string AppsTitle => Loc.Get(Flow == Flow.Restore ? "Restore_AppsTitle" : "Apps_Title");
 
+    public string SearchPlaceholder => Loc.Get(Flow == Flow.Restore ? "Restore_Search" : "Apps_Search");
+
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        AppList.SearchText = "";
+        if (Flow == Flow.Restore)
+            Restore.Filter = RestoreFilter.All;
+    }
+
     public string AppsSubtitle => Flow switch
     {
         Flow.InstallSaved => Loc.Format("Saved_Subtitle", Target?.Name ?? "iPhone"),
@@ -369,6 +402,7 @@ public sealed partial class MainViewModel : ObservableObject
         (_, InstallState.Finished) when Install.FailedCount == 0 => Loc.Get("Install_Title_Done"),
         (_, InstallState.Finished) => Loc.Get("Install_Title_Problems"),
         _ when NeedsSignIn && !Account.IsSignedIn => Loc.Get("Install_Title_SignIn"),
+        _ when HasCatalogCandidates => Loc.Get("Restore_ReviewTitle"),
         (Flow.Save, _) => Loc.Get("Save_Title_Ready"),
         _ => Loc.Get("Install_Title_Ready"),
     };
@@ -382,6 +416,8 @@ public sealed partial class MainViewModel : ObservableObject
         (_, InstallState.Finished) when AllDone => Loc.Format("Install_Subtitle_Done", Loc.Plural("Apps_Count", Install.CompletedCount), Install.TargetName),
         (_, InstallState.Finished) => Loc.Format("Install_Subtitle_Problems", Install.CompletedCount, Install.Items.Count - Install.CompletedCount),
         _ when NeedsSignIn && !Account.IsSignedIn => Loc.Get(Flow == Flow.Save ? "Save_Subtitle_SignIn" : "Install_Subtitle_SignIn"),
+        _ when _resumeDownloads is { Count: 0 } => Loc.Get("Failure_AccountMismatch"),
+        _ when HasCatalogCandidates => Loc.Get("Restore_ReviewSubtitle"),
         (Flow.Save, _) => Loc.Format("Save_Subtitle_Ready", Loc.Plural("Apps_Count", SelectedCount)),
         (Flow.InstallSaved, _) => Loc.Format("InstallSaved_Subtitle_Ready", Loc.Plural("Apps_Count", SelectedCount), Target?.Name ?? "iPhone"),
         _ => Loc.Format("Install_Subtitle_Ready", Loc.Plural("Apps_Count", SelectedCount), Target?.Name ?? "iPhone"),
@@ -439,12 +475,19 @@ public sealed partial class MainViewModel : ObservableObject
     public string SummaryFrom => _resumeDownloads is not null ? Loc.Get("Summary_ThisPc") : Flow switch
     {
         Flow.InstallSaved => Loc.Get("Summary_ThisPc"),
-        Flow.Restore => Loc.Get("Summary_Purchases"),
-        Flow.Save when _restoreAppsToSave is not null => Loc.Get("Summary_Purchases"),
+        Flow.Restore => RestoreSources,
+        Flow.Save when _restoreAppsToSave is not null => RestoreSources,
         _ => Source?.Name ?? "—",
     };
 
     public string SummaryTo => Target?.Name ?? "—";
+
+    private bool HasCatalogCandidates => (Flow == Flow.Restore || _restoreAppsToSave is not null)
+        && Restore.SelectedCatalogCount > 0;
+
+    private string RestoreSources => Restore.SelectedCatalogCount is > 0 and var catalog
+        ? Loc.Format("Summary_RestoreSources", Restore.SelectedCount - catalog, catalog)
+        : Loc.Get("Summary_Purchases");
 
     public string SummaryApps => Loc.Plural("Apps_Count", SelectedCount);
 
@@ -460,12 +503,16 @@ public sealed partial class MainViewModel : ObservableObject
     public string InstallFootnote => Flow switch
     {
         Flow.InstallSaved => Loc.Format("InstallSaved_Footnote", SavedAccountPhrase),
+        Flow.Save when _restoreAppsToSave is not null => RestoreFootnote,
         Flow.Save => Loc.Get("Save_Footnote"),
-        Flow.Restore => Loc.Get("Restore_InstallFootnote"),
+        Flow.Restore => RestoreFootnote,
         _ => Loc.Get("Now_Footnote"),
     };
 
     /// <summary>"When your new iPhone arrives": shown after apps were saved.</summary>
+    private string RestoreFootnote => Loc.Get(Restore.SelectedCatalogCount > 0
+        ? "Restore_CatalogFootnote" : "Restore_InstallFootnote");
+
     public bool ShowSaveDoneCard => IsInstallStep && Flow == Flow.Save && Install.IsFinished && Install.CompletedCount > 0;
 
     public string SaveDoneStep1 => Loc.Format("SaveDone_Step1", string.IsNullOrEmpty(Account.Email) ? Loc.Get("SaveDone_YourAccount") : Account.Email);
@@ -510,9 +557,9 @@ public sealed partial class MainViewModel : ObservableObject
         WizardStep.Target => Target?.IsReady == true && (Flow == Flow.InstallSaved || !IsSource(Target)),
         WizardStep.Install => Install.State != InstallState.Ready || Flow switch
         {
-            Flow.Save => Account.IsSignedIn && (_resumeDownloads is null || _resumeDownloads.Count > 0),
-            Flow.InstallSaved => Target?.IsReady == true,
-            _ => Account.IsSignedIn && Target?.IsReady == true,
+            Flow.Save => Account.IsSignedIn && (_resumeDownloads?.Count ?? _restoreAppsToSave?.Count ?? Apps.SelectedCount) > 0,
+            Flow.InstallSaved => Target?.IsReady == true && Saved.HasSelection,
+            _ => Account.IsSignedIn && Target?.IsReady == true && AppList.HasSelection,
         },
         _ => false,
     };
@@ -610,13 +657,12 @@ public sealed partial class MainViewModel : ObservableObject
         Library.ChangeFolder(folder);
         await Library.RefreshAsync();
         RefreshPending();
-        if (_resumeDownloads is not null && Install.IsReady)
-            _resumeDownloads = TransferRunner.ScanPending(Services.DownloadDirectory);
         RefreshAll();
     }
 
     public void RefreshLocalization()
     {
+        UpdateStatusText = Loc.Get("Settings_CheckUpdatesHint");
         RefreshAll();
         OnPropertyChanged((string?)null);
         Devices.RefreshLocalization();
@@ -634,6 +680,8 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(IsPrimaryEnabled))]
     private async Task PrimaryAsync()
     {
+        if (!IsPrimaryEnabled)
+            return;
         switch (Step)
         {
             case WizardStep.Source when Source?.IsReady == true:
@@ -762,13 +810,15 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task RetryApps()
     {
+        if (!IsAppsStep || AppList.IsLoading)
+            return;
         if (Flow == Flow.InstallSaved)
             await LoadSavedAsync();
         else if (Flow == Flow.Restore)
-            await LoadRestoreAppsAsync();
+            await LoadRestoreAppsAsync(refresh: true);
         else if (Source is not null)
         {
-            await Apps.LoadAsync(Source);
+            await Apps.LoadAsync(Source, refresh: true);
             Apps.ShowSaved(Flow == Flow.Save ? Library.Scan : null);
         }
     }
@@ -776,11 +826,12 @@ public sealed partial class MainViewModel : ObservableObject
     private void Begin(Flow flow, WizardStep first, IReadOnlyList<PendingDownload>? resumeDownloads = null)
     {
         Install.Reset();
-        Apps.ClearSelection();
+        Apps.Reset();
         Restore.Reset();
         Saved.Reset();
         _resumeDownloads = resumeDownloads;
         _restoreAppsToSave = null;
+        _restoreAccountKey = null;
         Flow = flow;
         Step = first;
         AutoSelect();
@@ -821,14 +872,15 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool HasPendingDownloads => PendingDownloadCount > 0 && !IsToolMissing;
 
-    private void RefreshPending() => PendingDownloadCount = TransferRunner.ScanPending(Services.DownloadDirectory).Count;
+    private IReadOnlyList<PendingDownload> PendingForAccount() => TransferRunner.ScanPending(Services.DownloadDirectory,
+        Account.IsSignedIn ? TransferOptions.KeyFor(Account.Email) : null);
 
-    /// <summary>Clears per-account lists after switching Apple Account so they reload for the new session.</summary>
-    public void NotifyAccountSwitched()
+    private void RefreshPending()
     {
-        Restore.Reset();
-        Saved.Reset();
-        RefreshAll();
+        var pending = PendingForAccount();
+        PendingDownloadCount = pending.Count;
+        if (_resumeDownloads is not null && Install.IsReady)
+            _resumeDownloads = pending;
     }
 
     [RelayCommand]
@@ -836,7 +888,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (!IsLaterStep || Install.IsRunning || IsToolMissing)
             return;
-        var pending = TransferRunner.ScanPending(Services.DownloadDirectory);
+        var pending = PendingForAccount();
         PendingDownloadCount = pending.Count;
         if (pending.Count == 0)
             return;
@@ -862,18 +914,25 @@ public sealed partial class MainViewModel : ObservableObject
         RefreshAll();
     }
 
-    private async Task LoadRestoreAppsAsync()
+    private async Task LoadRestoreAppsAsync(bool refresh = false)
     {
         if (Flow != Flow.Restore || Step != WizardStep.Apps || Source is null || !Account.IsSignedIn)
             return;
-        await Restore.LoadAsync(Source);
-        if (Restore.NeedsSignIn)
+        // A user can also change accounts after going back to the device picker.
+        var key = TransferOptions.KeyFor(Account.Email);
+        if (_restoreAccountKey != key)
+            Restore.Reset();
+        _restoreAccountKey = key;
+        await Restore.LoadAsync(Source, refresh);
+        if (Restore.NeedsSignIn && _restoreAccountKey == key)
             Account.MarkSessionExpired();
         RefreshAll();
     }
 
     partial void OnStepChanged(WizardStep value)
     {
+        if (!ShowSignInPanel && !Account.IsSignedIn)
+            Account.DismissSignIn();
         if (value is WizardStep.Source or WizardStep.Target)
             AutoSelect();
         RefreshAll();
@@ -942,8 +1001,32 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void OnChildChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (sender == Install && e.PropertyName == nameof(InstallViewModel.OverallProgress))
+        {
+            OnPropertyChanged(nameof(InstallRingProgress));
+            return;
+        }
+        if (sender == Account && e.PropertyName is nameof(AccountViewModel.InputEmail)
+            or nameof(AccountViewModel.InputPassword) or nameof(AccountViewModel.InputCode))
+            return;
         if (sender == Install && e.PropertyName == nameof(InstallViewModel.State) && Install.IsFinished && Install.NeedsSignIn)
             Account.MarkSessionExpired();
+        if (sender == Account && e.PropertyName == nameof(AccountViewModel.State) && !Account.IsChecking)
+        {
+            RefreshPending();
+            // A retry with the same account keeps its selection. A different purchaser
+            // must choose again from their own history, including when saving to disk.
+            if (IsInstallStep && Install.IsReady && Account.IsSignedIn
+                && (Flow == Flow.Restore || _restoreAppsToSave is not null)
+                && _restoreAccountKey != TransferOptions.KeyFor(Account.Email))
+            {
+                Install.Reset();
+                Restore.Reset();
+                ReturnToRestoreApps();
+                RefreshAll();
+                return;
+            }
+        }
         if (sender == Account && e.PropertyName == nameof(AccountViewModel.State) && IsAppsStep)
         {
             if (Flow is Flow.Now or Flow.Save)
@@ -960,10 +1043,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     private static readonly string[] Derived =
     [
+        nameof(CanSwitchAccount),
         nameof(IsStartStep), nameof(IsLaterStep), nameof(IsSourceStep), nameof(IsAppsStep), nameof(IsTargetStep), nameof(IsInstallStep),
         nameof(IsDeviceStep), nameof(AppList), nameof(CanNavigate), nameof(NavigationSection), nameof(NavigationTitle), nameof(ServiceTitle), nameof(ServiceBody), nameof(ServiceHelp), nameof(StepCount), nameof(StepIndex), nameof(ShowStepProgress), nameof(StepCaption), nameof(StepProgress), nameof(PrimaryShowsForward), nameof(CanDownload), nameof(NowSubtitle), nameof(RestoreSubtitle), nameof(LaterSubtitle), nameof(LaterSubtitleIsAccent),
         nameof(SaveSubtitle), nameof(CanInstallSaved), nameof(InstallSavedSubtitle), nameof(FolderDisplay),
-        nameof(DeviceStepTitle), nameof(DeviceStepSubtitle), nameof(DeviceStepTone), nameof(AppsTitle), nameof(AppsSubtitle), nameof(ShowStorefrontStatus), nameof(ShowRestoreSignIn), nameof(ShowRestoreContent), nameof(ShowSaveRestoreApps),
+        nameof(DeviceStepTitle), nameof(DeviceStepSubtitle), nameof(DeviceStepTone), nameof(AppsTitle), nameof(AppsSubtitle), nameof(SearchPlaceholder), nameof(ShowStorefrontStatus), nameof(ShowRestoreSignIn), nameof(ShowRestoreContent), nameof(ShowSaveRestoreApps),
         nameof(InstallTitle), nameof(InstallSubtitle), nameof(InstallGlyph), nameof(InstallTone), nameof(InstallRingProgress),
         nameof(InstallGlyphIsSuccess), nameof(InstallGlyphIsWarning), nameof(InstallGlyphIsNormal),
         nameof(ShowSignInPanel), nameof(ShowInstallSummary), nameof(ShowOptions), nameof(ShowVersionOption), nameof(ShowFreeOption), nameof(ShowKeepOption), nameof(ShowSummaryTo),

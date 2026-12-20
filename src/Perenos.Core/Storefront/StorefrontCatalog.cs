@@ -8,7 +8,7 @@ public sealed class StorefrontCatalog : IStorefrontCatalog
 {
     private const int BatchSize = 100;
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
-    private static readonly HttpClient SharedHttp = new();
+    private static readonly HttpClient SharedHttp = new() { MaxResponseContentBufferSize = 16 * 1024 * 1024 };
     private readonly HttpClient _http;
 
     public StorefrontCatalog() => _http = SharedHttp;
@@ -48,15 +48,23 @@ public sealed class StorefrontCatalog : IStorefrontCatalog
             || results.ValueKind != JsonValueKind.Array)
             throw new InvalidDataException("Apple returned an invalid catalog response.");
 
+        // A partial response cannot establish that an app is delisted.
+        if (document.RootElement.TryGetProperty("resultCount", out var count)
+            && (count.ValueKind != JsonValueKind.Number || !count.TryGetInt32(out var length)
+                || length != results.GetArrayLength()))
+            throw new InvalidDataException("Apple returned an incomplete catalog response.");
+
         foreach (var item in results.EnumerateArray())
         {
-            if (!item.TryGetProperty("trackId", out var id))
-                continue;
+            if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("trackId", out var id))
+                throw new InvalidDataException("Apple returned a catalog entry without an ID.");
             long parsed = 0;
             if (id.ValueKind == JsonValueKind.Number)
                 id.TryGetInt64(out parsed);
             else if (id.ValueKind == JsonValueKind.String)
                 long.TryParse(id.GetString(), NumberStyles.None, CultureInfo.InvariantCulture, out parsed);
+            if (parsed <= 0)
+                throw new InvalidDataException("Apple returned a catalog entry with an invalid ID.");
             if (requested.Contains(parsed))
                 available.Add(parsed);
         }

@@ -9,9 +9,6 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        if (args.Any(arg => arg is "--demo" or "--demo-saved"))
-            Environment.SetEnvironmentVariable("PERENOS_DEMO", "1");
-
         SingleInstance? instance = null;
         try
         {

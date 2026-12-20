@@ -9,5 +9,7 @@
 *.iss text eol=crlf
 *.ps1 text eol=crlf
 *.bat text eol=crlf
+# A unified diff prefixes unchanged Go lines with a space before their indentation.
+*.patch text eol=lf whitespace=-space-before-tab
 *.png binary
 *.ico binary

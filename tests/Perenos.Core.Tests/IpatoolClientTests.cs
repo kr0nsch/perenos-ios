@@ -4,6 +4,47 @@ namespace Perenos.Core.Tests;
 
 public class IpatoolClientTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PrivateRequestPreservesUnicodeAndDoesNotUseCommandLineSecrets(bool interactive)
+    {
+        string[] args = ["auth", "login", "--email", "demo@example.invalid", "--password", " Тест \"\\\n🔑 ", "--auth-code", "001234"];
+        var start = IpatoolClient.CreateStartInfo("ipatool", Path.GetTempPath());
+        var payload = IpatoolClient.EncodeRequest(args, interactive, "synthetic-passphrase");
+        var actual = System.Text.Json.JsonSerializer.Deserialize<string[]>(payload)!;
+
+        Assert.Equal(["--perenos-stdin"], start.ArgumentList);
+        Assert.True(start.RedirectStandardInput);
+        Assert.False(start.UseShellExecute);
+        Assert.Equal(args, actual.Take(args.Length));
+        Assert.Equal(!interactive, actual.Contains("--non-interactive"));
+        Assert.Equal(["--keychain-passphrase", "synthetic-passphrase"], actual.TakeLast(2));
+        Assert.Throws<IpatoolException>(() => IpatoolClient.EncodeRequest([new string('x', 65536)], interactive, "secret"));
+    }
+
+    [Fact]
+    public async Task BundledEngineRejectsMalformedRequestsWithoutEchoingTheInput()
+    {
+        if (TestPaths.Ipatool() is not { } executable)
+            return;
+        var home = TestPaths.TempDirectory();
+        try
+        {
+            using var process = System.Diagnostics.Process.Start(IpatoolClient.CreateStartInfo(executable, home))!;
+            await process.StandardInput.WriteAsync("[\"synthetic-private-input\"");
+            process.StandardInput.Close();
+            await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));
+            Assert.Equal(2, process.ExitCode);
+            Assert.Empty(await process.StandardError.ReadToEndAsync());
+            Assert.Empty(await process.StandardOutput.ReadToEndAsync());
+        }
+        finally
+        {
+            Directory.Delete(home, recursive: true);
+        }
+    }
+
     [WindowsFact]
     public void PrivateHomeSplitsDriveAndPath()
     {
@@ -99,6 +140,48 @@ public class IpatoolClientTests
     }
 
     /// <summary>A resolved passphrase is reused; the keychain is not read again per command.</summary>
+    [Fact]
+    public async Task KeyLookupAndQueuedRequestsNeverCrossAnAccountSwitch()
+    {
+        var root = TestPaths.TempDirectory();
+        using var resolving = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        try
+        {
+            var exe = Path.Combine(root, "dummy");
+            File.WriteAllBytes(exe, []);
+            var lookups = 0;
+            var client = new IpatoolClient(exe, Path.Combine(root, "one"), () =>
+            {
+                Interlocked.Increment(ref lookups);
+                resolving.Set();
+                if (!release.Wait(TimeSpan.FromSeconds(10)))
+                    throw new TimeoutException();
+                return "temporary";
+            });
+            var first = Task.Run(() => client.GetAccountAsync());
+            Assert.True(resolving.Wait(TimeSpan.FromSeconds(10)));
+            var queued = client.GetAccountAsync();
+            client.UseHome(Path.Combine(root, "two"));
+            release.Set();
+
+            foreach (var request in new[] { first, queued })
+            {
+                var error = await Assert.ThrowsAsync<IpatoolException>(() => request);
+                Assert.Equal(IpatoolErrorKind.AccountMismatch, error.Kind);
+            }
+            Assert.Equal(1, lookups);
+            Assert.False(Directory.Exists(Path.Combine(root, "two")));
+            await Assert.ThrowsAnyAsync<Exception>(() => client.GetAccountAsync());
+            Assert.Equal(2, lookups);
+        }
+        finally
+        {
+            release.Set();
+            Directory.Delete(root, true);
+        }
+    }
+
     [Fact]
     public async Task PassphraseIsResolvedOnceAndReused()
     {

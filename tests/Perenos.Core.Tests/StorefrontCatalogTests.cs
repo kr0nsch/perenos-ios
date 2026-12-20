@@ -36,6 +36,19 @@ public sealed class StorefrontCatalogTests
             StorefrontCatalog.ParseAvailableIds("""{"resultCount":0}""", new HashSet<long> { 10 }));
     }
 
+    [Theory]
+    [InlineData("""{"resultCount":2,"results":[{"trackId":10}]}""")]
+    [InlineData("""{"resultCount":"0","results":[]}""")]
+    [InlineData("""{"results":[null]}""")]
+    [InlineData("""{"results":[{}]}""")]
+    [InlineData("""{"results":[{"trackId":"unavailable"}]}""")]
+    [InlineData("""{"results":[{"trackId":0}]}""")]
+    public void IncompleteResultsDoNotProveAppsAreDelisted(string json)
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            StorefrontCatalog.ParseAvailableIds(json, new HashSet<long> { 10, 20 }));
+    }
+
     [Fact]
     public async Task SplitsLargeLookupIntoSequentialBatches()
     {

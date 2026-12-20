@@ -3,7 +3,7 @@
   "source": "https://github.com/majd/ipatool/tree/3b02b4c55576562f2a55284cda9db9a4411d3067",
   "license": "MIT",
   "commit": "3b02b4c55576562f2a55284cda9db9a4411d3067",
-  "go_version": "1.26.5",
+  "go_version": "1.26.12",
   "archive": {
     "file": "ipatool-3b02b4c.tar.gz",
     "url": "https://codeload.github.com/majd/ipatool/tar.gz/3b02b4c55576562f2a55284cda9db9a4411d3067",
@@ -19,6 +19,16 @@
       "file": "patches/ipatool-linux-file-keyring.patch",
       "sha256": "8df3bcda9992669f9b3335c6930d09dea0a298a3e8617ccbc949209b2070277b",
       "reason": "Linux: encrypted file keyring inside isolated HOME directories so multi-account isolation works without D-Bus Secret Service conflicts or prompts"
+    },
+    {
+      "file": "patches/ipatool-stdin.patch",
+      "sha256": "839f9133249a7b6cbe62e7b06cf368137a5c4f09ecf18402fbb6a1374c62a64f",
+      "reason": "Pass the private Perenos request through redirected stdin without exposing credentials in process arguments"
+    },
+    {
+      "file": "patches/ipatool-dependencies.patch",
+      "sha256": "412b053f7d8d1f585c071f2b51df7b9cc9e75ef5aafcf9b0e49555bddd440e02",
+      "reason": "Pin security fixes in brotli, klauspost/compress and golang.org/x/net, including their required Go module versions"
     }
   ]
 }

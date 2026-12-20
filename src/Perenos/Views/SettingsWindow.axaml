@@ -50,7 +50,7 @@
         <TextBlock Text="{s:Text Settings_About}" Classes="eyebrow" Margin="0,26,0,10"/>
         <Border Classes="card" Padding="18">
           <StackPanel Spacing="14">
-            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{s:Text Settings_Version}" Classes="body"/><TextBlock Grid.Column="1" Text="{Binding Services.AppVersion}" Classes="body muted"/></Grid>
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{s:Text Settings_Version}" Classes="body"/><TextBlock Grid.Column="1" Text="{Binding VersionDisplay}" Classes="body muted"/></Grid>
             <Border Classes="separator"/>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"><TextBlock Text="{s:Text Settings_AutoUpdate}" Classes="body" VerticalAlignment="Center"/><ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUpdateEnabled}" AutomationProperties.Name="{s:Text Settings_AutoUpdate}"/></Grid>
             <Border Classes="separator"/>
@@ -62,7 +62,7 @@
               </StackPanel>
             </Grid>
             <Border Classes="separator"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"><TextBlock Text="{s:Text Settings_Accounts}" Classes="body" VerticalAlignment="Center"/><ComboBox x:Name="AccountBox" Grid.Column="1" MinWidth="200" SelectionChanged="AccountChanged" AutomationProperties.Name="{s:Text Settings_Accounts}"/></Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"><TextBlock Text="{s:Text Settings_Accounts}" Classes="body" VerticalAlignment="Center"/><ComboBox x:Name="AccountBox" IsEnabled="{Binding CanSwitchAccount}" Grid.Column="1" MinWidth="200" SelectionChanged="AccountChanged" AutomationProperties.Name="{s:Text Settings_Accounts}"/></Grid>
             <Border Classes="separator"/>
             <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{s:Text Settings_Source}" Classes="body"/><Button Grid.Column="1" Classes="link" Content="GitHub" Click="OpenGitHub"/></Grid>
             <Border Classes="separator"/>

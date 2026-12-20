@@ -183,9 +183,26 @@ internal sealed class DemoBackend : IAppStoreClient, IStorefrontCatalog, IDevice
         return Task.CompletedTask;
     }
 
+    public Task<IReadOnlyList<string>> GetVersionsAsync(long appId, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var index = Array.FindIndex(Catalog, item => item.Id == appId);
+        return Task.FromResult<IReadOnlyList<string>>(index < 0 ? [] : [$"8{index:000}001", $"8{index:000}002", $"8{index:000}003"]);
+    }
+
+    public Task<AppVersionInfo> GetVersionMetadataAsync(long appId, string externalVersionId, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var index = Math.Max(0, Array.FindIndex(Catalog, item => item.Id == appId));
+        var version = externalVersionId[^1] switch { '1' => "1.0.0", '2' => "1.5.0", _ => VersionOf(index) };
+        return Task.FromResult(new AppVersionInfo(externalVersionId, version, MinimumOsVersion: externalVersionId.EndsWith('1') ? "15.0" : "16.0"));
+    }
+
     public async Task<string> DownloadAsync(DownloadRequest request, IProgress<DownloadProgress>? progress, CancellationToken cancellationToken = default)
     {
-        var app = Catalog.FirstOrDefault(a => a.Bundle == request.BundleId);
+        var app = Catalog.FirstOrDefault(a => a.Id == request.AppId);
+        if (app.Id == 0)
+            throw new IpatoolException(IpatoolErrorKind.LicenseRequired, "This app is not in the demo account's purchases.");
         await Task.Delay(400, cancellationToken);
         if (app.Paid)
             throw new IpatoolException(IpatoolErrorKind.PaidAppNotSupported, "purchasing paid apps is not supported");
@@ -199,25 +216,30 @@ internal sealed class DemoBackend : IAppStoreClient, IStorefrontCatalog, IDevice
 
         progress?.Report(new DownloadProgress(DownloadPhase.Finalizing, 1, total));
         await Task.Delay(300, cancellationToken);
-        WriteFakeIpa(request.OutputPath, request.BundleId);
+        var version = request.ExternalVersionId is { Length: > 0 } id
+            ? await GetVersionMetadataAsync(request.AppId, id, cancellationToken)
+            : null;
+        WriteFakeIpa(request.OutputPath, request.BundleId, version);
         return request.OutputPath;
     }
 
     /// <summary>
     /// Fills the demo folder with a few saved apps, as if "Transfer Later" had been used before.
-    /// Each demo launch starts from a clean folder so screenshots are repeatable.
+    /// AppPaths allocates a private folder per launch. Leave all existing content intact.
     /// </summary>
     public static void PrepareSavedApps(string folder, bool withSavedApps)
     {
         try
         {
-            if (Directory.Exists(folder))
-                Directory.Delete(folder, recursive: true);
             Directory.CreateDirectory(folder);
             if (!withSavedApps)
                 return;
             foreach (var index in new[] { 0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11 })
-                WriteFakeIpa(Path.Combine(folder, $"{Catalog[index].Name} {VersionOf(index)}.ipa"), Catalog[index].Bundle);
+            {
+                var path = Path.Combine(folder, $"{Catalog[index].Name} {VersionOf(index)}.ipa");
+                if (!File.Exists(path))
+                    WriteFakeIpa(path, Catalog[index].Bundle);
+            }
         }
         catch (IOException)
         {
@@ -228,7 +250,7 @@ internal sealed class DemoBackend : IAppStoreClient, IStorefrontCatalog, IDevice
     private static string VersionOf(int index) => $"{2 + index % 5}.{index * 3 % 10}.{index % 4}";
 
     /// <summary>An .ipa with real-looking metadata and icon, so saved demo apps list like real ones.</summary>
-    private static void WriteFakeIpa(string path, string bundleId)
+    private static void WriteFakeIpa(string path, string bundleId, AppVersionInfo? version = null)
     {
         var index = Math.Max(0, Array.FindIndex(Catalog, a => a.Bundle == bundleId));
         var app = Catalog[index];
@@ -239,8 +261,8 @@ internal sealed class DemoBackend : IAppStoreClient, IStorefrontCatalog, IDevice
             <plist version="1.0"><dict>
             <key>CFBundleIdentifier</key><string>{bundleId}</string>
             <key>CFBundleDisplayName</key><string>{app.Name}</string>
-            <key>CFBundleShortVersionString</key><string>{VersionOf(index)}</string>
-            <key>MinimumOSVersion</key><string>16.0</string>
+            <key>CFBundleShortVersionString</key><string>{version?.DisplayVersion ?? VersionOf(index)}</string>
+            <key>MinimumOSVersion</key><string>{version?.MinimumOsVersion ?? "16.0"}</string>
             </dict></plist>
             """);
         WriteText(zip, "iTunesMetadata.plist", $"""

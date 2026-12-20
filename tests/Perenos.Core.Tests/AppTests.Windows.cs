@@ -50,6 +50,27 @@ public sealed class WindowsAppTests
     }
 
     [WindowsFact]
+    public void CannotWriteNewPassphraseLeavesStoredAccountAlone()
+    {
+        var dir = TestPaths.TempDirectory();
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(dir, ".ipatool"));
+            var account = Path.Combine(dir, ".ipatool", "account");
+            File.WriteAllText(account, "encrypted session");
+            Directory.CreateDirectory(Path.Combine(dir, "keychain.key"));
+            var error = Record.Exception(() => Ipatool.KeychainPassphrase.GetOrCreate(dir));
+            Assert.True(error is IOException or UnauthorizedAccessException);
+            Assert.Equal("encrypted session", File.ReadAllText(account));
+            Assert.Empty(Directory.GetFiles(dir, "*.tmp"));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [WindowsFact]
     public void UnreadablePassphraseStartsFreshSession()
     {
         var dir = TestPaths.TempDirectory();

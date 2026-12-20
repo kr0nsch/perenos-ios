@@ -99,6 +99,7 @@ public sealed partial class TransferItemViewModel(InstalledApp app, byte[]? icon
     public static string FailureText(TransferFailure failure) => failure switch
     {
         TransferFailure.NotSignedIn => Loc.Get("Failure_NotSignedIn"),
+        TransferFailure.AccountMismatch => Loc.Get("Failure_AccountMismatch"),
         TransferFailure.NotPurchased => Loc.Get("Failure_NotPurchased"),
         TransferFailure.PaidApp => Loc.Get("Failure_PaidApp"),
         TransferFailure.NotAvailable => Loc.Get("Failure_NotAvailable"),

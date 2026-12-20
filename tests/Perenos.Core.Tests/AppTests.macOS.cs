@@ -6,22 +6,24 @@ namespace Perenos.Core.Tests;
 [SupportedOSPlatform("macos")]
 public sealed class MacAppTests
 {
+    // Each test instance owns its item. Never delete or rewrite a user's actual session.
+    private readonly string _service = $"Perenos.Tests.{Guid.NewGuid():N}";
+
     [MacKeychainFact]
     public void KeychainPassphraseIsStableAndReadableWithoutPrompts()
     {
-        var dir = TestPaths.TempDirectory();
+        var keychain = new Ipatool.MacKeychain(_service);
         try
         {
-            var first = Ipatool.KeychainPassphrase.GetOrCreate(dir);
-            var second = Ipatool.KeychainPassphrase.GetOrCreate(dir);
+            var first = Ipatool.KeychainPassphrase.GetOrCreateMac(keychain);
+            var second = Ipatool.KeychainPassphrase.GetOrCreateMac(keychain);
             Assert.Equal(first, second);
             Assert.True(first.Length >= 40);
-            Assert.Equal(first, Ipatool.MacKeychain.Read());
+            Assert.Equal(first, keychain.Read());
         }
         finally
         {
             DeletePassphraseItem();
-            Directory.Delete(dir, true);
         }
     }
 
@@ -30,9 +32,10 @@ public sealed class MacAppTests
     {
         try
         {
-            Ipatool.MacKeychain.Write("first-passphrase-value");
-            Ipatool.MacKeychain.Write("second-passphrase-value");
-            Assert.Equal("second-passphrase-value", Ipatool.MacKeychain.Read());
+            var keychain = new Ipatool.MacKeychain(_service);
+            keychain.Write("first-passphrase-value");
+            keychain.Write("second-passphrase-value");
+            Assert.Equal("second-passphrase-value", keychain.Read());
         }
         finally
         {
@@ -43,12 +46,12 @@ public sealed class MacAppTests
     [MacFact]
     public void MissingPassphraseReadsAsNull()
     {
-        DeletePassphraseItem();
-        Assert.Null(Ipatool.MacKeychain.Read());
+        Assert.Null(new Ipatool.MacKeychain(_service).Read());
     }
 
-    private static void DeletePassphraseItem()
+    private void DeletePassphraseItem()
     {
+        Assert.StartsWith("Perenos.Tests.", _service);
         var psi = new ProcessStartInfo
         {
             FileName = "/usr/bin/security",
@@ -59,10 +62,15 @@ public sealed class MacAppTests
         };
         psi.ArgumentList.Add("delete-generic-password");
         psi.ArgumentList.Add("-s");
-        psi.ArgumentList.Add("Perenos.ipatool.session");
+        psi.ArgumentList.Add(_service);
         psi.ArgumentList.Add("-a");
         psi.ArgumentList.Add("ipatool-keychain-passphrase");
         using var process = Process.Start(psi)!;
-        process.WaitForExit();
+        if (!process.WaitForExit(30000))
+        {
+            process.Kill(entireProcessTree: true);
+            throw new TimeoutException("Timed out cleaning up the test keychain item.");
+        }
+        Assert.True(process.ExitCode is 0 or 44);
     }
 }

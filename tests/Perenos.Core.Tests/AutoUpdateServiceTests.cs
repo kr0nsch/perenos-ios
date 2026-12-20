@@ -195,17 +195,18 @@ public class AutoUpdateServiceTests
             HttpResponseMessage response;
             if (url.Contains("releases/latest"))
             {
-                var assets = $$"""
-                    [{"name":"{{WindowsAsset}}","browser_download_url":"https://example/setup.exe","size":{{Payload.Length}}},
-                     {"name":"{{_macArm64Asset}}","browser_download_url":"https://example/mac-arm64.dmg","size":{{Payload.Length}}},
-                     {"name":"{{_macX64Asset}}","browser_download_url":"https://example/mac-x64.dmg","size":{{Payload.Length}}},
-                     {"name":"{{LinuxArm64Asset}}","browser_download_url":"https://example/linux-arm64.deb","size":{{Payload.Length}}},
-                     {"name":"{{LinuxX64Asset}}","browser_download_url":"https://example/linux-x64.deb","size":{{Payload.Length}}}
-                     {{(sums ? ",{\"name\":\"SHA256SUMS.txt\",\"browser_download_url\":\"https://example/sums.txt\",\"size\":100}" : "")}}]
-                    """;
-                response = Json($$"""{"tag_name":"{{tag}}","assets":{{assets}}}""");
+                var names = new List<string> { WindowsAsset, _macArm64Asset, _macX64Asset, LinuxArm64Asset, LinuxX64Asset };
+                if (sums)
+                    names.Add("SHA256SUMS.txt");
+                var assets = names.Select(name => new
+                {
+                    name,
+                    browser_download_url = $"https://github.com/kr0nsch/perenos-ios/releases/download/{tag}/{name}",
+                    size = name == "SHA256SUMS.txt" ? 100 : Payload.Length,
+                });
+                response = Json(System.Text.Json.JsonSerializer.Serialize(new { tag_name = tag, assets }));
             }
-            else if (url.Contains("sums.txt"))
+            else if (url.EndsWith("/SHA256SUMS.txt", StringComparison.Ordinal))
             {
                 response = Text($"{PayloadSha}  {WindowsAsset}\n{PayloadSha}  {_macArm64Asset}\n{PayloadSha}  {_macX64Asset}\n{PayloadSha}  {LinuxArm64Asset}\n{PayloadSha}  {LinuxX64Asset}\n");
             }

@@ -16,10 +16,17 @@ users retain their sessions. Never move a custom download folder during migratio
   Build the macOS version of ipatool on a Mac with native CGO.
 - On pull requests and pushes to `main`, [CI](../.github/workflows/ci.yml) runs the tests
   on an Intel Mac, checks the native ipatool binary and packages both Mac architectures.
-- **Use a separate macOS user account for local tests.** [MacAppTests](../tests/Perenos.Core.Tests/AppTests.macOS.cs)
-  can replace or delete the key used by an existing session. CI prepares a temporary
-  keychain and skips the two `MacKeychainFact` tests that write to it. The missing-key
-  test still runs.
+- [MacAppTests](../tests/Perenos.Core.Tests/AppTests.macOS.cs) use a fresh
+  `Perenos.Tests.<guid>` Keychain service for each test. Keep that isolation in new
+  tests. CI prepares a temporary keychain and skips the two `MacKeychainFact` tests
+  that write to it. Run the original `v1.12.0` tests in a separate macOS user account.
+
+## Same-version build checks
+
+Build 1 preserves the public `1.12.0` version. See the [audit](AUDIT-1.12.0.md) for
+compatibility risks and the [packaging commands](../CONTRIBUTING.md#rebuild-1120-without-publishing).
+Set `PERENOS_UI_CAPTURES` to an empty output directory to render the restore tests
+with Skia. Unset it for regular headless runs. Only demo fixtures belong in captures.
 
 ## Verification requirements
 

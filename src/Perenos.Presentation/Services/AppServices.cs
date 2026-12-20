@@ -15,14 +15,14 @@ public sealed class AppServices : IDisposable
     private readonly string? _demoDownloads;
     private readonly IpatoolSessions? _sessions;
 
-    private AppServices(AppPaths paths, SettingsStore settings, bool demo)
+    private AppServices(AppPaths paths, SettingsStore settings)
     {
         Paths = paths;
-        IsDemo = demo;
+        IsDemo = paths.IsDemo;
         Settings = settings;
         IStorefrontCatalog storefront;
 
-        if (demo)
+        if (IsDemo)
         {
             // Simulated iPhones and App Store for UI work and screenshots; touches nothing real.
             var backend = new DemoBackend();
@@ -44,7 +44,7 @@ public sealed class AppServices : IDisposable
 
         Transfers = new TransferRunner(AppStore, Devices);
         StorefrontScanner = new UnavailableAppScanner(AppStore, storefront);
-        RestorableAppScanner = demo
+        RestorableAppScanner = IsDemo
             ? new RestorableAppScanner(AppStore, storefront, RussianServiceCatalog.LoadDefault())
             : new RestorableAppScanner(AppStore, storefront,
                 liveServices: new RussianServiceCatalog(Path.Combine(Paths.DataDirectory, "russian-app-catalog.json")));
@@ -56,6 +56,10 @@ public sealed class AppServices : IDisposable
     public const string RepositoryUrl = "https://github.com/kr0nsch/perenos-ios";
 
     public string AppVersion => Version;
+
+    public static int BuildNumber { get; } =
+        System.Version.TryParse(typeof(AppServices).Assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version, out var fileVersion)
+            ? Math.Max(0, fileVersion.Revision) : 0;
 
     public AppPaths Paths { get; }
 
@@ -90,15 +94,14 @@ public sealed class AppServices : IDisposable
         paths.MigrateLegacyDownloadDirectory(settings);
         foreach (var warning in paths.MigrationWarnings)
             AppLog.Warn(warning);
-        var demo = HasFlag("--demo") || HasFlag("--demo-saved") || DemoEnvironmentEnabled("DEMO");
-        if (demo)
+        if (paths.IsDemo)
         {
             if (Enum.TryParse<ThemePreference>(Environment.GetEnvironmentVariable("PERENOS_THEME"), ignoreCase: true, out var theme))
                 settings.Current.Theme = theme;
             if (Environment.GetEnvironmentVariable("PERENOS_LANGUAGE") is { } language && (language == "en-US" || language == "ru-RU"))
                 settings.Current.Language = language;
         }
-        return new AppServices(paths, settings, demo);
+        return new AppServices(paths, settings);
     }
 
     /// <summary>Switches the App Store client to another Apple Account's private home.</summary>

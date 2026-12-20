@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
 using Avalonia.VisualTree;
 using Perenos.ViewModels;
 
@@ -11,7 +10,8 @@ public sealed partial class AppsStepView : UserControl
 {
     public AppsStepView()
     {
-        AvaloniaXamlLoader.Load(this);
+        // InitializeComponent also binds the generated SearchBox field.
+        InitializeComponent();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(DoubleTappedEvent, OnDoubleTapped, RoutingStrategies.Bubble);
     }
@@ -32,23 +32,15 @@ public sealed partial class AppsStepView : UserControl
         }
     }
 
-    /// <summary>Ctrl+F search, F5 rescan, Enter continue — mirrors the on-screen buttons.</summary>
+    internal bool FocusSearch() => SearchBox.IsEffectivelyVisible && SearchBox.Focus();
+
+    /// <summary>Escape clears the active search. Enter keeps the focused control's native behavior.</summary>
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (DataContext is not MainViewModel vm)
             return;
 
-        if (e.Key == Key.F && e.KeyModifiers.HasFlag(KeyModifiers.Control))
-        {
-            SearchBox.Focus();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.F5)
-        {
-            vm.RetryAppsCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Escape && SearchBox.IsFocused && vm.AppList.SearchText.Length > 0)
+        if (e.Key == Key.Escape && SearchBox.IsFocused && vm.AppList.SearchText.Length > 0)
         {
             vm.AppList.SearchText = "";
             e.Handled = true;

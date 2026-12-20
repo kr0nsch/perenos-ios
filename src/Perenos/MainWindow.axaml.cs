@@ -29,6 +29,7 @@ public sealed partial class MainWindow : Window
         };
         DataContext = ViewModel;
         InitializeComponent();
+        AddHandler(KeyDownEvent, OnAppListShortcut, RoutingStrategies.Tunnel);
         // Windows draws its own caption buttons in the title bar row; macOS and Linux keep the
         // native window title bar, so the custom brand and captions stay hidden there.
         if (!OperatingSystem.IsWindows())
@@ -54,6 +55,21 @@ public sealed partial class MainWindow : Window
     }
 
     public MainViewModel ViewModel { get; } = null!;
+
+    // The footer is outside AppsStep and can still own keyboard focus after navigation.
+    private void OnAppListShortcut(object? sender, KeyEventArgs e)
+    {
+        if (!ViewModel.IsAppsStep || ViewModel.ShowRestoreSignIn || ViewModel.AppList.IsLoading)
+            return;
+
+        if ((e.Key == Key.F || e.PhysicalKey == PhysicalKey.F) && e.KeyModifiers == KeyModifiers.Control)
+            e.Handled = AppsStep.FocusSearch();
+        else if (e.Key == Key.F5 && e.KeyModifiers == KeyModifiers.None && ViewModel.RetryAppsCommand.CanExecute(null))
+        {
+            ViewModel.RetryAppsCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
 
     private void AnimateCurrentStep()
     {

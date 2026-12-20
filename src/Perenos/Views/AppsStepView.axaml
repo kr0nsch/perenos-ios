@@ -95,7 +95,7 @@
                         <TextBlock Text="{Binding Caption}" Classes="caption" Foreground="{DynamicResource AccentTextBrush}" IsVisible="{Binding HasCaption}"/>
                         <TextBlock Text="{Binding AvailabilityText}" Classes="caption" Foreground="{DynamicResource WarningTextBrush}" IsVisible="{Binding HasAvailability}"/>
                         <TextBlock Text="{Binding OsWarning}" Classes="caption" Foreground="{DynamicResource WarningTextBrush}" IsVisible="{Binding HasOsWarning}"/>
-                        <TextBlock Text="{Binding PinnedText}" Classes="caption" Foreground="{DynamicResource AccentTextBrush}" IsVisible="{Binding HasPinned}"/>
+                        <TextBlock Text="{Binding PinnedText}" Classes="caption" TextWrapping="Wrap" Foreground="{DynamicResource AccentTextBrush}" IsVisible="{Binding HasPinned}"/>
                       </StackPanel>
                       <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="2">
                         <TextBlock Text="{Binding SizeText}" Classes="caption" HorizontalAlignment="Right" Margin="0,0,7,0"

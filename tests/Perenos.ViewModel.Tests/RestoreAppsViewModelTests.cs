@@ -278,6 +278,16 @@ public sealed class RestoreAppsViewModelTests
 
         Assert.Equal("222", item.App.LatestExternalVersionId);
         Assert.True(item.HasPinned);
+        Assert.Equal("222", item.PinnedVersionId);
+        Assert.Equal(Loc.Format("Restore_VersionPinned", "9.9", "222"), item.PinnedText);
+        item.PinVersionCommand.Execute(item.Versions[1]);
+        Assert.Equal("111", item.App.LatestExternalVersionId);
+        Assert.Equal(Loc.Format("Restore_VersionPinned", "9.9", "111"), item.PinnedText);
+        item.PinVersionCommand.Execute(new AppVersionInfo("333"));
+        Assert.Equal(Loc.Format("Restore_BuildPinned", "333"), item.PinnedText);
+        item.UnpinVersionCommand.Execute(null);
+        Assert.Empty(item.PinnedText);
+        Assert.Null(item.PinnedVersionId);
     }
 
     [Theory]

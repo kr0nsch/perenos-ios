@@ -286,7 +286,8 @@
   <data name="Restore_VersionPicker" xml:space="preserve"><value>Выбор версии</value></data>
   <data name="Restore_VersionLatest" xml:space="preserve"><value>Последняя доступная</value></data>
   <data name="Restore_ReleaseDate" xml:space="preserve"><value>от {0}</value></data>
-  <data name="Restore_VersionPinned" xml:space="preserve"><value>Выбрана версия {0}</value></data>
+  <data name="Restore_VersionPinned" xml:space="preserve"><value>Выбрана версия {0} · Сборка {1}</value></data>
+  <data name="Restore_BuildPinned" xml:space="preserve"><value>Выбрана сборка {0}</value></data>
   <data name="Restore_VersionsLoading" xml:space="preserve"><value>Читаем список версий…</value></data>
   <data name="Restore_VersionsEmpty" xml:space="preserve"><value>Нет доступных версий</value></data>
   <data name="Restore_VersionButton" xml:space="preserve"><value>Версия</value></data>

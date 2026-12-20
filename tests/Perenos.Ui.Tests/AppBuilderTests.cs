@@ -562,6 +562,7 @@ public sealed class AppBuilderTests : IDisposable
         pin.Command!.Execute(pin.CommandParameter);
         Dispatcher.UIThread.RunJobs();
         Assert.True(app.HasPinned);
+        Assert.Contains(app.Versions[1].ExternalVersionId, app.PinnedText);
         Assert.False(flyout.IsOpen);
         Assert.False(app.IsVersionsOpen);
         flyout.ShowAt(versionButton);
@@ -606,6 +607,53 @@ public sealed class AppBuilderTests : IDisposable
         Assert.True(vm.IsUpdateDeferred);
         vm.AutoUpdateEnabled = true;
         window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ApplicationSearchShortcutsWorkFromListAndFooter(bool startFromList)
+    {
+        var window = Track(CreateWindow("ru-RU", 680));
+        var vm = window.ViewModel;
+        vm.TransferNowCommand.Execute(null);
+        await Until(() => vm.Source?.IsReady == true);
+        await vm.PrimaryCommand.ExecuteAsync(null);
+        await Until(() => vm.Apps.ShowList);
+        window.UpdateLayout();
+        var step = window.GetVisualDescendants().OfType<AppsStepView>().Single();
+        var search = step.FindControl<TextBox>("SearchBox")!;
+        var refresh = step.GetVisualDescendants().OfType<Button>()
+            .Single(button => ReferenceEquals(button.Command, vm.RetryAppsCommand) && button.IsEffectivelyVisible);
+        var back = window.GetVisualDescendants().OfType<Button>()
+            .Single(button => ReferenceEquals(button.Command, vm.BackCommand) && button.IsEffectivelyVisible);
+        var first = vm.AppList.Visible[0];
+        first.IsSelected = true;
+        Assert.True((startFromList ? refresh : back).Focus());
+
+        SendShortcut(window, PhysicalKey.F, RawInputModifiers.Control);
+        Assert.True(search.IsFocused);
+        window.KeyTextInput("no-match-42-qa");
+        await Until(() => vm.AppList.ShowNoMatches);
+        SendShortcut(window, PhysicalKey.Enter);
+        Assert.True(vm.IsAppsStep);
+        SendShortcut(window, PhysicalKey.Escape);
+        await Until(() => vm.AppList.ShowList && !vm.AppList.ShowNoMatches);
+        Assert.Empty(vm.AppList.SearchText);
+        Assert.True(first.IsSelected);
+        Assert.True(back.Focus());
+        SendShortcut(window, PhysicalKey.F5);
+        await Until(() => vm.Apps.ShowList && !ReferenceEquals(first, vm.AppList.Visible[0]));
+        Assert.True(vm.IsAppsStep);
+        Assert.Equal(1, vm.AppList.SelectedCount);
+        window.Close();
+    }
+
+    private static void SendShortcut(Window window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPressQwerty(key, modifiers);
+        window.KeyReleaseQwerty(key, modifiers);
+        Dispatcher.UIThread.RunJobs();
     }
 
     [AvaloniaFact]

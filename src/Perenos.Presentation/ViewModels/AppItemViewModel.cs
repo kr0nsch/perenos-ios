@@ -34,21 +34,24 @@ public sealed partial class AppItemViewModel(InstalledApp app, SavedApp? saved =
     [ObservableProperty]
     public partial bool IsVersionsOpen { get; set; }
 
-    /// <summary>The build the user pinned in the version picker, if any.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PinnedText), nameof(HasPinned))]
-    public partial string? PinnedVersionId { get; set; }
+    // Two App Store builds can share the same marketing version.
+    public string? PinnedVersionId => _pinned?.ExternalVersionId;
 
-    public string PinnedText => PinnedVersionId is null ? "" : Loc.Format("Restore_VersionPinned", PinnedVersionId);
+    public string PinnedText => _pinned switch
+    {
+        null => "",
+        { DisplayVersion: { Length: > 0 } version } when version != _pinned.ExternalVersionId =>
+            Loc.Format("Restore_VersionPinned", version, _pinned.ExternalVersionId),
+        _ => Loc.Format("Restore_BuildPinned", _pinned.ExternalVersionId),
+    };
 
-    public bool HasPinned => PinnedVersionId is not null;
+    public bool HasPinned => _pinned is not null;
 
     [RelayCommand]
     private void PinVersion(AppVersionInfo info)
     {
         _pinned = info;
         App = App with { LatestExternalVersionId = info.ExternalVersionId };
-        PinnedVersionId = info.DisplayVersion ?? info.ExternalVersionId;
         UpdateOsWarning();
         IsVersionsOpen = false;
         OnPropertyChanged((string?)null);
@@ -59,7 +62,6 @@ public sealed partial class AppItemViewModel(InstalledApp app, SavedApp? saved =
     {
         _pinned = null;
         App = App with { LatestExternalVersionId = _defaultVersionId };
-        PinnedVersionId = null;
         UpdateOsWarning();
         IsVersionsOpen = false;
         OnPropertyChanged((string?)null);

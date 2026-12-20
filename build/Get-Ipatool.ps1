@@ -119,7 +119,8 @@ try {
 }
 finally {
     foreach ($key in $originalEnvironment.Keys) {
-        [Environment]::SetEnvironmentVariable($key, $originalEnvironment[$key])
+        # A PowerShell $null binds to String.Empty. NullString restores an absent key.
+        [Environment]::SetEnvironmentVariable($key, ($originalEnvironment[$key] ?? [NullString]::Value))
     }
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
 }

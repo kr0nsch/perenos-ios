@@ -15,6 +15,11 @@ in PowerShell or `export GOTOOLCHAIN=go1.26.12` in Bash for this shell. Verify t
 reported version again before building. Keep the Perenos application and its patched
 engine together. The app expects the private `--perenos-stdin` interface.
 
+Use the latest serviced .NET 10 SDK for packaging (10.0.405 was tested). This
+application is self-contained. Older 10.0 SDKs restore at least runtime 10.0.16
+for Perenos, and newer SDKs can select a later patch. Run a fresh restore after
+changing SDKs. The Windows ZIP check reads `Perenos.runtimeconfig.json`.
+
 ## Build on your platform
 
 Run the commands for your computer. Each packaging script writes to `artifacts/release`
@@ -101,6 +106,7 @@ because packaging recreates the release directory. Verify the packages in PowerS
 
 ```powershell
 ./build/Test-Release.ps1 -Directory artifacts/release -Version 1.12.0
+./tests/Test-ReleaseValidation.ps1
 go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 -mode=binary ./artifacts/tools/win-x64/ipatool.exe
 ```
 

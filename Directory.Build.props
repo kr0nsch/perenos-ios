@@ -7,6 +7,8 @@
     <PerenosBuild Condition="'$(PerenosBuild)' == ''">0</PerenosBuild>
     <FileVersion>$(Version).$(PerenosBuild)</FileVersion>
     <InformationalVersion>$(Version)+build.$(PerenosBuild)</InformationalVersion>
+    <!-- A self-contained package carries its own runtime, including security updates. -->
+    <PerenosMinimumRuntime>10.0.16</PerenosMinimumRuntime>
     <Product>Перенос</Product>
     <Company>Perenos contributors</Company>
     <Authors>Perenos contributors</Authors>

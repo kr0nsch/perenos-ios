@@ -14,7 +14,7 @@ All notable changes to Perenos are listed here. The format follows
 - Восстановление различает переизданные приложения по App Store ID. Приложения из каталога помечены отдельно, а при сбое проверки витрины видно, что список неполный.
 - Перед установкой проверяются идентификаторы, версия и наличие подписи покупки в IPA. При совпадении имён новая копия сохраняется отдельно. Прерванные загрузки учитывают аккаунт.
 - Уточнены прогресс и повтор после отмены. Демо изолировано от рабочих данных. При замене portable-версии предусмотрен откат, а удаление в Windows сохраняет посторонние файлы.
-- Пароль и код передаются встроенному `ipatool` через стандартный ввод. Обновлены Go и зависимости движка. Перед выпуском необходимы проверки входа и USB на реальных устройствах.
+- Пароль и код передаются встроенному `ipatool` через стандартный ввод. Обновлены Go, зависимости движка и встроенная среда .NET. Перед выпуском необходимы проверки входа и USB на реальных устройствах.
 
 Release candidate. The public version stays at `1.12.0`, with Windows file version `1.12.0.1`. The update from the original release is manual.
 
@@ -22,7 +22,7 @@ Release candidate. The public version stays at `1.12.0`, with Windows file versi
 - Distinguish reissued apps by App Store ID, label catalog suggestions and flag incomplete storefront results.
 - Check IPA identity, version and purchase signature presence before installation. Preserve existing copies and associate new interrupted downloads with the active account.
 - Improve progress and retry handling, isolate demo data, add portable rollback and preserve unrelated files on Windows uninstall.
-- Pass credentials to bundled `ipatool` via standard input. Update Go and engine dependencies. Verify sign-in and USB with real devices before distribution.
+- Pass credentials to bundled `ipatool` via standard input. Update Go, engine dependencies and the bundled .NET runtime. Verify sign-in and USB with real devices before distribution.
 
 ## [1.12.0] - 2026-12-02
 

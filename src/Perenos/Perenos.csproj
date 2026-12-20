@@ -9,6 +9,8 @@
     <ApplicationIcon>Assets\Perenos.ico</ApplicationIcon>
     <RuntimeIdentifiers>win-x64;win-arm64;osx-x64;osx-arm64;linux-x64;linux-arm64</RuntimeIdentifiers>
     <SelfContained>true</SelfContained>
+    <!-- Older local SDKs can restore a serviced runtime pack. Let newer SDKs use their own patch. -->
+    <RuntimeFrameworkVersion Condition="'$(RuntimeFrameworkVersion)' == '' and '$(BundledNETCoreAppPackageVersion)' != '' and $([MSBuild]::VersionLessThan('$(BundledNETCoreAppPackageVersion)', '$(PerenosMinimumRuntime)'))">$(PerenosMinimumRuntime)</RuntimeFrameworkVersion>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 

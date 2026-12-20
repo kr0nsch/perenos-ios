@@ -31,7 +31,15 @@ function Test-ReleaseFixture([string] $Case, [string] $ExpectedError = '') {
             try {
                 foreach ($entry in $entries) {
                     $stream = $zip.CreateEntry("Perenos/$entry").Open()
-                    try { $stream.WriteByte(1) } finally { $stream.Dispose() }
+                    try {
+                        if ($entry -eq 'Perenos.runtimeconfig.json') {
+                            $runtime = if ($Case -eq 'outdated') { '10.0.0' } else { '10.0.99' }
+                            $json = '{"runtimeOptions":{"includedFrameworks":[{"name":"Microsoft.NETCore.App","version":"' + $runtime + '"}]}}'
+                            $stream.Write([Text.Encoding]::UTF8.GetBytes($json))
+                        }
+                        else { $stream.WriteByte(1) }
+                    }
+                    finally { $stream.Dispose() }
                 }
             }
             finally { $zip.Dispose() }
@@ -63,7 +71,8 @@ try {
     Test-ReleaseFixture 'twice' 'Unexpected or duplicate package'
     Test-ReleaseFixture 'hash' 'Checksum mismatch'
     Test-ReleaseFixture 'extra' 'Unlisted file'
-    Write-Host 'Passed 12 release validation cases.'
+    Test-ReleaseFixture 'outdated' 'Missing or outdated .NET runtime'
+    Write-Host 'Passed 13 release validation cases.'
 }
 finally {
     Remove-Item -LiteralPath $root -Recurse -Force

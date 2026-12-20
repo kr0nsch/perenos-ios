@@ -9,6 +9,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $folder = (Get-Item -LiteralPath $Directory).FullName
 $checksums = Join-Path $folder 'SHA256SUMS.txt'
+$properties = [xml](Get-Content -LiteralPath (Join-Path $PSScriptRoot '../Directory.Build.props') -Raw)
+$minimumRuntime = [version]$properties.Project.PropertyGroup.PerenosMinimumRuntime
 $names = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 $allowed = '^Perenos-' + [regex]::Escape($Version) + '-(portable-(x64|arm64)\.zip|setup-(x64|arm64)\.exe|linux-(x64|arm64)\.(deb|tar\.gz)|macos-(x64|arm64)(-test)?\.dmg)$'
 foreach ($line in Get-Content -LiteralPath $checksums -Encoding utf8) {
@@ -42,6 +44,15 @@ foreach ($line in Get-Content -LiteralPath $checksums -Encoding utf8) {
                 'ru/Perenos.Presentation.resources.dll', 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt',
                 'Licenses/RussianServiceCatalog.GPL-3.0.txt')) {
             if (-not $paths.Contains("Perenos/$part")) { throw "$part is missing from $name" }
+        }
+        $config = $zip.Entries | Where-Object { $_.FullName.Replace('\', '/') -ceq 'Perenos/Perenos.runtimeconfig.json' }
+        if ($config.Length -gt 65536) { throw "Unexpected runtime configuration size in $name" }
+        $reader = [IO.StreamReader]::new($config.Open())
+        try { $options = ($reader.ReadToEnd() | ConvertFrom-Json).runtimeOptions }
+        finally { $reader.Dispose() }
+        $runtime = @($options.includedFrameworks | Where-Object name -eq 'Microsoft.NETCore.App')
+        if ($runtime.Count -ne 1 -or [version]$runtime[0].version -lt $minimumRuntime) {
+            throw "Missing or outdated .NET runtime in $name. Expected $minimumRuntime or later."
         }
     }
     finally { $zip.Dispose() }

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Formats.Tar;
 using System.IO.Compression;
+using System.Security.Cryptography;
 
 namespace Perenos.Core;
 
@@ -118,9 +119,32 @@ internal sealed class PortableUpdate
                 if (!Directory.Exists(other) || HasExtraFiles(item.FullName, other))
                     return true;
             }
-            else if (!File.Exists(other))
+            else if (!File.Exists(other) && !(root && item is FileInfo file && IsRuntimeDuplicate(file, replacement)))
                 return true;
         }
         return false;
+    }
+
+    // Windows runtime packs ship the DAC twice. The second filename includes the
+    // patch build number and changes on servicing. Never trust the filename alone.
+    private static bool IsRuntimeDuplicate(FileInfo file, string replacement)
+    {
+        const string common = "mscordaccore.dll";
+        const string x64 = "mscordaccore_amd64_amd64_";
+        const string arm64 = "mscordaccore_arm64_arm64_";
+        var name = file.Name;
+        if (!(name.StartsWith(x64, StringComparison.Ordinal) || name.StartsWith(arm64, StringComparison.Ordinal))
+            || !name.EndsWith(".dll", StringComparison.Ordinal)
+            || !Version.TryParse(name.AsSpan(x64.Length, name.Length - x64.Length - 4), out var version)
+            || version.Revision < 0 || !File.Exists(Path.Combine(replacement, common)))
+            return false;
+
+        var sibling = new FileInfo(Path.Combine(file.DirectoryName!, common));
+        if (!sibling.Exists || sibling.Attributes.HasFlag(FileAttributes.ReparsePoint)
+            || file.Length is <= 0 or > 16 * 1024 * 1024 || sibling.Length != file.Length)
+            return false;
+        using var first = file.OpenRead();
+        using var second = sibling.OpenRead();
+        return SHA256.HashData(first).AsSpan().SequenceEqual(SHA256.HashData(second));
     }
 }

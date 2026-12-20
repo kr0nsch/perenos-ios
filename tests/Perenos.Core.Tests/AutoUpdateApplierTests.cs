@@ -68,6 +68,30 @@ public class AutoUpdateApplierTests
     }
 
     [Theory]
+    [InlineData("mscordaccore_amd64_amd64_10.0.1526.53008.dll", "original", false)]
+    [InlineData("mscordaccore_arm64_arm64_10.0.1626.57010.dll", "original", false)]
+    [InlineData("mscordaccore_amd64_amd64_10.0.1526.53008.dll", "personal", true)]
+    [InlineData("mscordaccore_amd64_amd64_copy.dll", "original", true)]
+    [InlineData("other.dll", "original", true)]
+    public async Task RuntimePatchOnlyReplacesExactDiagnosticDuplicates(string name, string contents, bool manual)
+    {
+        var root = TestPaths.TempDirectory();
+        try
+        {
+            var (app, archive) = CreatePortableFixture(root);
+            File.WriteAllText(Path.Combine(app, "mscordaccore.dll"), "original");
+            File.WriteAllText(Path.Combine(app, name), contents);
+            var update = await PortableUpdate.PrepareAsync(app, archive, windows: true, CancellationToken.None);
+            File.WriteAllText(Path.Combine(update.Next, "mscordaccore.dll"), "serviced");
+            Assert.Equal(manual, update.NeedsManualInstall);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]

@@ -426,18 +426,42 @@ public sealed class AppBuilderTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact]
-    public async Task SignInFocusFrameKeepsClearOfTextLabelAndSeparator()
+    [AvaloniaTheory]
+    [InlineData("ru-RU", false, 520)]
+    [InlineData("ru-RU", true, 440)]
+    [InlineData("en-US", false, 440)]
+    [InlineData("en-US", true, 520)]
+    public async Task SignInFocusFrameKeepsClearOfTextLabelAndSeparator(string language, bool dark, int width)
     {
-        var window = Track(CreateWindow("ru-RU"));
+        var window = Track(CreateWindow(language));
         await window.ViewModel.Account.RefreshAsync();
-        var signIn = new SignInWindow(window.ViewModel.Account);
-        signIn.Show();
+        var previousTheme = Application.Current!.RequestedThemeVariant;
+        var signIn = new SignInWindow(window.ViewModel.Account) { Width = width };
+        try
+        {
+            Application.Current.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+            signIn.Show();
+            AssertSignInFieldSpacing(signIn, 2);
+            window.ViewModel.Account.IsCodeRequired = true;
+            AssertSignInFieldSpacing(signIn, 3);
+        }
+        finally
+        {
+            signIn.Close();
+            Application.Current.RequestedThemeVariant = previousTheme;
+            window.Close();
+        }
+    }
+
+    private static void AssertSignInFieldSpacing(SignInWindow signIn, int expectedFields)
+    {
         signIn.UpdateLayout();
         var fields = signIn.GetVisualDescendants().OfType<TextBox>().Where(field => field.IsEffectivelyVisible).ToList();
-        Assert.Equal(2, fields.Count);
-        var separator = BoundsIn(signIn.GetVisualDescendants().OfType<Border>()
-            .First(border => border.IsEffectivelyVisible && border.Classes.Contains("separator")), signIn);
+        Assert.Equal(expectedFields, fields.Count);
+        var separators = signIn.GetVisualDescendants().OfType<Border>()
+            .Where(border => border.IsEffectivelyVisible && border.Classes.Contains("separator"))
+            .Select(border => BoundsIn(border, signIn)).ToList();
+        Assert.Equal(expectedFields - 1, separators.Count);
         foreach (var field in fields)
         {
             var presenter = field.GetVisualDescendants().Single(part => part is Avalonia.Controls.Presenters.TextPresenter);
@@ -454,10 +478,11 @@ public sealed class AppBuilderTests : IDisposable
             Assert.True(border.BorderThickness.Left > 0, "The focused field has no visible frame.");
             Assert.True(text.Left - frame.Left - border.BorderThickness.Left >= 6, $"Frame {frame} is too close to text {text}.");
             Assert.True(frame.Left >= label.Right, $"Frame {frame} overlaps label {label}.");
-            Assert.False(frame.Intersects(separator), $"Frame {frame} overlaps separator {separator}.");
+            Assert.True(frame.Right <= signIn.Bounds.Width, $"Frame {frame} extends outside the window.");
+            Assert.All(separators, separator =>
+                Assert.True(frame.Bottom < separator.Top || frame.Top > separator.Bottom,
+                    $"Frame {frame} touches or overlaps separator {separator}."));
         }
-        signIn.Close();
-        window.Close();
     }
 
     private static void AssertDisabledContrast(Window window, Button button, TextBlock label)

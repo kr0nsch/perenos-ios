@@ -15,7 +15,7 @@ reproduce it. You should get a reply within a week.
 
 - The original 1.12.0 release can expose the password, verification code or session
   passphrase to local process inspection through ipatool command-line arguments.
-  In 1.12.0 build 1 the bundled engine reads one size-limited request from redirected
+  Since 1.12.0 build 1, the bundled engine reads one size-limited request from redirected
   standard input. The command line contains only `--perenos-stdin`. There is no
   fallback to secrets in arguments. Upgrade the application and its engine together.
   Perenos does not persist the Apple Account password. Use a trusted computer.
@@ -53,7 +53,7 @@ reproduce it. You should get a reply within a week.
   rely on the same release account for both files. They cannot establish an independent
   publisher identity. Automatic installation waits for an idle start screen and can be
   disabled in Settings. It looks for a newer public version, so switching from the
-  original release to 1.12.0 build 1 is manual.
+  original release to another 1.12.0 build is manual.
 - Windows Authenticode signing turns on when `WINDOWS_SIGNING_CERT` (base64 .pfx) and
   `WINDOWS_SIGNING_CERT_PASSWORD` are configured. Provenance is not an Authenticode
   publisher signature.

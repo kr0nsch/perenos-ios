@@ -6,6 +6,19 @@ All notable changes to Perenos are listed here. The format follows
 
 ## [Unreleased]
 
+### 1.12.0 · сборка 3 / build 3
+
+- Рамка активного поля входа в Apple Account больше не прилипает к тексту и не перекрывает разделитель. Спасибо [@hetiyje](https://github.com/hetiyje) за [#16](https://github.com/kr0nsch/perenos-ios/pull/16).
+- The focus frame of Apple Account sign-in fields no longer touches the text or covers the separator. Thanks to [@hetiyje](https://github.com/hetiyje) for [#16](https://github.com/kr0nsch/perenos-ios/pull/16).
+
+### 1.12.0 · сборка 2 / build 2
+
+- Ctrl+F в списке приложений больше не закрывает окно. Ctrl+F и F5 работают и после перехода к кнопкам внизу окна.
+- При выборе версии виден идентификатор сборки App Store. Он позволяет различить сборки с одинаковым номером версии.
+
+- Fixed a crash when using Ctrl+F in the app list. Ctrl+F and F5 also work when a footer button has focus.
+- The selected App Store build now shows its ID so builds with the same version number can be distinguished.
+
 ### 1.12.0 · сборка 1 / build 1
 
 Кандидат для проверки. Номер релиза остаётся `1.12.0`, версия файлов Windows — `1.12.0.1`. Для перехода с исходного выпуска потребуется ручная установка.

@@ -387,6 +387,40 @@ public sealed class AppBuilderTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact]
+    public async Task SignInFocusFrameKeepsClearOfTextLabelAndSeparator()
+    {
+        var window = Track(CreateWindow("ru-RU"));
+        await window.ViewModel.Account.RefreshAsync();
+        var signIn = new SignInWindow(window.ViewModel.Account);
+        signIn.Show();
+        signIn.UpdateLayout();
+        var fields = signIn.GetVisualDescendants().OfType<TextBox>().Where(field => field.IsEffectivelyVisible).ToList();
+        Assert.Equal(2, fields.Count);
+        var separator = BoundsIn(signIn.GetVisualDescendants().OfType<Border>()
+            .First(border => border.IsEffectivelyVisible && border.Classes.Contains("separator")), signIn);
+        foreach (var field in fields)
+        {
+            var presenter = field.GetVisualDescendants().Single(part => part is Avalonia.Controls.Presenters.TextPresenter);
+            var unfocusedText = BoundsIn(presenter, signIn);
+            Assert.True(field.Focus());
+            signIn.UpdateLayout();
+            var border = field.GetVisualDescendants().OfType<Border>().Single(part => part.Name == "PART_BorderElement");
+            var frame = BoundsIn(border, signIn);
+            var text = BoundsIn(presenter, signIn);
+            var row = Assert.IsType<Grid>(field.Parent);
+            var label = BoundsIn(row.Children.OfType<TextBlock>().Single(), signIn);
+
+            Assert.Equal(unfocusedText, text);
+            Assert.True(border.BorderThickness.Left > 0, "The focused field has no visible frame.");
+            Assert.True(text.Left - frame.Left - border.BorderThickness.Left >= 6, $"Frame {frame} is too close to text {text}.");
+            Assert.True(frame.Left >= label.Right, $"Frame {frame} overlaps label {label}.");
+            Assert.False(frame.Intersects(separator), $"Frame {frame} overlaps separator {separator}.");
+        }
+        signIn.Close();
+        window.Close();
+    }
+
     private static void AssertDisabledContrast(Window window, Button button, TextBlock label)
     {
         Assert.False(button.IsEffectivelyEnabled);

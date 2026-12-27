@@ -269,11 +269,13 @@
     <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
     <Setter Property="SelectionBrush" Value="{DynamicResource AccentSoftBrush}"/>
   </Style>
+  <!-- The negative margin offsets the padding: text stays in its column, the focus frame gets room. -->
   <Style Selector="TextBox.form">
     <Setter Property="Background" Value="Transparent"/>
-    <Setter Property="CornerRadius" Value="0"/>
-    <Setter Property="MinHeight" Value="38"/>
-    <Setter Property="Padding" Value="0,9"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="Margin" Value="-10,4"/>
+    <Setter Property="Padding" Value="10,8"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
   <Style Selector="TextBox.form:pointerover /template/ Border#PART_BorderElement">

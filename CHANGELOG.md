@@ -6,6 +6,14 @@ All notable changes to Perenos are listed here. The format follows
 
 ## [Unreleased]
 
+### Исправлено
+
+- Рамка активного поля входа в Apple Account больше не прилипает к тексту и не перекрывает разделитель.
+
+### Fixed
+
+- The focus frame of Apple Account sign-in fields no longer touches the text or covers the separator.
+
 ## [1.12.0] - 2026-12-02
 
 ### Добавлено

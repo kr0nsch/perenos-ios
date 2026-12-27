@@ -279,8 +279,10 @@
   <Style Selector="TextBox.form:pointerover /template/ Border#PART_BorderElement">
     <Setter Property="Background" Value="Transparent"/>
   </Style>
+  <!-- Fluent draws a 2px accent frame on focus; grouped rows show focus with the caret only. -->
   <Style Selector="TextBox.form:focus /template/ Border#PART_BorderElement">
     <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
   </Style>
   <Style Selector="ComboBox">
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>

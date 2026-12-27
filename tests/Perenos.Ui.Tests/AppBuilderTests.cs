@@ -387,6 +387,28 @@ public sealed class AppBuilderTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact]
+    public async Task FocusedSignInFieldsStayBorderless()
+    {
+        var window = Track(CreateWindow("ru-RU"));
+        await window.ViewModel.Account.RefreshAsync();
+        var signIn = new SignInWindow(window.ViewModel.Account);
+        signIn.Show();
+        signIn.UpdateLayout();
+        var fields = signIn.GetVisualDescendants().OfType<TextBox>().Where(field => field.IsEffectivelyVisible).ToList();
+        Assert.Equal(2, fields.Count);
+        foreach (var field in fields)
+        {
+            Assert.True(field.Focus());
+            signIn.UpdateLayout();
+            Assert.True(field.IsFocused);
+            var border = field.GetVisualDescendants().OfType<Border>().Single(part => part.Name == "PART_BorderElement");
+            Assert.Equal(default, border.BorderThickness);
+        }
+        signIn.Close();
+        window.Close();
+    }
+
     private static void AssertDisabledContrast(Window window, Button button, TextBlock label)
     {
         Assert.False(button.IsEffectivelyEnabled);

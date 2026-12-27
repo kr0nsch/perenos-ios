@@ -6,6 +6,14 @@ All notable changes to Perenos are listed here. The format follows
 
 ## [Unreleased]
 
+### Исправлено
+
+- Поля входа в Apple Account больше не показывают синюю рамку вплотную к тексту при фокусе.
+
+### Fixed
+
+- Apple Account sign-in fields no longer show a blue frame tight against the text when focused.
+
 ## [1.12.0] - 2026-12-02
 
 ### Добавлено

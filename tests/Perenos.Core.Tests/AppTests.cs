@@ -7,6 +7,32 @@ namespace Perenos.Core.Tests;
 public class AppTests
 {
     [Fact]
+    public async Task MissingBundleIdCannotReadOrOverwriteASharedPlaceholder()
+    {
+        var folder = Directory.CreateTempSubdirectory("perenos-test-icons-");
+        try
+        {
+            var placeholder = Path.Combine(folder.FullName, ".png");
+            await File.WriteAllBytesAsync(placeholder, [1]);
+            var cache = new Services.IconCache(folder.FullName);
+
+            cache.Store("", [2]);
+            cache.Store("   ", [3]);
+
+            Assert.Null(await cache.GetAsync(""));
+            Assert.Null(await cache.GetAsync("   "));
+            Assert.Equal(new byte[] { 1 }, await File.ReadAllBytesAsync(placeholder));
+            Assert.Single(folder.GetFiles());
+            cache.Store("test.app", [4]);
+            Assert.Equal(new byte[] { 4 }, await cache.GetAsync("test.app"));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void DiagnosticRedactionCoversCommonAccountAndCredentialFormats()
     {
         var message = """

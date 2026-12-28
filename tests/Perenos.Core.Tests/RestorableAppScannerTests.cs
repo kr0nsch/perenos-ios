@@ -151,15 +151,67 @@ public sealed class RestorableAppScannerTests
         Assert.Equal("123", app.LatestExternalVersionId);
     }
 
+    [Fact]
+    public async Task RejectedHistorySeparatesCatalogFromPurchasesAndDoesNotReportZeroPurchases()
+    {
+        var store = new FakeStore { Failure = IpatoolErrorKind.HistoryUnavailable };
+        var storefront = new FakeCatalog();
+        RussianServiceApp[] services =
+        [
+            new(1, "", "Candidate", "App", null, "other", null),
+            new(2, "", "Listed", "Other", null, "other", null, ListedInRussia: true),
+        ];
+        int? count = null;
+        var scanner = new RestorableAppScanner(store, storefront, services);
+
+        var scan = await scanner.ScanWithStatusAsync([], historyLoaded: n => count = n);
+
+        Assert.True(scan.HistoryUnavailable);
+        Assert.False(scan.StorefrontCheckFailed);
+        Assert.Null(count);
+        Assert.Equal(0, storefront.Calls);
+        Assert.All(scan.Apps, app => Assert.False(app.InPurchaseHistory));
+        Assert.Equal(1, Assert.Single(scan.Apps, app => app.IsUnavailableInRussia).Owned.AppId);
+
+        var empty = await new RestorableAppScanner(new FakeStore(), storefront, services)
+            .ScanWithStatusAsync([], historyLoaded: n => count = n);
+        Assert.False(empty.HistoryUnavailable);
+        Assert.Equal(0, count);
+    }
+
+    [Theory]
+    [InlineData("ru", true)]
+    [InlineData("us", false)]
+    public async Task RejectedHistoryWithNoApplicableCatalogStillReturnsTheOriginalErrorKind(string region, bool listed)
+    {
+        var store = new FakeStore { Failure = IpatoolErrorKind.HistoryUnavailable };
+        var scanner = new RestorableAppScanner(store, new FakeCatalog(),
+            [new RussianServiceApp(7, "", "App", "Service", null, "other", null, ListedInRussia: listed)]);
+        var failure = await Assert.ThrowsAsync<IpatoolException>(() => scanner.ScanWithStatusAsync([], region));
+        Assert.Equal(IpatoolErrorKind.HistoryUnavailable, failure.Kind);
+    }
+
+    [Fact]
+    public async Task CanceledScanNeverSwitchesToCatalog()
+    {
+        var scanner = new RestorableAppScanner(new FakeStore { Failure = IpatoolErrorKind.HistoryUnavailable },
+            new FakeCatalog(), [new RussianServiceApp(7, "", "App", "Service", null, "other", null)]);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            scanner.ScanWithStatusAsync([], cancellationToken: new CancellationToken(canceled: true)));
+    }
+
     private sealed class FakeStore : IAppStoreClient
     {
         public IReadOnlyList<OwnedApp> Owned { get; init; } = [];
+        public IpatoolErrorKind? Failure { get; init; }
 
         public bool IsAvailable => true;
 
         public Task<IpatoolAccount?> GetAccountAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<IReadOnlyList<OwnedApp>> GetOwnedAppsAsync(CancellationToken cancellationToken = default) => Task.FromResult(Owned);
+        public Task<IReadOnlyList<OwnedApp>> GetOwnedAppsAsync(CancellationToken cancellationToken = default) =>
+            Failure is { } kind ? Task.FromException<IReadOnlyList<OwnedApp>>(new IpatoolException(kind, "unavailable"))
+                : Task.FromResult(Owned);
 
         public Task<LoginResult> LoginAsync(string email, string password, string? authCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 

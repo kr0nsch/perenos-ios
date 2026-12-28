@@ -39,6 +39,8 @@ public sealed partial class DeviceListViewModel : ObservableObject
 
     public bool IsServiceMissing => !IsServiceAvailable;
 
+    partial void OnIsServiceAvailableChanged(bool value) => StateChanged?.Invoke(this, EventArgs.Empty);
+
     public bool IsEmpty => Count == 0;
 
     public bool HasDevices => Count > 0;
@@ -57,11 +59,11 @@ public sealed partial class DeviceListViewModel : ObservableObject
 
     private void Sync()
     {
-        IsServiceAvailable = _watcher.ServiceAvailable ?? true;
         var current = _watcher.Devices;
 
         foreach (var gone in Devices.Where(d => current.All(c => c.Udid != d.Udid)).ToList())
         {
+            gone.PropertyChanged -= OnDeviceState;
             gone.Lifetime.Cancel();
             Devices.Remove(gone);
         }
@@ -69,6 +71,7 @@ public sealed partial class DeviceListViewModel : ObservableObject
         foreach (var device in current.Where(c => Devices.All(d => d.Udid != c.Udid)))
         {
             var item = new DeviceItemViewModel(device.Udid, PrepareAsync);
+            item.PropertyChanged += OnDeviceState;
             Devices.Add(item);
             _ = PrepareAsync(item);
         }
@@ -76,7 +79,17 @@ public sealed partial class DeviceListViewModel : ObservableObject
         for (var i = 0; i < Devices.Count; i++)
             Devices[i].ShowSeparator = i > 0;
         Count = Devices.Count;
-        StateChanged?.Invoke(this, EventArgs.Empty);
+        var available = _watcher.ServiceAvailable ?? true;
+        if (available == IsServiceAvailable)
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        else
+            IsServiceAvailable = available;
+    }
+
+    private void OnDeviceState(object? sender, System.ComponentModel.PropertyChangedEventArgs change)
+    {
+        if (change.PropertyName == nameof(DeviceItemViewModel.Status))
+            StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private async Task PrepareAsync(DeviceItemViewModel item)
@@ -143,7 +156,5 @@ public sealed partial class DeviceListViewModel : ObservableObject
                 break;
             }
         }
-
-        StateChanged?.Invoke(this, EventArgs.Empty);
     }
 }

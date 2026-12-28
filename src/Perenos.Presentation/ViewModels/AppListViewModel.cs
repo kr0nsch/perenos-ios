@@ -7,6 +7,7 @@ namespace Perenos.ViewModels;
 
 public enum AppSortMode
 {
+    Automatic,
     Name,
     SizeDescending,
 }
@@ -18,6 +19,69 @@ public enum AppSortMode
 public abstract partial class AppListViewModel : ObservableObject
 {
     private List<AppItemViewModel> _all = [];
+    private ServiceNameIndex? _serviceIndex;
+    private string? _serviceFamily;
+    private int _serviceCount;
+    private (string Text, bool ServiceOnly)? _queryBeforeSelection;
+
+    public bool HasService => _serviceFamily is not null;
+    public string ServiceHint => HasService ? Loc.Format("Search_FamilyHint", _serviceFamily!) : "";
+
+    [ObservableProperty]
+    public partial bool CanNarrowService { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ServiceFilterText))]
+    public partial bool OnlyService { get; private set; }
+
+    public string ServiceFilterText => OnlyService ? Loc.Get("Search_Broaden") : Loc.Format("Search_Narrow", _serviceCount);
+
+    [RelayCommand]
+    private void ToggleService()
+    {
+        OnlyService = !OnlyService;
+        ApplyFilter();
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MarkedButtonText))]
+    public partial bool MarkedOnly { get; private set; }
+
+    public string MarkedButtonText => MarkedOnly ? Loc.Get("Search_BackToAll") : Loc.Format("Restore_FilterSelected", SelectedCount);
+
+    [RelayCommand]
+    private void ToggleMarked()
+    {
+        if (!MarkedOnly && !HasSelection) return;
+        MarkedOnly = !MarkedOnly;
+        ApplySelectionFilter(MarkedOnly);
+    }
+
+    // Show every marked app, then return to the original results unless the user
+    // entered a new query while reviewing the selection.
+    protected void ApplySelectionFilter(bool selected)
+    {
+        if (selected)
+            _queryBeforeSelection = (SearchText, OnlyService);
+        var previous = _queryBeforeSelection;
+        var query = selected ? "" : HasQuery ? SearchText : previous?.Text ?? "";
+        if (!selected)
+            _queryBeforeSelection = null;
+        var restoreService = !selected && !HasQuery && previous?.ServiceOnly == true;
+        if (SearchText == query)
+            ApplyFilter();
+        else
+            SearchText = query;
+        if (restoreService && HasService && !OnlyService)
+            ToggleService();
+    }
+
+    protected void ResetMarkedFilter()
+    {
+        _queryBeforeSelection = null;
+        MarkedOnly = false;
+    }
+
     private (string Udid, Dictionary<string, AppItemViewModel.Choice> Choices)? _pendingChoices;
     private bool _changingSelection;
 
@@ -25,16 +89,24 @@ public abstract partial class AppListViewModel : ObservableObject
     public partial IReadOnlyList<AppItemViewModel> Visible { get; private set; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SortButtonText), nameof(IsNameSort), nameof(IsSizeSort))]
+    [NotifyPropertyChangedFor(nameof(SortButtonText), nameof(IsAutomaticSort), nameof(IsNameSort), nameof(IsSizeSort))]
     public partial AppSortMode SortMode { get; set; }
 
-    public string SortButtonText => Loc.Get(SortMode == AppSortMode.Name ? "Apps_SortByName" : "Apps_SortBySize");
+    protected virtual bool PrioritizePurchases => false;
+
+    public bool CanRank => HasService || PrioritizePurchases;
+
+    public bool IsAutomaticSort => CanRank && SortMode == AppSortMode.Automatic;
+
+    public string SortButtonText => IsAutomaticSort ? RankText : IsSizeSort ? SortBySizeText : SortByNameText;
+
+    public string RankText => Loc.Get(HasService ? "Search_Rank" : "Search_PurchasesFirst");
 
     public string SortByNameText => Loc.Get("Apps_SortByName");
 
     public string SortBySizeText => Loc.Get("Apps_SortBySize");
 
-    public bool IsNameSort => SortMode == AppSortMode.Name;
+    public bool IsNameSort => !IsAutomaticSort && !IsSizeSort;
 
     public bool IsSizeSort => SortMode == AppSortMode.SizeDescending;
 
@@ -52,10 +124,31 @@ public abstract partial class AppListViewModel : ObservableObject
     public partial string? Error { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasQuery), nameof(CanClearQuery))]
     public partial string SearchText { get; set; } = "";
 
+    public bool CanClearQuery => !string.IsNullOrEmpty(SearchText);
+    public bool HasQuery => !string.IsNullOrWhiteSpace(SearchText);
+
+    public virtual string EmptyHeading => Loc.Get(MarkedOnly && !HasQuery ? "Search_NoneMarked" : "Apps_NoMatches");
+    public virtual string EmptyHint => Loc.Get(MarkedOnly && !HasQuery ? "Search_MarkHint" : "Search_TryAgain");
+    public virtual string EmptyAction => Loc.Get(MarkedOnly && !HasQuery ? "Search_BackToAll" : "Search_Clear");
+
+    [RelayCommand]
+    protected virtual void RecoverSearch()
+    {
+        if (MarkedOnly && !HasQuery) ToggleMarked();
+        else SearchText = "";
+    }
+
+    public int HiddenCount => SelectedCount - Visible.Count(item => item.IsSelected);
+
+    // Keep multi-selection intact even when another match was filtered out.
+    public bool CanQuickOpen(AppItemViewModel item) =>
+        item.IsSelectable && Visible.Contains(item) && !SelectedItems.Any(other => !ReferenceEquals(other, item));
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectionSummary), nameof(HasSelection), nameof(SelectAllText))]
+    [NotifyPropertyChangedFor(nameof(SelectionSummary), nameof(HasSelection), nameof(SelectAllText), nameof(MarkedButtonText), nameof(HiddenCount))]
     public partial int SelectedCount { get; set; }
 
     [ObservableProperty]
@@ -90,8 +183,17 @@ public abstract partial class AppListViewModel : ObservableObject
 
     public abstract string EmptyText { get; }
 
-    public string SelectAllText => CanSelectVisible && Visible.All(a => !a.IsSelectable || a.IsSelected)
-        ? Loc.Get("Apps_DeselectAll") : Loc.Get("Apps_SelectAll");
+    public string SelectAllText
+    {
+        get
+        {
+            var selectable = Visible.Count(a => a.IsSelectable);
+            if (selectable == 0) return Loc.Get("Apps_SelectAll");
+            var marked = Visible.Count(a => a.IsSelected && a.IsSelectable);
+            return marked == selectable ? Loc.Format("Search_Unmark", marked)
+                : Loc.Format(marked == 0 ? "Search_Mark" : "Search_More", selectable - marked);
+        }
+    }
 
     public bool CanSelectVisible => Visible.Any(a => a.IsSelectable);
 
@@ -107,7 +209,7 @@ public abstract partial class AppListViewModel : ObservableObject
             var count = Loc.Plural("Apps_SelectedCount", SelectedCount);
             var minimum = bytes > 0 && _all.Any(a => a.IsSelected && a.App.SizeBytes is null) ? "≥ " : "";
             var summary = bytes > 0 ? $"{count}  ·  {minimum}{Format.Bytes(bytes)}" : count;
-            var hidden = SelectedCount - Visible.Count(item => item.IsSelected);
+            var hidden = HiddenCount;
             return hidden > 0 ? Loc.Format("Apps_HiddenSelection", summary, hidden) : summary;
         }
     }
@@ -120,6 +222,8 @@ public abstract partial class AppListViewModel : ObservableObject
     }
 
     protected IReadOnlyList<AppItemViewModel> All => _all;
+
+    internal IEnumerable<AppItemViewModel> SelectedItems => All.Where(item => item.IsSelected);
 
     // Keep only the choices until the next successful refresh. A temporary disconnect
     // must not lose them, but another iPhone or an account reset must start fresh.
@@ -162,9 +266,17 @@ public abstract partial class AppListViewModel : ObservableObject
         }
     }
 
-    partial void OnSearchTextChanged(string value) => ApplyFilter();
+    partial void OnSearchTextChanged(string value)
+    {
+        OnlyService = false;
+        ApplyFilter();
+    }
 
-    protected virtual void UpdateSelection() => SelectedCount = _all.Count(a => a.IsSelected);
+    protected virtual void UpdateSelection()
+    {
+        SelectedCount = _all.Count(a => a.IsSelected);
+        if (MarkedOnly) ApplyFilter();
+    }
 
     private void OnItemChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -172,9 +284,11 @@ public abstract partial class AppListViewModel : ObservableObject
             UpdateSelection();
     }
 
-    protected virtual bool InFilter(AppItemViewModel item) => true;
+    protected virtual bool InFilter(AppItemViewModel item) => !MarkedOnly || item.IsSelected;
 
-    protected void SetItems(List<AppItemViewModel> items)
+    protected virtual void UpdateSearchCounts(IReadOnlyList<AppItemViewModel> matches) { }
+
+    protected void SetItems(List<AppItemViewModel> items, IEnumerable<Perenos.Core.Catalog.RussianServiceApp>? catalog = null)
     {
         if (_pendingChoices is { } pending)
         {
@@ -186,6 +300,7 @@ public abstract partial class AppListViewModel : ObservableObject
         foreach (var item in _all)
             item.PropertyChanged -= OnItemChanged;
         _all = items;
+        _serviceIndex = catalog is null ? null : ServiceNameIndex.For(catalog);
         foreach (var item in items)
             item.PropertyChanged += OnItemChanged;
         TotalCount = items.Count;
@@ -203,15 +318,35 @@ public abstract partial class AppListViewModel : ObservableObject
 
     protected void ApplyFilter()
     {
-        var search = SearchText.Trim();
-        var storeId = AppItemViewModel.ParseAppStoreId(search);
-        var matches = _all.Where(a => InFilter(a) && a.Matches(search, storeId));
+        var query = HasQuery ? AppItemViewModel.PrepareSearch(SearchText, AppItemViewModel.ParseAppStoreId(SearchText),
+            _all, _serviceIndex ?? ServiceNameIndex.Default) : null;
+        var results = query is null ? _all : _all.Where(query.Matches).ToList();
+        _serviceFamily = query?.Family is not null && results.Any(query.InFamily) ? query.Family : null;
+        if (!HasService) OnlyService = false;
+        _serviceCount = HasService ? results.Count(item => InFilter(item) && query!.InFamily(item)) : 0;
+        CanNarrowService = OnlyService || _serviceCount > 0 && _serviceCount < results.Count(InFilter);
+        if (OnlyService)
+            results = results.Where(query!.InFamily).ToList();
+        OnPropertyChanged(nameof(HasService));
+        OnPropertyChanged(nameof(ServiceHint));
+        OnPropertyChanged(nameof(ServiceFilterText));
+        OnPropertyChanged(nameof(SortButtonText));
+        OnPropertyChanged(nameof(RankText));
+        OnPropertyChanged(nameof(CanRank));
+        OnPropertyChanged(nameof(IsNameSort));
+        OnPropertyChanged(nameof(IsAutomaticSort));
+        UpdateSearchCounts(results);
+        var matches = results.Where(InFilter);
         // Keep incompatible saved apps in their own group at the bottom, whatever the sort mode.
         var ordered = matches.OrderByDescending(a => a.IsSelectable);
-        var sorted = SortMode == AppSortMode.SizeDescending
-            ? ordered.ThenByDescending(a => a.App.SizeBytes ?? -1).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
-            : ordered.ThenByDescending(a => a.Restore?.InPurchaseHistory == true)
-                .ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase);
+        var ranked = SortMode switch
+        {
+            AppSortMode.SizeDescending => ordered.ThenByDescending(a => a.App.SizeBytes ?? -1),
+            AppSortMode.Automatic when CanRank => ordered.ThenBy(a => query?.Priority(a) ?? 0)
+                .ThenByDescending(a => a.Restore?.InPurchaseHistory == true),
+            _ => ordered,
+        };
+        var sorted = ranked.ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase);
         var visible = sorted.ThenBy(a => a.App.BundleId, StringComparer.OrdinalIgnoreCase).ToList();
         var headerShown = false;
         for (var i = 0; i < visible.Count; i++)
@@ -223,6 +358,10 @@ public abstract partial class AppListViewModel : ObservableObject
 
         Visible = visible;
         VisibleCount = visible.Count;
+        OnPropertyChanged(nameof(HiddenCount));
+        OnPropertyChanged(nameof(EmptyHeading));
+        OnPropertyChanged(nameof(EmptyHint));
+        OnPropertyChanged(nameof(EmptyAction));
         OnPropertyChanged(nameof(CanSelectVisible));
         OnPropertyChanged(nameof(SelectAllText));
         OnPropertyChanged(nameof(SelectionSummary));

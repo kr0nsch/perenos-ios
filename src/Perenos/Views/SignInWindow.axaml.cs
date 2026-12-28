@@ -1,8 +1,6 @@
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using Perenos.ViewModels;
 
 namespace Perenos.Views;
@@ -15,11 +13,6 @@ public sealed partial class SignInWindow : Window
     {
         DataContext = account;
         InitializeComponent();
-        if (!OperatingSystem.IsWindows())
-        {
-            ExtendClientAreaToDecorationsHint = false;
-            DialogTitleBar.IsVisible = false;
-        }
         account.PropertyChanged += OnAccountChanged;
         Closed += (_, _) =>
         {
@@ -28,17 +21,15 @@ public sealed partial class SignInWindow : Window
         };
     }
 
-    private void DragTitleBar(object? sender, PointerPressedEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            return;
-        if (e.Source is Avalonia.Interactivity.Interactive interactive &&
-            interactive.FindAncestorOfType<Button>(includeSelf: true) is not null)
-            return;
-        BeginMoveDrag(e);
+        base.OnKeyDown(e);
+        if (!e.Handled && e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            Close();
+        }
     }
-
-    private void CloseWindow(object? sender, RoutedEventArgs e) => Close();
 
     private void OnAccountChanged(object? sender, PropertyChangedEventArgs e)
     {

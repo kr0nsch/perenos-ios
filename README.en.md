@@ -96,7 +96,9 @@ Sign in to your Apple Account on the computer to download apps. During a transfe
 3. Find the app by name, App Store link, numeric ID or bundle identifier.
 4. Select the apps. Choose **Continue → Install** to install them on the iPhone. To keep the files on your computer, choose **Save IPA**, check the folder and confirm.
 
-A **catalog** badge marks a candidate, not proof of ownership: Apple checks the license when downloading. History may be incomplete after a region change, and Apple may stop serving an app or a specific version.
+In build 6, if Apple declines the purchase history request, you can still search the catalog. A dash under **Purchases** means the count is unknown. Press **F5** or use Refresh to try again.
+
+A **catalog** badge marks a possible match. Apple checks your license when downloading. History may be incomplete after a region change, and Apple may stop serving an app or a specific version.
 
 The [catalog](https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.json) contains app metadata, not IPAs. GitHub Actions checks the Russian storefront every 30 minutes and when the source list changes. Perenos caches the catalog for up to 24 hours between checks. If a refresh fails, it uses cached or bundled data. Checking purchases and downloading IPAs still require internet access.
 
@@ -209,7 +211,7 @@ Sigstore proves build provenance, not a Windows Authenticode or Apple Developer 
 
 ### Build from source
 
-This branch prepares **1.12.0, build 3** (Windows file version `1.12.0.3`). The [published v1.12.0 packages](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) are earlier builds. The first update within the same release requires manual installation. See the [audit and release checklist in Russian](docs/AUDIT-1.12.0.md).
+This branch prepares **1.12.0, build 6** (Windows file version `1.12.0.6`). See the [interface and UX test guide in Russian](docs/DESIGN.md). The [published v1.12.0 packages](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) are earlier builds. The first update within the same release requires manual installation. See the [audit and release checklist in Russian](docs/AUDIT-1.12.0.md).
 
 Run the commands from the repository root. All platforms require Git, the **.NET 10 SDK** and **Go 1.26.12**. The build scripts check the exact Go version. Windows also needs PowerShell 7, and Inno Setup 6 for the installer.
 

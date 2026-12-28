@@ -23,7 +23,7 @@ users retain their sessions. Never move a custom download folder during migratio
 
 ## Same-version build checks
 
-Build 3 preserves the public `1.12.0` version. See the [audit](AUDIT-1.12.0.md) for
+Build 6 preserves the public `1.12.0` version. See the [UI guide](DESIGN.md) for the design system and keyboard checks, the [audit](AUDIT-1.12.0.md) for
 compatibility risks and the [packaging commands](../CONTRIBUTING.md#rebuild-1120-without-publishing).
 Set `PERENOS_UI_CAPTURES` to an empty output directory to render the restore tests
 with Skia. Unset it for regular headless runs. Only demo fixtures belong in captures.

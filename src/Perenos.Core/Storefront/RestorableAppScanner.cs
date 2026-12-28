@@ -33,7 +33,10 @@ public sealed record RestorableApp(
     }
 }
 
-public sealed record RestoreScan(IReadOnlyList<RestorableApp> Apps, bool StorefrontCheckFailed);
+public sealed record RestoreScan(IReadOnlyList<RestorableApp> Apps, bool StorefrontCheckFailed)
+{
+    public bool HistoryUnavailable { get; init; }
+}
 
 /// <summary>Lists all owned iPhone apps, marks storefront availability and adds optional service candidates.</summary>
 public sealed class RestorableAppScanner(
@@ -55,13 +58,31 @@ public sealed class RestorableAppScanner(
         (await ScanWithStatusAsync(installedApps, storefront, cancellationToken).ConfigureAwait(false)).Apps;
 
     public async Task<RestoreScan> ScanWithStatusAsync(
-        IReadOnlyList<InstalledApp> installedApps, string storefront = "ru", CancellationToken cancellationToken = default)
+        IReadOnlyList<InstalledApp> installedApps, string storefront = "ru", CancellationToken cancellationToken = default,
+        Action<int>? historyLoaded = null)
     {
-        var owned = (await appStore.GetOwnedAppsAsync(cancellationToken).ConfigureAwait(false))
-            .Where(app => app.AppId > 0)
+        IReadOnlyList<OwnedApp> purchases;
+        var historyUnavailable = false;
+        try
+        {
+            purchases = await appStore.GetOwnedAppsAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (IpatoolException ex) when (ex.Kind == IpatoolErrorKind.HistoryUnavailable
+            && storefront.Equals("ru", StringComparison.OrdinalIgnoreCase))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            // The account can still be signed in when Apple declines the history request.
+            // Only independent catalog entries may be offered, never inferred purchases.
+            purchases = [];
+            historyUnavailable = true;
+        }
+
+        var owned = purchases.Where(app => app.AppId > 0)
             .GroupBy(app => app.AppId)
             .Select(group => group.First())
             .ToList();
+        if (!historyUnavailable)
+            historyLoaded?.Invoke(owned.Count);
         var listingTask = GetListedAppsAsync(owned, storefront, cancellationToken);
         var servicesTask = liveServices?.GetAppsAsync(cancellationToken) ?? Task.FromResult(russianServices ?? []);
         await Task.WhenAll(listingTask, servicesTask).ConfigureAwait(false);
@@ -76,6 +97,9 @@ public sealed class RestorableAppScanner(
         var services = (await servicesTask.ConfigureAwait(false)).Where(app => app.AppId > 0)
             .GroupBy(app => app.AppId)
             .ToDictionary(group => group.Key, group => group.First());
+        cancellationToken.ThrowIfCancellationRequested();
+        if (historyUnavailable && services.Values.All(app => app.ListedInRussia))
+            throw new IpatoolException(IpatoolErrorKind.HistoryUnavailable, "Purchase history and catalog candidates are unavailable.");
         if (listed is null && services.Values.All(app => app.ListedInRussia))
             throw new HttpRequestException("Could not check the App Store storefront and there are no cached unavailable apps.");
         var ownedIds = owned.Select(app => app.AppId).ToHashSet();
@@ -98,7 +122,7 @@ public sealed class RestorableAppScanner(
             IsUnavailableInRussia: !service.ListedInRussia,
             InPurchaseHistory: false,
             CatalogEntry: service)));
-        return new RestoreScan(result, StorefrontCheckFailed: listed is null);
+        return new RestoreScan(result, StorefrontCheckFailed: listed is null) { HistoryUnavailable = historyUnavailable };
     }
 
     private async Task<IReadOnlySet<long>?> GetListedAppsAsync(

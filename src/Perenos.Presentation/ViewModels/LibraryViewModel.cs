@@ -10,6 +10,18 @@ namespace Perenos.ViewModels;
 public sealed partial class LibraryViewModel(AppServices services) : ObservableObject
 {
     private CancellationTokenSource? _scan;
+    private string? _actionError;
+    private bool _readFailed;
+
+    public bool HasFolderError => _actionError is not null || _readFailed;
+    public string FolderError => HasFolderError ? Loc.Get(_actionError ?? "Folder_ReadFailed") : "";
+
+    internal void SetActionError(string? key)
+    {
+        _actionError = key;
+        OnPropertyChanged(nameof(HasFolderError));
+        OnPropertyChanged(nameof(FolderError));
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Count), nameof(HasApps), nameof(TotalBytes))]
@@ -33,21 +45,22 @@ public sealed partial class LibraryViewModel(AppServices services) : ObservableO
     {
         get
         {
-            var folder = Folder.TrimEnd(Path.DirectorySeparatorChar);
-            var defaultFolder = services.Paths.DefaultDownloadDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            var folder = Path.TrimEndingDirectorySeparator(Folder);
+            var defaultFolder = Path.TrimEndingDirectorySeparator(services.Paths.DefaultDownloadDirectory);
             return services.IsDemo || string.Equals(folder, defaultFolder, StringComparison.OrdinalIgnoreCase)
-                ? $"{Loc.Get("Folder_Downloads")} › {Path.GetFileName(services.IsDemo ? defaultFolder : folder)}"
+                ? $"{Loc.Get("Folder_Downloads")} › {(services.IsDemo ? "Perenos" : Path.GetFileName(folder))}"
                 : folder;
         }
     }
 
-    public string FolderName => services.IsDemo ? "Perenos" : Path.GetFileName(Folder.TrimEnd(Path.DirectorySeparatorChar)) is { Length: > 0 } name ? name : Folder;
+    public string FolderName => services.IsDemo ? "Perenos" : Path.GetFileName(Path.TrimEndingDirectorySeparator(Folder)) is { Length: > 0 } name ? name : Folder;
 
     public async Task RefreshAsync()
     {
         _scan?.Cancel();
-        _scan = new CancellationTokenSource();
-        var token = _scan.Token;
+        using var request = new CancellationTokenSource();
+        _scan = request;
+        var token = request.Token;
         var folder = Folder;
         var language = Loc.CultureName;
         try
@@ -57,6 +70,7 @@ public sealed partial class LibraryViewModel(AppServices services) : ObservableO
             token.ThrowIfCancellationRequested();
             if (services.IsDemo)
                 scan = DemoBackend.WithRealisticSizes(scan);
+            _readFailed = false;
             Scan = scan;
             FolderExists = exists;
             OnPropertyChanged(nameof(Folder));
@@ -64,35 +78,54 @@ public sealed partial class LibraryViewModel(AppServices services) : ObservableO
             OnPropertyChanged(nameof(FolderName));
             AppLog.Info($"Saved apps: {scan.Apps.Count} ({scan.UnreadableFiles.Count} unreadable, {scan.OlderCopies} older copies).");
         }
-        catch (OperationCanceledException)
+        catch (Exception) when (token.IsCancellationRequested)
         {
         }
         catch (Exception ex)
         {
-            AppLog.Warn("Could not read the saved apps folder.", ex);
+            _readFailed = true;
+            AppLog.Warn($"Could not read the saved apps folder ({ex.GetType().Name}).");
             Scan = LibraryScan.Empty;
             FolderExists = false;
+        }
+        finally
+        {
+            if (ReferenceEquals(_scan, request))
+            {
+                _scan = null;
+                OnPropertyChanged(nameof(HasFolderError));
+                OnPropertyChanged(nameof(FolderError));
+            }
         }
     }
 
     public void ChangeFolder(string folder)
     {
+        SetActionError(null);
         services.Settings.Current.DownloadDirectory = folder;
         services.Settings.Save();
         AppLog.Info("Download folder changed.");
     }
 
-    public void OpenFolder()
+    public async Task OpenFolderAsync()
     {
+        var folder = Folder;
+        SetActionError(null);
         try
         {
-            Directory.CreateDirectory(Folder);
+            // Creating a directory on a removable or network drive can block the UI.
+            await Task.Run(() => Directory.CreateDirectory(folder));
+            if (Folder != folder)
+                return;
+            FolderExists = true;
+            if (Shell.Open(folder))
+                return;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            AppLog.Warn("Could not create the saved apps folder.", ex);
+            AppLog.Warn($"Could not create the saved apps folder ({ex.GetType().Name}).");
         }
-
-        Shell.Open(Folder);
+        if (Folder == folder)
+            SetActionError("Folder_OpenFailed");
     }
 }

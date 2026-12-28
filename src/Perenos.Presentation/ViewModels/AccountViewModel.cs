@@ -58,11 +58,11 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
     public partial AccountState State { get; set; } = AccountState.Checking;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TitleBarText), nameof(SignedInText))]
+    [NotifyPropertyChangedFor(nameof(TitleBarText), nameof(SignedInText), nameof(AccountStatus))]
     public partial string Email { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SignedInText))]
+    [NotifyPropertyChangedFor(nameof(SignedInText), nameof(AccountStatus))]
     public partial string Name { get; set; } = "";
 
     [ObservableProperty]
@@ -75,15 +75,16 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SignInCommand))]
+    [NotifyPropertyChangedFor(nameof(HasCodeFormatError))]
     public partial string InputCode { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SignInButtonText))]
+    [NotifyPropertyChangedFor(nameof(SignInButtonText), nameof(HasCodeFormatError))]
     [NotifyCanExecuteChangedFor(nameof(SignInCommand))]
     public partial bool IsCodeRequired { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle))]
+    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(SignInButtonText))]
     [NotifyCanExecuteChangedFor(nameof(SignInCommand), nameof(SignOutCommand))]
     public partial bool IsBusy { get; set; }
 
@@ -109,7 +110,16 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
 
     public string SignedInText => string.IsNullOrWhiteSpace(Name) ? Email : $"{Name}  ·  {Email}";
 
-    public string SignInButtonText => IsCodeRequired ? Loc.Get("Account_Verify") : Loc.Get("Account_SignIn");
+    public string AccountStatus => Loc.Format("Settings_SignedIn", string.IsNullOrWhiteSpace(Name) ? Email : Name);
+
+    public string SignInButtonText => IsBusy ? Loc.Get("SignIn_Working") :
+        IsCodeRequired ? Loc.Get("Account_Verify") : Loc.Get("Account_SignIn");
+
+    // Accept a pasted "012 345" or "012-345", without dropping leading zeroes or truncating extra digits.
+    private string CodeDigits => string.Concat(InputCode.Where(c => !char.IsWhiteSpace(c) && c != '-'));
+
+    public bool HasCodeFormatError => IsCodeRequired &&
+        (CodeDigits.Length > 6 || CodeDigits.Any(c => !char.IsAsciiDigit(c)));
 
     partial void OnInputEmailChanged(string oldValue, string newValue)
     {
@@ -151,7 +161,8 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
     }
 
     private bool CanSignIn() =>
-        IsSignedOut && !IsBusy && InputEmail.Trim().Length > 0 && InputPassword.Length > 0 && (!IsCodeRequired || InputCode.Trim().Length >= 6);
+        IsSignedOut && !IsBusy && !string.IsNullOrWhiteSpace(InputEmail) && InputPassword.Length > 0 &&
+        (!IsCodeRequired || CodeDigits is { Length: 6 } code && code.All(char.IsAsciiDigit));
 
     [RelayCommand(CanExecute = nameof(CanSignIn))]
     private async Task SignInAsync(CancellationToken cancellationToken)
@@ -165,7 +176,7 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
         {
             var email = InputEmail.Trim();
             services?.PrepareAccountSignIn(email);
-            var result = await ipatool.LoginAsync(email, InputPassword, IsCodeRequired ? InputCode : null, cancellationToken);
+            var result = await ipatool.LoginAsync(email, InputPassword, IsCodeRequired ? CodeDigits : null, cancellationToken);
             if (cancellationToken.IsCancellationRequested && result.Status != LoginStatus.SignedIn)
                 return;
             switch (result.Status)
@@ -190,9 +201,9 @@ public sealed partial class AccountViewModel(IAppStoreClient ipatool, AppService
                     break;
             }
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
-            // The user closed the form or left the sign-in step.
+            // The dialog was dismissed. A late failure must not appear on the next sign-in.
         }
         catch (IpatoolException ex)
         {

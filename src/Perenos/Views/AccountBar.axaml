@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Perenos.ViewModels"
+             xmlns:s="using:Perenos.Services"
+             x:Class="Perenos.Views.AccountBar" x:DataType="vm:MainViewModel">
+  <StackPanel Spacing="6">
+    <Button Classes="secondary" Click="ShowSignIn" IsEnabled="{Binding Account.IsSignedOut}"
+            HorizontalAlignment="Center" IsVisible="{Binding !Account.IsSignedIn}"
+            AutomationProperties.Name="{s:Text Account_SignInButton}">
+      <StackPanel Orientation="Horizontal" Spacing="9">
+        <PathIcon Classes="accent" Width="16" Height="16" Data="{StaticResource IconPerson}" VerticalAlignment="Center"/>
+        <TextBlock Text="{s:Text Account_SignInButton}" VerticalAlignment="Center"/>
+      </StackPanel>
+    </Button>
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" HorizontalAlignment="Center" IsVisible="{Binding Account.IsSignedIn}">
+      <PathIcon Width="15" Height="15" VerticalAlignment="Center" Data="{StaticResource IconPerson}"/>
+      <TextBlock Grid.Column="1" Text="{Binding Account.SignedInText}" Classes="caption" VerticalAlignment="Center"
+                 TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip.Tip="{Binding Account.SignedInText}"/>
+      <Button Grid.Column="2" Classes="link" Content="{s:Text Account_SignOut}" Command="{Binding Account.SignOutCommand}" VerticalAlignment="Center"/>
+    </Grid>
+    <Border Classes="notice error" IsVisible="{Binding Account.HasSignOutError}">
+      <TextBlock Classes="caption" Text="{Binding Account.Error}" AutomationProperties.LiveSetting="Polite"/>
+    </Border>
+  </StackPanel>
+</UserControl>

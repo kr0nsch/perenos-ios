@@ -1,52 +1,54 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!--
-    Perenos 1.6.0 design system: Apple-inspired palette (iOS system colors), opaque grouped
-    cards with hairline strokes, flat canvas with a soft radial glow. Primary buttons use the
-    darker iOS accent variants so white label text keeps a 4.5:1 contrast ratio.
-  -->
+  <!-- Brand colours are for decoration. Text and filled actions have separate contrast pairs. -->
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
       <Color x:Key="AccentColor">#007AFF</Color>
       <SolidColorBrush x:Key="AccentBrush" Color="#007AFF"/>
-      <SolidColorBrush x:Key="AccentTextBrush" Color="#0057B8"/>
-      <SolidColorBrush x:Key="WarningTextBrush" Color="#8A4600"/>
+      <SolidColorBrush x:Key="AccentTextBrush" Color="#0757B6"/>
+      <SolidColorBrush x:Key="WarningTextBrush" Color="#854100"/>
       <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
-      <SolidColorBrush x:Key="AccentHoverBrush" Color="#0066DB"/>
       <SolidColorBrush x:Key="AccentButtonBrush" Color="#0066DB"/>
       <SolidColorBrush x:Key="AccentButtonHoverBrush" Color="#0052B0"/>
-      <SolidColorBrush x:Key="AccentSoftBrush" Color="#14007AFF"/>
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#160074F0"/>
       <SolidColorBrush x:Key="BackgroundBrush" Color="#F5F5F7"/>
-      <SolidColorBrush x:Key="CanvasBrush" Color="#F5F5F7"/>
       <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF"/>
-      <SolidColorBrush x:Key="CardHoverBrush" Color="#1F767680"/>
-      <SolidColorBrush x:Key="GlassBrush" Color="#FFFFFF"/>
-      <SolidColorBrush x:Key="GlassStrongBrush" Color="#FFFFFF"/>
-      <SolidColorBrush x:Key="GlassBorderBrush" Color="#12000000"/>
+      <SolidColorBrush x:Key="SegmentBrush" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="SegmentOutlineBrush" Color="#55749A"/>
+      <SolidColorBrush x:Key="CardHoverBrush" Color="#0E122447"/>
       <SolidColorBrush x:Key="TextBrush" Color="#1D1D1F"/>
-      <SolidColorBrush x:Key="SecondaryTextBrush" Color="#6E6E73"/>
-      <SolidColorBrush x:Key="TertiaryTextBrush" Color="#AEAEB2"/>
-      <SolidColorBrush x:Key="DisabledTextBrush" Color="#56565A"/>
-      <SolidColorBrush x:Key="DisabledBrush" Color="#E9E9EB"/>
-      <SolidColorBrush x:Key="BorderBrush" Color="#12000000"/>
+      <SolidColorBrush x:Key="SecondaryTextBrush" Color="#585C65"/>
+      <SolidColorBrush x:Key="TertiaryTextBrush" Color="#787E8A"/>
+      <SolidColorBrush x:Key="DisabledTextBrush" Color="#555962"/>
+      <SolidColorBrush x:Key="DisabledBrush" Color="#E0E2E7"/>
+      <SolidColorBrush x:Key="BorderBrush" Color="#1A1D2739"/>
       <SolidColorBrush x:Key="SeparatorBrush" Color="#243C3C43"/>
-      <SolidColorBrush x:Key="InputBorderBrush" Color="#D1D1D6"/>
-      <SolidColorBrush x:Key="SubtleBrush" Color="#1F767680"/>
+      <SolidColorBrush x:Key="InputBorderBrush" Color="#B9BECB"/>
+      <SolidColorBrush x:Key="SubtleBrush" Color="#16182C4C"/>
       <SolidColorBrush x:Key="SuccessBrush" Color="#34C759"/>
-      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#1A34C759"/>
+      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#15009055"/>
       <SolidColorBrush x:Key="WarningBrush" Color="#FF9500"/>
-      <SolidColorBrush x:Key="WarningSoftBrush" Color="#1AFF9500"/>
-      <SolidColorBrush x:Key="DangerBrush" Color="#FF3B30"/>
-      <SolidColorBrush x:Key="IconBrush" Color="#6E6E73"/>
+      <SolidColorBrush x:Key="WarningSoftBrush" Color="#1BFF9A12"/>
+      <SolidColorBrush x:Key="DangerBrush" Color="#C32D2A"/>
+      <SolidColorBrush x:Key="SuccessTextBrush" Color="#096A40"/>
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#15E63235"/>
+      <SolidColorBrush x:Key="DangerButtonBrush" Color="#BA2725"/>
+      <SolidColorBrush x:Key="DangerButtonHoverBrush" Color="#A51D1C"/>
+      <SolidColorBrush x:Key="AccentButtonPressedBrush" Color="#003F93"/>
+      <SolidColorBrush x:Key="PressedBrush" Color="#20122244"/>
+      <SolidColorBrush x:Key="FocusBrush" Color="#0660C5"/>
+      <SolidColorBrush x:Key="SelectionBrush" Color="#460071F5"/>
+      <SolidColorBrush x:Key="FieldHoverBrush" Color="#0F0070EE"/>
+      <SolidColorBrush x:Key="SwitchOffBrush" Color="#F6F7F9"/>
+      <SolidColorBrush x:Key="IconBrush" Color="#5A5E68"/>
       <SolidColorBrush x:Key="IconPlaceholderBrush" Color="#E5E5EA"/>
-      <SolidColorBrush x:Key="OverlayBrush" Color="#190B1526"/>
-      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#34C759"/>
-      <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#34C759"/>
-      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#30B852"/>
-      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#30B852"/>
-      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#2AA64A"/>
-      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#2AA64A"/>
-      <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#D1D1D6"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#118244"/>
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#118244"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#0F753C"/>
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#0F753C"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#095F32"/>
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#095F32"/>
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#777D89"/>
       <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF"/>
       <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#007AFF"/>
       <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#007AFF"/>
@@ -97,44 +99,50 @@
     <ResourceDictionary x:Key="Dark">
       <Color x:Key="AccentColor">#0A84FF</Color>
       <SolidColorBrush x:Key="AccentBrush" Color="#0A84FF"/>
-      <SolidColorBrush x:Key="AccentTextBrush" Color="#69B4FF"/>
-      <SolidColorBrush x:Key="WarningTextBrush" Color="#FFB547"/>
+      <SolidColorBrush x:Key="AccentTextBrush" Color="#77BDFF"/>
+      <SolidColorBrush x:Key="WarningTextBrush" Color="#FFC270"/>
       <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
-      <SolidColorBrush x:Key="AccentHoverBrush" Color="#0070DB"/>
       <SolidColorBrush x:Key="AccentButtonBrush" Color="#0070DB"/>
       <SolidColorBrush x:Key="AccentButtonHoverBrush" Color="#005CB3"/>
-      <SolidColorBrush x:Key="AccentSoftBrush" Color="#260A84FF"/>
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#2C1288FF"/>
       <SolidColorBrush x:Key="BackgroundBrush" Color="#0B0B0C"/>
-      <SolidColorBrush x:Key="CanvasBrush" Color="#0B0B0C"/>
       <SolidColorBrush x:Key="CardBrush" Color="#1C1C1E"/>
-      <SolidColorBrush x:Key="CardHoverBrush" Color="#3D767680"/>
-      <SolidColorBrush x:Key="GlassBrush" Color="#1C1C1E"/>
-      <SolidColorBrush x:Key="GlassStrongBrush" Color="#1C1C1E"/>
-      <SolidColorBrush x:Key="GlassBorderBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="SegmentBrush" Color="#303C4B"/>
+      <SolidColorBrush x:Key="SegmentOutlineBrush" Color="#80A8D9"/>
+      <SolidColorBrush x:Key="CardHoverBrush" Color="#18FFFFFF"/>
       <SolidColorBrush x:Key="TextBrush" Color="#F5F5F7"/>
-      <SolidColorBrush x:Key="SecondaryTextBrush" Color="#98989D"/>
-      <SolidColorBrush x:Key="TertiaryTextBrush" Color="#636366"/>
-      <SolidColorBrush x:Key="DisabledTextBrush" Color="#98989D"/>
-      <SolidColorBrush x:Key="DisabledBrush" Color="#2C2C2E"/>
-      <SolidColorBrush x:Key="BorderBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="SecondaryTextBrush" Color="#B1B3BD"/>
+      <SolidColorBrush x:Key="TertiaryTextBrush" Color="#898D99"/>
+      <SolidColorBrush x:Key="DisabledTextBrush" Color="#ACADB6"/>
+      <SolidColorBrush x:Key="DisabledBrush" Color="#303136"/>
+      <SolidColorBrush x:Key="BorderBrush" Color="#1FFFFFFF"/>
       <SolidColorBrush x:Key="SeparatorBrush" Color="#33FFFFFF"/>
-      <SolidColorBrush x:Key="InputBorderBrush" Color="#3A3A3C"/>
-      <SolidColorBrush x:Key="SubtleBrush" Color="#3D767680"/>
+      <SolidColorBrush x:Key="InputBorderBrush" Color="#5A5D66"/>
+      <SolidColorBrush x:Key="SubtleBrush" Color="#20B5B9CD"/>
       <SolidColorBrush x:Key="SuccessBrush" Color="#30D158"/>
-      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#2630D158"/>
+      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#200FCB77"/>
       <SolidColorBrush x:Key="WarningBrush" Color="#FF9F0A"/>
-      <SolidColorBrush x:Key="WarningSoftBrush" Color="#26FF9F0A"/>
-      <SolidColorBrush x:Key="DangerBrush" Color="#FF453A"/>
-      <SolidColorBrush x:Key="IconBrush" Color="#98989D"/>
+      <SolidColorBrush x:Key="WarningSoftBrush" Color="#23FFAE35"/>
+      <SolidColorBrush x:Key="DangerBrush" Color="#FF807A"/>
+      <SolidColorBrush x:Key="SuccessTextBrush" Color="#70DE9E"/>
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#26FF544F"/>
+      <SolidColorBrush x:Key="DangerButtonBrush" Color="#CA3836"/>
+      <SolidColorBrush x:Key="DangerButtonHoverBrush" Color="#AE2D2A"/>
+      <SolidColorBrush x:Key="AccentButtonPressedBrush" Color="#084982"/>
+      <SolidColorBrush x:Key="PressedBrush" Color="#29FFFFFF"/>
+      <SolidColorBrush x:Key="FocusBrush" Color="#83C8FF"/>
+      <SolidColorBrush x:Key="SelectionBrush" Color="#6B117DDE"/>
+      <SolidColorBrush x:Key="FieldHoverBrush" Color="#1D68ACFF"/>
+      <SolidColorBrush x:Key="SwitchOffBrush" Color="#28292E"/>
+      <SolidColorBrush x:Key="IconBrush" Color="#B4B7C0"/>
       <SolidColorBrush x:Key="IconPlaceholderBrush" Color="#3A3A3C"/>
-      <SolidColorBrush x:Key="OverlayBrush" Color="#66000000"/>
-      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#30D158"/>
-      <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#30D158"/>
-      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#3ADB62"/>
-      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#3ADB62"/>
-      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#28B84B"/>
-      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#28B84B"/>
-      <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#3A3A3C"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#109957"/>
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#109957"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#13A25A"/>
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#13A25A"/>
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#0B8247"/>
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#0B8247"/>
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#9396A0"/>
       <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF"/>
       <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#0A84FF"/>
       <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#0A84FF"/>

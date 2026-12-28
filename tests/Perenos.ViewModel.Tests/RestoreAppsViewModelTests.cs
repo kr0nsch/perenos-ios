@@ -52,6 +52,105 @@ public sealed class RestoreAppsViewModelTests
     }
 
     [Fact]
+    public async Task CatalogUsesDeviceIconKeysAndShowsFullNamesForIdenticallyLabeledReissues()
+    {
+        var devices = new FakeDevices
+        {
+            Installed = [App(6742457200, "Онлайн", "1.0"), App(6769745089, "Онлайн", "1.0")],
+        };
+        var entries = Perenos.Core.Catalog.RussianServiceCatalog.LoadDefault()
+            .Where(x => x.AppId is 6742457200 or 6769745089 or 492224193)
+            .Select(x => x with { BundleId = "" }).ToArray();
+        var icons = new IconCache { Load = key => Task.FromResult<byte[]?>([key.EndsWith('0') ? (byte)1 : (byte)2]) };
+        var view = new RestoreAppsViewModel(devices, new RestorableAppScanner(new FakeStore(), new FakeCatalog(), entries),
+            icons, new TestDispatcher());
+
+        await view.LoadAsync(Target());
+
+        Assert.Equal(["app.6742457200", "app.6769745089"], devices.IconKeys.Order());
+        Assert.False(view.Visible.Single(x => x.App.AppStoreId == 492224193).HasIcon);
+        foreach (var (id, name, icon) in new[] { (6742457200L, "Активы Онлайн", 1), (6769745089L, "Семейный Онлайн", 2) })
+        {
+            view.SearchText = name;
+            var first = view.Visible[0];
+            Assert.Equal(id, first.App.AppStoreId);
+            Assert.Equal("Онлайн", first.Name);
+            Assert.Contains(name, first.Detail);
+            Assert.Contains(name, first.VersionTitle);
+            Assert.Contains(name, first.VersionAction);
+            Assert.Contains("СберБанк Онлайн", first.Detail);
+            Assert.Equal(icon, Assert.Single(first.Icon!));
+        }
+    }
+
+    [Fact]
+    public async Task RejectedHistoryKeepsCatalogSearchAndRetryWithoutClaimingOwnership()
+    {
+        var store = new FakeStore { Error = new IpatoolException(IpatoolErrorKind.HistoryUnavailable, "history rejected") };
+        var devices = new FakeDevices { Installed = [App(564177498, "ВК", "1.0"), App(2, "Unrelated", "1.0")] };
+        var catalog = Perenos.Core.Catalog.RussianServiceCatalog.LoadDefault()
+            .Where(x => x.AppId is 564177498 or 6812868768).ToList();
+        var vm = new RestoreAppsViewModel(devices, new RestorableAppScanner(store, new FakeCatalog(), catalog),
+            new IconCache(), new TestDispatcher());
+
+        await vm.LoadAsync(Target());
+
+        Assert.Null(vm.Error);
+        Assert.True(vm.ShowList);
+        Assert.False(vm.NeedsSignIn);
+        Assert.False(vm.HasSelection);
+        Assert.Equal("Restore_HistoryCatalogOnly", vm.Footnote);
+        Assert.Contains("—", vm.PurchasesText);
+        Assert.Equal(2, vm.VisibleCount);
+        Assert.All(vm.Visible, item => Assert.False(item.IsPurchase));
+        Assert.DoesNotContain(vm.Visible, item => item.App.AppStoreId == 2);
+        Assert.NotNull(vm.Visible.Single(x => x.App.AppStoreId == 564177498).Restore!.Installed);
+        vm.SearchText = "Вкусняшка";
+        Assert.Equal(6812868768, vm.Visible[0].App.AppStoreId);
+        vm.Visible[0].IsSelected = true;
+        Assert.Equal(1, vm.SelectedCatalogCount);
+        vm.SetFilterCommand.Execute(RestoreFilter.Purchases);
+        Assert.True(vm.ShowNoMatches);
+        Assert.Equal("Restore_PurchasesUnavailable", vm.EmptyHeading);
+        Assert.Equal("Search_ToCatalog", vm.EmptyAction);
+        vm.RecoverSearchCommand.Execute(null);
+        Assert.True(vm.ShowCatalog);
+        Assert.Equal("Вкусняшка", vm.SearchText);
+        vm.RefreshLocalization();
+        Assert.Equal("Restore_HistoryCatalogOnly", vm.Footnote);
+
+        store.Error = null;
+        store.Owned = [new OwnedApp(6812868768, catalog.Single(x => x.AppId == 6812868768).BundleId, "Вкусняшка", "1.0", null)];
+        await vm.LoadAsync(Target(), refresh: true);
+
+        Assert.False(vm.HasFootnote);
+        Assert.DoesNotContain("—", vm.PurchasesText);
+        vm.SetFilterCommand.Execute(RestoreFilter.Purchases);
+        var purchased = Assert.Single(vm.Visible);
+        Assert.True(purchased.IsPurchase);
+        Assert.True(purchased.IsSelected);
+        Assert.Equal(0, vm.SelectedCatalogCount);
+    }
+
+    [Theory]
+    [InlineData(IpatoolErrorKind.SessionExpired, true)]
+    [InlineData(IpatoolErrorKind.NotSignedIn, true)]
+    [InlineData(IpatoolErrorKind.KeychainAccess, false)]
+    [InlineData(IpatoolErrorKind.Network, false)]
+    [InlineData(IpatoolErrorKind.Unknown, false)]
+    public async Task UnrelatedFailuresStillFollowTheirRecoveryPaths(IpatoolErrorKind kind, bool signIn)
+    {
+        var store = new FakeStore { Error = new IpatoolException(kind, "unavailable") };
+        var scan = new RestorableAppScanner(store, new FakeCatalog(), Perenos.Core.Catalog.RussianServiceCatalog.LoadDefault());
+        var vm = new RestoreAppsViewModel(new FakeDevices(), scan, new IconCache(), new TestDispatcher());
+        await vm.LoadAsync(Target());
+        Assert.True(vm.HasError);
+        Assert.Equal(signIn, vm.NeedsSignIn);
+        Assert.False(vm.HasFootnote);
+        Assert.Empty(vm.Visible);
+    }
+
+    [Fact]
     public async Task ExpiredSessionCanBeRetriedAfterSignIn()
     {
         var store = new FakeStore { Error = new IpatoolException(IpatoolErrorKind.SessionExpired, "expired") };
@@ -346,6 +445,46 @@ public sealed class RestoreAppsViewModelTests
     }
 
     [Fact]
+    public async Task ReopeningAPartialVersionListContinuesFromLastBuildAndResetsOnAccountChange()
+    {
+        var store = new FakeStore
+        {
+            Owned = [new OwnedApp(1, "app.one", "One", "1.0", null)],
+            Versions = ["111", "222", "333"],
+            PauseAtBuild = "222",
+        };
+        var vm = new RestoreAppsViewModel(new FakeDevices(), new RestorableAppScanner(store, new FakeCatalog()),
+            new IconCache(), new TestDispatcher());
+        await vm.LoadAsync(Target());
+        var item = Assert.Single(vm.Visible);
+        item.IsVersionsOpen = true;
+        var loading = vm.LoadVersionsCommand.ExecuteAsync(item);
+        var first = Assert.Single(item.Versions);
+        Assert.Equal("333", first.ExternalVersionId);
+        Assert.Equal(Loc.Format("Restore_VersionDetails", 2, 3), item.VersionProgress);
+        item.IsVersionsOpen = false;
+        await loading;
+
+        store.PauseAtBuild = null;
+        await vm.LoadVersionsCommand.ExecuteAsync(item);
+        Assert.Same(first, item.Versions[0]);
+        Assert.Equal(["333", "222", "111"], item.Versions.Select(info => info.ExternalVersionId));
+        Assert.Equal(1, store.ListCalls);
+        Assert.Equal(4, store.MetadataCalls);
+
+        await vm.LoadVersionsCommand.ExecuteAsync(item);
+        Assert.Equal(1, store.ListCalls);
+        Assert.Equal(4, store.MetadataCalls);
+
+        vm.ResetVersions();
+        store.Versions = ["444"];
+        await vm.LoadVersionsCommand.ExecuteAsync(item);
+        Assert.Equal(2, store.ListCalls);
+        Assert.Equal("444", Assert.Single(item.Versions).ExternalVersionId);
+        Assert.False(item.HasPinned);
+    }
+
+    [Fact]
     public async Task CancelVersionsCommandStopsALongVersionLoad()
     {
         var store = new FakeStore
@@ -358,12 +497,14 @@ public sealed class RestoreAppsViewModelTests
         await vm.LoadAsync(Target());
         var item = vm.Visible.Single();
 
+        item.IsVersionsOpen = true;
         var load = vm.LoadVersionsCommand.ExecuteAsync(item);
         Assert.True(item.IsLoadingVersions);
 
         vm.CancelVersionsCommand.Execute(null);
         await load;
 
+        Assert.False(item.IsVersionsOpen);
         Assert.False(item.IsLoadingVersions);
         Assert.True(vm.LoadVersionsCommand.CanExecute(item));
     }
@@ -395,9 +536,12 @@ public sealed class RestoreAppsViewModelTests
         public IReadOnlyList<string> Versions { get; set; } = [];
 
         public bool BlockVersions { get; set; }
+        public string? PauseAtBuild { get; set; }
+        public int ListCalls { get; private set; }
 
         public Task<IReadOnlyList<string>> GetVersionsAsync(long appId, CancellationToken cancellationToken = default)
         {
+            ListCalls++;
             if (!BlockVersions)
                 return Task.FromResult(Versions);
             var pending = new TaskCompletionSource<IReadOnlyList<string>>();
@@ -411,6 +555,12 @@ public sealed class RestoreAppsViewModelTests
         public Task<AppVersionInfo> GetVersionMetadataAsync(long appId, string externalVersionId, CancellationToken cancellationToken = default)
         {
             MetadataCalls++;
+            if (externalVersionId == PauseAtBuild)
+            {
+                var pending = new TaskCompletionSource<AppVersionInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
+                cancellationToken.Register(() => pending.TrySetCanceled(cancellationToken));
+                return pending.Task;
+            }
             return MetadataFailure is { } failure
                 ? Task.FromException<AppVersionInfo>(new IpatoolException(failure, "Metadata unavailable."))
                 : Task.FromResult(new AppVersionInfo(externalVersionId, "9.9", null, "15.0"));
@@ -427,7 +577,13 @@ public sealed class RestoreAppsViewModelTests
 
         public Task<IReadOnlyList<InstalledApp>> GetUserAppsAsync(string udid, CancellationToken cancellationToken = default) => Task.FromResult(Installed);
 
-        public Task LoadIconsAsync(string udid, IReadOnlyList<string> bundleIds, Action<string, byte[]> onIcon, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public IReadOnlyList<string> IconKeys { get; private set; } = [];
+
+        public Task LoadIconsAsync(string udid, IReadOnlyList<string> bundleIds, Action<string, byte[]> onIcon, CancellationToken cancellationToken = default)
+        {
+            IconKeys = bundleIds;
+            return Task.CompletedTask;
+        }
 
         public Task InstallAsync(string udid, string ipaPath, IProgress<InstallProgress>? progress, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 

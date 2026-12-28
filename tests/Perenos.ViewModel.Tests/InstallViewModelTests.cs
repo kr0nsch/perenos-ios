@@ -110,6 +110,30 @@ public sealed class InstallViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task FilteredRetryPreservesSuccessfulItemsAndResetsTheFilter()
+    {
+        var vm = CreateViewModel();
+        var apps = new[] { App("a"), App("b"), App("c") };
+        await vm.StartAsync(apps, Target());
+        Assert.Equal(3, vm.CompletedCount);
+        _devices.Installed.Clear();
+        vm.Items[0].Apply(new TransferUpdate(TransferStage.Canceled));
+        vm.Items[2].Apply(new TransferUpdate(TransferStage.Failed, Failure: TransferFailure.DeviceDisconnected));
+        vm.CompletedCount = 1;
+        vm.FailedCount = 1;
+        Assert.True(vm.CanFilterProblems);
+        vm.ToggleProblemsCommand.Execute(null);
+        Assert.True(vm.ProblemsOnly);
+        Assert.Equal(["a", "c"], vm.DisplayedItems.Select(i => i.App.BundleId));
+        await vm.RetryAsync();
+        Assert.Equal(["a", "c"], _devices.Installed.Order());
+        Assert.Equal(3, vm.CompletedCount);
+        Assert.False(vm.CanFilterProblems);
+        Assert.False(vm.ProblemsOnly);
+        Assert.Equal(vm.Items.Count, vm.DisplayedItems.Count);
+    }
+
+    [Fact]
     public async Task FinalCountsAreCorrectEvenWhenTheUiQueueHasNotDrained()
     {
         var queued = new ConcurrentQueue<Action>();

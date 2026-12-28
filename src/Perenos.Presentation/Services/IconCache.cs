@@ -11,6 +11,8 @@ public sealed class IconCache(string folder)
 
     public void Store(string bundleId, byte[] png)
     {
+        if (string.IsNullOrWhiteSpace(bundleId))
+            return;
         _png[bundleId] = png;
         try
         {
@@ -25,6 +27,8 @@ public sealed class IconCache(string folder)
 
     public async Task<byte[]?> GetAsync(string bundleId)
     {
+        if (string.IsNullOrWhiteSpace(bundleId))
+            return null;
         if (_png.TryGetValue(bundleId, out var cached))
             return cached;
         var png = await Task.Run(() => TryReadFile(bundleId));

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -15,6 +16,7 @@ namespace Perenos;
 public sealed partial class MainWindow : Window
 {
     private bool _closeConfirmed;
+    private bool _confirmingClose;
     private Avalonia.Threading.DispatcherTimer? _stepTimer;
     private Avalonia.Controls.Control? _stepView;
     private readonly System.Diagnostics.Stopwatch _stepClock = new();
@@ -25,11 +27,17 @@ public sealed partial class MainWindow : Window
     {
         ViewModel = new MainViewModel(services, new AvaloniaUiDispatcher())
         {
-            FolderPicker = PickFolderAsync,
+            FolderPicker = () => PickFolderAsync(this),
         };
         DataContext = ViewModel;
         InitializeComponent();
-        AddHandler(KeyDownEvent, OnAppListShortcut, RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
+        SizeChanged += (_, e) =>
+        {
+            Classes.Set("compact", e.NewSize.Height < 680 || e.NewSize.Width < 760);
+            Classes.Set("wide", e.NewSize.Width >= 1080);
+        };
+        Closed += (_, _) => EndTransition();
         // Windows draws its own caption buttons in the title bar row; macOS and Linux keep the
         // native window title bar, so the custom brand and captions stay hidden there.
         if (!OperatingSystem.IsWindows())
@@ -44,27 +52,54 @@ public sealed partial class MainWindow : Window
             {
                 MaximizeGlyph.IsVisible = WindowState != WindowState.Maximized;
                 RestoreGlyph.IsVisible = WindowState == WindowState.Maximized;
+                UpdateSizeLabel();
             }
         };
         ViewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.Step))
                 AnimateCurrentStep();
+            if (e.PropertyName == nameof(MainViewModel.ReduceMotion) && ViewModel.ReduceMotion)
+                EndTransition();
+            if (string.IsNullOrEmpty(e.PropertyName))
+                UpdateSizeLabel();
         };
         Closing += OnClosing;
     }
 
     public MainViewModel ViewModel { get; } = null!;
 
-    // The footer is outside AppsStep and can still own keyboard focus after navigation.
-    private void OnAppListShortcut(object? sender, KeyEventArgs e)
+    private void UpdateSizeLabel() => AutomationProperties.SetName(SizeButton,
+        Loc.Get(WindowState == WindowState.Maximized ? "Window_Restore" : "Window_Maximize"));
+
+    // Keep shortcuts reachable from the footer. Do not steal input from a text field or popup.
+    private void OnShortcut(object? sender, KeyEventArgs e)
     {
+        if (e.Handled || !ViewModel.CanNavigate) return;
+        var commandKey = e.KeyModifiers == KeyModifiers.Control ||
+            OperatingSystem.IsMacOS() && e.KeyModifiers == KeyModifiers.Meta;
+        if (commandKey && (e.Key == Key.OemComma || e.PhysicalKey == PhysicalKey.Comma) && !ViewModel.Account.IsBusy)
+        {
+            e.Handled = true;
+            ShowSettings(this, e);
+            return;
+        }
+        if (e.Key == Key.Left && e.KeyModifiers == KeyModifiers.Alt &&
+            ViewModel.ShowBack && !ViewModel.Account.IsBusy)
+        {
+            e.Handled = true;
+            ViewModel.BackCommand.Execute(null);
+            return;
+        }
+
         if (!ViewModel.IsAppsStep || ViewModel.ShowRestoreSignIn || ViewModel.AppList.IsLoading)
             return;
 
-        if ((e.Key == Key.F || e.PhysicalKey == PhysicalKey.F) && e.KeyModifiers == KeyModifiers.Control)
+        if (commandKey && (e.Key == Key.F || e.PhysicalKey == PhysicalKey.F))
             e.Handled = AppsStep.FocusSearch();
-        else if (e.Key == Key.F5 && e.KeyModifiers == KeyModifiers.None && ViewModel.RetryAppsCommand.CanExecute(null))
+        else if ((e.Key == Key.F5 && e.KeyModifiers == KeyModifiers.None ||
+                  commandKey && (e.Key == Key.R || e.PhysicalKey == PhysicalKey.R))
+                 && ViewModel.RetryAppsCommand.CanExecute(null))
         {
             ViewModel.RetryAppsCommand.Execute(null);
             e.Handled = true;
@@ -73,20 +108,16 @@ public sealed partial class MainWindow : Window
 
     private void AnimateCurrentStep()
     {
-        var view = new Avalonia.Controls.Control[] { StartStep, LaterStep, DeviceStep, AppsStep, InstallStep }
+        EndTransition();
+        if (ViewModel.ReduceMotion) return;
+        var view = new Control[] { StartStep, LaterStep, DeviceStep, AppsStep, InstallStep }
             .FirstOrDefault(step => step.IsVisible);
         if (view is null)
             return;
-        _stepTimer?.Stop();
-        if (_stepView is not null && !ReferenceEquals(_stepView, view))
-        {
-            _stepView.Opacity = 1;
-            _stepView.RenderTransform = null;
-        }
         _stepView = view;
         var transform = new Avalonia.Media.TranslateTransform();
         view.RenderTransform = transform;
-        view.Opacity = 0;
+        view.Opacity = 0.6;
         _stepClock.Restart();
         _stepTimer ??= new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _stepTimer.Tick -= OnStepTick;
@@ -98,14 +129,20 @@ public sealed partial class MainWindow : Window
     {
         if (_stepView is null)
             return;
-        var t = Math.Min(1, _stepClock.Elapsed.TotalMilliseconds / 280);
+        var t = Math.Min(1, _stepClock.Elapsed.TotalMilliseconds / 165);
         var eased = 1 - Math.Pow(1 - t, 3);
-        _stepView.Opacity = eased;
+        _stepView.Opacity = 0.6 + 0.4 * eased;
         if (_stepView.RenderTransform is Avalonia.Media.TranslateTransform transform)
-            transform.Y = 14 * (1 - eased);
-        if (t < 1)
-            return;
+            transform.Y = 6 * (1 - eased);
+        if (t >= 1)
+            EndTransition();
+    }
+
+    private void EndTransition()
+    {
         _stepTimer?.Stop();
+        _stepClock.Stop();
+        if (_stepView is null) return;
         _stepView.Opacity = 1;
         _stepView.RenderTransform = null;
         _stepView = null;
@@ -140,20 +177,33 @@ public sealed partial class MainWindow : Window
     {
         if (!ViewModel.CanNavigate)
             return;
-        await ViewModel.RunDialogAsync(() => new SettingsWindow(ViewModel).ShowDialog(this));
+        var settings = new SettingsWindow(ViewModel);
+        var previousPicker = ViewModel.FolderPicker;
+        ViewModel.FolderPicker = () => PickFolderAsync(settings);
+        try
+        {
+            await ViewModel.RunDialogAsync(() => settings.ShowDialog(this));
+        }
+        finally
+        {
+            ViewModel.FolderPicker = previousPicker;
+        }
         await ViewModel.Library.RefreshAsync();
     }
 
-    private async Task<string?> PickFolderAsync()
+    private static async Task<string?> PickFolderAsync(TopLevel owner)
     {
-        if (!StorageProvider.CanOpen)
-            return null;
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        if (!owner.StorageProvider.CanOpen)
+            throw new NotSupportedException();
+        var folders = await owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
             AllowMultiple = false,
             Title = Loc.Get("Settings_Folder"),
         });
-        return folders.Count == 1 ? folders[0].Path.LocalPath : null;
+        if (folders.Count == 0)
+            return null;
+        using var folder = folders[0];
+        return folder.TryGetLocalPath() ?? throw new NotSupportedException();
     }
 
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
@@ -161,8 +211,17 @@ public sealed partial class MainWindow : Window
         if (_closeConfirmed || !ViewModel.Install.IsRunning)
             return;
         e.Cancel = true;
-        if (!await MessageWindow.ConfirmAsync(this))
-            return;
+        if (_confirmingClose) return;
+        _confirmingClose = true;
+        try
+        {
+            if (!await MessageWindow.ConfirmAsync(this, ViewModel.Install.Flow == Flow.Save))
+                return;
+        }
+        finally
+        {
+            _confirmingClose = false;
+        }
         _closeConfirmed = true;
         ViewModel.Install.Cancel();
         for (var i = 0; i < 50 && ViewModel.Install.IsRunning; i++)

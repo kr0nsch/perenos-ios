@@ -5,7 +5,7 @@ namespace Perenos.Services;
 
 public static class Shell
 {
-    public static void Open(string target)
+    public static bool Open(string target)
     {
         try
         {
@@ -15,10 +15,12 @@ public static class Shell
                 Process.Start(new ProcessStartInfo("xdg-open") { ArgumentList = { target } });
             else
                 Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            return true;
         }
         catch (Exception ex)
         {
-            AppLog.Warn($"Could not open {target}.", ex);
+            AppLog.Warn($"Could not open the requested item ({ex.GetType().Name}).");
+            return false;
         }
     }
 }

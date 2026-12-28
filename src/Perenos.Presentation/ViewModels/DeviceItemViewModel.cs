@@ -30,7 +30,21 @@ public sealed partial class DeviceItemViewModel : ObservableObject
     internal CancellationTokenSource Lifetime { get; } = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InlineName))]
     public partial string Name { get; set; } = "iPhone";
+
+    /// <summary>Inline instructions need room for the rest of the sentence, even with a long device name.</summary>
+    public string InlineName
+    {
+        get
+        {
+            var name = Name.ReplaceLineEndings(" ");
+            if (name.Length <= 26)
+                return name;
+            var elements = System.Globalization.StringInfo.ParseCombiningCharacters(name);
+            return elements.Length <= 26 ? name : $"{name[..elements[18]]}…{name[elements[^7]..]}";
+        }
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Subtitle))]
@@ -45,7 +59,7 @@ public sealed partial class DeviceItemViewModel : ObservableObject
     public partial long? FreeBytes { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(IsBusy), nameof(IsReady), nameof(CanRetry), nameof(ShowStatusIcon), nameof(StatusGlyph), nameof(IsSelectable))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(IsBusy), nameof(IsReady), nameof(CanRetry), nameof(NeedsAttention), nameof(IsSelectable), nameof(IsConnecting), nameof(ShowUnselected), nameof(AccessibleStatus))]
     public partial DeviceStatus Status { get; set; }
 
     [ObservableProperty]
@@ -54,6 +68,7 @@ public sealed partial class DeviceItemViewModel : ObservableObject
 
     /// <summary>Shows the blue checkmark for the device chosen in this step.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessibleStatus), nameof(ShowUnselected))]
     public partial bool IsChosen { get; set; }
 
     [ObservableProperty]
@@ -61,7 +76,7 @@ public sealed partial class DeviceItemViewModel : ObservableObject
 
     /// <summary>In the target step, the source iPhone is listed but cannot be picked.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSelectable), nameof(RoleText), nameof(HasRole))]
+    [NotifyPropertyChangedFor(nameof(IsSelectable), nameof(RoleText), nameof(HasRole), nameof(ShowUnselected), nameof(AccessibleStatus))]
     public partial bool IsSourceDevice { get; set; }
 
     public string Subtitle
@@ -84,7 +99,7 @@ public sealed partial class DeviceItemViewModel : ObservableObject
         DeviceStatus.Connecting => Loc.Get("Device_Status_Connecting"),
         DeviceStatus.WaitingForTrust => Loc.Get("Device_Status_TapTrust"),
         DeviceStatus.Locked => Loc.Get("Device_Status_Unlock"),
-        DeviceStatus.TrustDenied => Loc.Get("Device_Status_Denied"),
+        DeviceStatus.TrustDenied => Loc.Get("Device_TrustDeniedHint"),
         DeviceStatus.Error => ErrorText ?? Loc.Get("Device_Status_Error"),
         _ => "",
     };
@@ -95,9 +110,13 @@ public sealed partial class DeviceItemViewModel : ObservableObject
 
     public bool CanRetry => Status is DeviceStatus.TrustDenied or DeviceStatus.Error;
 
-    public bool ShowStatusIcon => Status is DeviceStatus.TrustDenied or DeviceStatus.Error;
+    public bool NeedsAttention => !IsReady && !IsConnecting;
 
-    public string StatusGlyph => "";
+    public bool ShowUnselected => IsSelectable && !IsChosen;
+
+    public bool IsConnecting => Status == DeviceStatus.Connecting;
+
+    public string AccessibleStatus => IsChosen ? Loc.Get("Device_Chosen") : HasRole ? RoleText : StatusText;
 
     public bool IsSelectable => IsReady && !IsSourceDevice;
 

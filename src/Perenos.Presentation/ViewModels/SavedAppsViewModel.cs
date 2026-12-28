@@ -14,6 +14,8 @@ public sealed partial class SavedAppsViewModel(IDeviceService devices, IconCache
     private CancellationTokenSource? _loading;
     private long? _freeBytes;
     private string _folderName = "";
+    private (string Udid, string Folder)? _loadedFor;
+    private HashSet<SavedApp>? _pendingSelection;
 
     public override string LoadingText => Loc.Get("Saved_Loading");
 
@@ -37,13 +39,17 @@ public sealed partial class SavedAppsViewModel(IDeviceService devices, IconCache
 
     public async Task LoadAsync(DeviceItemViewModel target, LibraryScan library, string folder)
     {
-        _loading?.Cancel();
+        ShowLoading();
         _loading = new CancellationTokenSource();
         var token = _loading.Token;
 
-        IsLoading = true;
-        Error = null;
-        Clear();
+        if (_loadedFor != (target.Udid, folder))
+        {
+            _loadedFor = null;
+            _pendingSelection = null;
+            ResetMarkedFilter();
+            SearchText = "";
+        }
         _freeBytes = target.FreeBytes;
         _folderName = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar)) is { Length: > 0 } name ? name : folder;
         try
@@ -61,6 +67,13 @@ public sealed partial class SavedAppsViewModel(IDeviceService devices, IconCache
 
             token.ThrowIfCancellationRequested();
             var items = Build(library, target.OsVersion, installed);
+            if (_pendingSelection is { } selected)
+            {
+                foreach (var item in items)
+                    item.IsSelected = item.IsSelectable && item.Saved is { } file && selected.Contains(SelectionKey(file));
+            }
+            _loadedFor = (target.Udid, folder);
+            _pendingSelection = null;
             SetItems(items);
             UpdateFootnote(library, items);
             OnPropertyChanged(nameof(HasCompatible));
@@ -81,18 +94,29 @@ public sealed partial class SavedAppsViewModel(IDeviceService devices, IconCache
     public void ShowLoading()
     {
         _loading?.Cancel();
+        // Both the folder scan and the device read can enter this method. An empty set
+        // is intentional and must not be replaced by the initial automatic selection.
+        if (_loadedFor is not null)
+            _pendingSelection ??= SelectedApps.Select(SelectionKey).ToHashSet();
+        IsLoading = true;
         Error = null;
         Clear();
-        IsLoading = true;
     }
 
     public void Reset()
     {
         _loading?.Cancel();
+        _loadedFor = null;
+        _pendingSelection = null;
         IsLoading = false;
         Error = null;
         Clear();
+        ResetMarkedFilter();
+        SearchText = "";
     }
+
+    // Only the display name depends on the UI language. Keep file, build and purchaser identity.
+    private static SavedApp SelectionKey(SavedApp app) => app with { Name = "" };
 
     private static List<AppItemViewModel> Build(LibraryScan library, string osVersion, IReadOnlyList<InstalledApp>? installed)
     {

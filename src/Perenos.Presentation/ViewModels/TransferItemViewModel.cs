@@ -13,7 +13,7 @@ public sealed partial class TransferItemViewModel(InstalledApp app, byte[]? icon
 
     public string Name => App.Name;
 
-    public string Initial => string.IsNullOrEmpty(App.Name) ? "?" : App.Name[..1].ToUpperInvariant();
+    public string Initial => string.IsNullOrEmpty(App.Name) ? "?" : System.Globalization.StringInfo.GetNextTextElement(App.Name).ToUpperInvariant();
 
     public byte[]? Icon { get; } = icon;
 
@@ -26,6 +26,7 @@ public sealed partial class TransferItemViewModel(InstalledApp app, byte[]? icon
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText), nameof(ShowProgress), nameof(IsIndeterminate), nameof(IsCompleted), nameof(IsFailed), nameof(IsActive), nameof(IsWaiting))]
+    [NotifyPropertyChangedFor(nameof(IsCanceled), nameof(CanRetry), nameof(NextStep))]
     public partial TransferStage Stage { get; set; }
 
     [ObservableProperty]
@@ -37,7 +38,7 @@ public sealed partial class TransferItemViewModel(InstalledApp app, byte[]? icon
     public partial long BytesReceived { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(NextStep))]
     public partial TransferFailure Failure { get; set; }
 
     [ObservableProperty]
@@ -49,7 +50,11 @@ public sealed partial class TransferItemViewModel(InstalledApp app, byte[]? icon
 
     public bool IsFailed => Stage is TransferStage.Failed;
 
-    public bool IsWaiting => Stage is TransferStage.Waiting or TransferStage.ReadyToInstall or TransferStage.Canceled;
+    public bool IsCanceled => Stage == TransferStage.Canceled;
+
+    public bool CanRetry => IsFailed || IsCanceled;
+
+    public bool IsWaiting => Stage is TransferStage.Waiting or TransferStage.ReadyToInstall;
 
     public bool IsActive => Stage is TransferStage.Downloading or TransferStage.Preparing or TransferStage.Uploading or TransferStage.Installing;
 
@@ -88,13 +93,31 @@ public sealed partial class TransferItemViewModel(InstalledApp app, byte[]? icon
         TransferStage.Downloading => Loc.Get("Transfer_Downloading"),
         TransferStage.Preparing => Loc.Get("Transfer_Preparing"),
         TransferStage.ReadyToInstall => Loc.Get(Flow == Flow.InstallSaved ? "Transfer_Waiting" : "Transfer_ReadyToInstall"),
-        TransferStage.Uploading => Loc.Format("Transfer_Uploading", Math.Round((Fraction ?? 0) * 100)),
+        TransferStage.Uploading when Fraction is { } progress => Loc.Format("Transfer_Uploading", Math.Round(progress * 100)),
+        TransferStage.Uploading => Loc.Get("Transfer_Copying"),
         TransferStage.Installing => Loc.Get("Transfer_Installing"),
         TransferStage.Completed => Loc.Get(Flow == Flow.Save ? "Transfer_Saved" : "Transfer_Completed"),
-        TransferStage.Canceled => Loc.Get("Transfer_NotStarted"),
+        TransferStage.Canceled => Loc.Get("Transfer_Canceled"),
         TransferStage.Failed => FailureText(Failure),
         _ => "",
     };
+
+    /// <summary>Show a localized next step, never a raw store response, account or file path.</summary>
+    public string NextStep => !IsFailed ? "" : Loc.Get(Failure switch
+    {
+        TransferFailure.NotSignedIn => "Advice_SignIn",
+        TransferFailure.AccountMismatch or TransferFailure.NotPurchased or TransferFailure.PaidApp => "Advice_Account",
+        TransferFailure.NotAvailable => "Advice_Unavailable",
+        TransferFailure.Network => "Advice_Network",
+        TransferFailure.OsTooOld => "Advice_Os",
+        TransferFailure.NotEnoughSpace => "Advice_Space",
+        TransferFailure.DeviceDisconnected => "Advice_Connect",
+        TransferFailure.NotTrusted => "Advice_Trust",
+        TransferFailure.DeviceLocked => "Advice_Unlock",
+        TransferFailure.FileMissing or TransferFailure.FileDamaged => "Advice_Library",
+        TransferFailure.InstallFailed => "Advice_Install",
+        _ => "Advice_Diagnostic",
+    });
 
     public static string FailureText(TransferFailure failure) => failure switch
     {

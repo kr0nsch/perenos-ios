@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Perenos.Core;
@@ -20,37 +21,80 @@ public sealed partial class RestoreAppsViewModel(
 {
     private CancellationTokenSource? _loading;
     private CancellationTokenSource? _versions;
+    private sealed record VersionList(AppItemViewModel Item, string[] Ids, long LoadedAt);
+    private VersionList? _recentVersions;
 
     public string? LoadedFromUdid { get; private set; }
 
     public bool NeedsSignIn { get; private set; }
 
     private bool _storefrontCheckFailed;
+    private bool _historyUnavailable;
+    private bool MissingPurchases => _historyUnavailable && ShowPurchases;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowAll), nameof(ShowPurchases), nameof(ShowCatalog), nameof(ShowSelected))]
     public partial RestoreFilter Filter { get; set; }
+
+    protected override bool PrioritizePurchases => ShowAll || ShowSelected;
 
     public bool ShowAll => Filter == RestoreFilter.All;
     public bool ShowPurchases => Filter == RestoreFilter.Purchases;
     public bool ShowCatalog => Filter == RestoreFilter.Catalog;
     public bool ShowSelected => Filter == RestoreFilter.Selected;
 
-    public string AllText => Loc.Format("Restore_FilterAll", TotalCount);
-    public string PurchasesText => Loc.Format("Restore_FilterPurchases", All.Count(a => a.Restore?.InPurchaseHistory == true));
-    public string CatalogText => Loc.Format("Restore_FilterCatalog", All.Count(a => a.Restore?.InPurchaseHistory == false));
+    private int _matches, _purchases;
+
+    public string AllText => Loc.Format("Restore_FilterAll", _matches);
+    public string PurchasesText => Loc.Format("Restore_FilterPurchases", _historyUnavailable ? "—" : _purchases);
+    public string CatalogText => Loc.Format("Restore_FilterCatalog", _matches - _purchases);
+
+    protected override void UpdateSearchCounts(IReadOnlyList<AppItemViewModel> matches)
+    {
+        _matches = matches.Count;
+        _purchases = matches.Count(a => a.Restore?.InPurchaseHistory == true);
+        OnPropertyChanged(nameof(AllText));
+        OnPropertyChanged(nameof(PurchasesText));
+        OnPropertyChanged(nameof(CatalogText));
+    }
+
+    private bool Elsewhere => HasQuery && !ShowAll && _matches > 0;
+
+    public override string EmptyHeading => MissingPurchases ? Loc.Get("Restore_PurchasesUnavailable")
+        : !HasQuery ? Loc.Get(ShowSelected ? "Search_NoneMarked" : "Search_EmptySection")
+        : !Elsewhere ? Loc.Get("Apps_NoMatches")
+        : Loc.Get(ShowPurchases ? "Search_NotPurchased" : ShowCatalog ? "Search_NotCatalog" : "Search_NotHere");
+
+    public override string EmptyHint => MissingPurchases ? Loc.Get("Restore_HistoryRetry")
+        : Elsewhere ? Loc.Format(ShowPurchases ? "Search_InCatalog" : ShowCatalog ? "Search_InPurchases" : "Search_Elsewhere", _matches)
+        : !HasQuery ? Loc.Get(ShowSelected ? "Search_MarkHint" : "Search_ChangeSection")
+        : base.EmptyHint;
+
+    public override string EmptyAction => MissingPurchases ? Loc.Get("Search_ToCatalog")
+        : Elsewhere ? Loc.Get(ShowPurchases ? "Search_ToCatalog" : ShowCatalog ? "Search_ToPurchases" : "Search_ShowMatches")
+        : HasQuery ? base.EmptyAction : Loc.Get("Restore_ClearFilters");
+
+    protected override void RecoverSearch()
+    {
+        if (MissingPurchases || Elsewhere)
+            Filter = ShowPurchases ? RestoreFilter.Catalog : ShowCatalog ? RestoreFilter.Purchases : RestoreFilter.All;
+        else if (!HasQuery) Filter = RestoreFilter.All;
+        else base.RecoverSearch();
+    }
+
     public string SelectedText => Loc.Format("Restore_FilterSelected", SelectedCount);
     public int SelectedCatalogCount => All.Count(a => a.IsSelected && a.Restore?.InPurchaseHistory == false);
 
     [RelayCommand]
-    private void SetFilter(RestoreFilter value)
-    {
-        if (value == RestoreFilter.Selected)
-            SearchText = "";
-        Filter = value;
-    }
+    private void SetFilter(RestoreFilter value) => Filter = value;
 
-    partial void OnFilterChanged(RestoreFilter value) => ApplyFilter();
+    partial void OnFilterChanged(RestoreFilter oldValue, RestoreFilter newValue)
+    {
+        if (oldValue == RestoreFilter.Selected || newValue == RestoreFilter.Selected)
+            ApplySelectionFilter(newValue == RestoreFilter.Selected);
+        else
+            ApplyFilter();
+    }
 
     protected override bool InFilter(AppItemViewModel item) => Filter switch
     {
@@ -68,13 +112,21 @@ public sealed partial class RestoreAppsViewModel(
             ApplyFilter();
     }
 
+    private string StatusNote => _historyUnavailable ? Loc.Get("Restore_HistoryCatalogOnly")
+        : _storefrontCheckFailed ? Loc.Get("Restore_PartialResults") : "";
+
     public override void RefreshLocalization()
     {
-        Footnote = _storefrontCheckFailed ? Loc.Get("Restore_PartialResults") : "";
+        Footnote = StatusNote;
         base.RefreshLocalization();
     }
 
-    public override string LoadingText => Loc.Get("Restore_Loading");
+    private int? _historyCount;
+    private bool _readingDevice;
+
+    public override string LoadingText => _readingDevice ? Loc.Get("Ux_ReadingDevice")
+        : _historyCount is int count ? Loc.Format("Ux_Storefront", count)
+        : Loc.Get("Ux_ReadingHistory");
 
     public override string EmptyText => Loc.Get("Restore_Empty");
 
@@ -86,11 +138,16 @@ public sealed partial class RestoreAppsViewModel(
             return;
 
         _loading?.Cancel();
-        _versions?.Cancel();
+        ResetVersions();
         var loading = new CancellationTokenSource();
         _loading = loading;
         var token = loading.Token;
         NeedsSignIn = false;
+        _readingDevice = true;
+        _historyUnavailable = false;
+        _storefrontCheckFailed = false;
+        _historyCount = null;
+        OnPropertyChanged(nameof(LoadingText));
         IsLoading = true;
         Error = null;
         ClearForReload(LoadedFromUdid, target.Udid);
@@ -98,13 +155,23 @@ public sealed partial class RestoreAppsViewModel(
         try
         {
             var installed = await devices.GetUserAppsAsync(target.Udid, token);
-            var scan = await scanner.ScanWithStatusAsync(installed, cancellationToken: token);
+            token.ThrowIfCancellationRequested();
+            _readingDevice = false;
+            OnPropertyChanged(nameof(LoadingText));
+            var scan = await scanner.ScanWithStatusAsync(installed, cancellationToken: token, historyLoaded: count =>
+                dispatcher.TryEnqueue(() =>
+                {
+                    if (!ReferenceEquals(_loading, loading) || token.IsCancellationRequested || !IsLoading) return;
+                    _historyCount = count;
+                    OnPropertyChanged(nameof(LoadingText));
+                }));
             token.ThrowIfCancellationRequested();
             if (!ReferenceEquals(_loading, loading))
                 return;
 
             _storefrontCheckFailed = scan.StorefrontCheckFailed;
-            Footnote = _storefrontCheckFailed ? Loc.Get("Restore_PartialResults") : "";
+            _historyUnavailable = scan.HistoryUnavailable;
+            Footnote = StatusNote;
             var unavailable = scan.Apps.Where(app => app.IsUnavailableInRussia).ToList();
             var items = unavailable.Select(app =>
             {
@@ -118,13 +185,10 @@ public sealed partial class RestoreAppsViewModel(
                 item.RefreshLocalization();
                 return item;
             }).ToList();
-            SetItems(items);
-            OnPropertyChanged(nameof(AllText));
-            OnPropertyChanged(nameof(PurchasesText));
-            OnPropertyChanged(nameof(CatalogText));
+            SetItems(items, scan.Apps.Select(app => app.CatalogEntry).OfType<Perenos.Core.Catalog.RussianServiceApp>());
             OnPropertyChanged(nameof(SelectedText));
             LoadedFromUdid = target.Udid;
-            _ = LoadIconsAsync(target.Udid, unavailable.Where(app => app.Installed is not null).Select(app => app.Owned.BundleId).ToList(), token);
+            _ = LoadIconsAsync(target.Udid, items, token);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -170,18 +234,26 @@ public sealed partial class RestoreAppsViewModel(
     public void Reset()
     {
         _loading?.Cancel();
-        _versions?.Cancel();
+        ResetVersions();
         _storefrontCheckFailed = false;
+        _historyUnavailable = false;
         LoadedFromUdid = null;
         NeedsSignIn = false;
         IsLoading = false;
         Error = null;
         Clear();
+        ResetMarkedFilter();
         Filter = RestoreFilter.All;
         SearchText = "";
     }
 
-    /// <summary>Fills the version picker for one row: every build with its display version, date and minimum iOS.</summary>
+    internal void ResetVersions()
+    {
+        _versions?.Cancel();
+        _recentVersions = null;
+    }
+
+    /// <summary>Read the latest builds first and resume an interrupted picker on the same row.</summary>
     [RelayCommand]
     private async Task LoadVersionsAsync(AppItemViewModel item)
     {
@@ -190,8 +262,16 @@ public sealed partial class RestoreAppsViewModel(
         var versions = new CancellationTokenSource();
         _versions = versions;
         var token = versions.Token;
+        // Each metadata lookup is a separate Apple request. Keep just the last row in memory.
+        var previous = _recentVersions;
+        if (previous?.Item != item || item.HasVersionMessage
+            || Stopwatch.GetElapsedTime(previous.LoadedAt) >= TimeSpan.FromMinutes(5))
+        {
+            _recentVersions = previous = null;
+            item.Versions.Clear();
+        }
         item.VersionMessage = null;
-        item.Versions.Clear();
+        item.VersionProgress = Loc.Get("Restore_VersionsLoading");
         item.IsLoadingVersions = true;
         void OnItemChanged(object? sender, PropertyChangedEventArgs e)
         {
@@ -202,13 +282,21 @@ public sealed partial class RestoreAppsViewModel(
         try
         {
             var appId = item.App.AppStoreId!.Value;
-            var ids = await scanner.GetVersionsAsync(appId, token);
-            token.ThrowIfCancellationRequested();
-            if (ids.Count == 0)
-                item.VersionMessage = Loc.Get("Restore_VersionsEmpty");
-            // Newest first in the picker; cap the list so the flyout stays usable.
-            foreach (var id in ids.Reverse().Take(30))
+            if (previous is null)
             {
+                var ids = await scanner.GetVersionsAsync(appId, token);
+                token.ThrowIfCancellationRequested();
+                if (ids.Count == 0)
+                {
+                    item.VersionMessage = Loc.Get("Restore_VersionsEmpty");
+                    return;
+                }
+                var newest = ids.Reverse().Distinct(StringComparer.Ordinal).Take(30).ToArray();
+                _recentVersions = previous = new VersionList(item, newest, Stopwatch.GetTimestamp());
+            }
+            foreach (var id in previous.Ids.Skip(item.Versions.Count))
+            {
+                item.VersionProgress = Loc.Format("Restore_VersionDetails", item.Versions.Count + 1, previous.Ids.Length);
                 AppVersionInfo info;
                 try
                 {
@@ -240,6 +328,8 @@ public sealed partial class RestoreAppsViewModel(
         finally
         {
             item.PropertyChanged -= OnItemChanged;
+            if (token.IsCancellationRequested)
+                item.IsVersionsOpen = false;
             if (ReferenceEquals(_versions, versions))
                 _versions = null;
             versions.Dispose();
@@ -251,29 +341,35 @@ public sealed partial class RestoreAppsViewModel(
     [RelayCommand]
     private void CancelVersions() => _versions?.Cancel();
 
-    private async Task LoadIconsAsync(string udid, IReadOnlyList<string> installedIds, CancellationToken token)
+    private async Task LoadIconsAsync(string udid, IReadOnlyList<AppItemViewModel> items, CancellationToken token)
     {
+        // The catalog often knows only the App Store ID. SpringBoard needs the real bundle
+        // identifier from the iPhone, and an empty key must never be shared between rows.
+        var installed = items.Where(item => item.Restore?.Installed is not null && !string.IsNullOrWhiteSpace(item.App.BundleId))
+            .ToLookup(item => item.App.BundleId, StringComparer.Ordinal);
         try
         {
-            await devices.LoadIconsAsync(udid, installedIds, (bundleId, png) =>
+            if (installed.Count > 0)
             {
-                if (token.IsCancellationRequested)
-                    return;
-                icons.Store(bundleId, png);
-                dispatcher.TryEnqueue(async () =>
+                await devices.LoadIconsAsync(udid, installed.Select(group => group.Key).ToList(), (bundleId, png) =>
                 {
-                    if (token.IsCancellationRequested)
+                    if (token.IsCancellationRequested || !installed.Contains(bundleId))
                         return;
-                    var item = All.FirstOrDefault(app => app.App.BundleId == bundleId);
-                    if (item is not null)
-                        item.Icon = await icons.GetAsync(bundleId);
-                });
-            }, token);
-            foreach (var item in All)
+                    icons.Store(bundleId, png);
+                    dispatcher.TryEnqueue(() =>
+                    {
+                        if (token.IsCancellationRequested)
+                            return;
+                        foreach (var item in installed[bundleId])
+                            item.Icon = png;
+                    });
+                }, token);
+            }
+            foreach (var item in items)
             {
                 if (token.IsCancellationRequested)
                     return;
-                if (!item.HasIcon)
+                if (!item.HasIcon && !string.IsNullOrWhiteSpace(item.App.BundleId))
                     item.Icon = await icons.GetAsync(item.App.BundleId);
             }
         }

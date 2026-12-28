@@ -7,6 +7,32 @@ namespace Perenos.ViewModel.Tests;
 
 public class AccountViewModelTests
 {
+    [Theory]
+    [InlineData("012345", "012345", false)]
+    [InlineData(" 012\u00a0345 ", "012345", false)]
+    [InlineData("012-345", "012345", false)]
+    [InlineData("01234", null, false)]
+    [InlineData("0123456", null, true)]
+    [InlineData("1a23b4", null, true)]
+    [InlineData("０１２３４５", null, true)]
+    public async Task CodeSubmissionAcceptsOnlySixAsciiDigits(string input, string? expected, bool error)
+    {
+        var store = new FakeStore { Account = null };
+        var account = new AccountViewModel(store)
+        {
+            State = AccountState.SignedOut,
+            InputEmail = "test@example.com",
+            InputPassword = "test",
+            IsCodeRequired = true,
+            InputCode = input,
+        };
+        Assert.Equal(error, account.HasCodeFormatError);
+        Assert.Equal(expected is not null, account.SignInCommand.CanExecute(null));
+        await account.SignInCommand.ExecuteAsync(null);
+        Assert.Equal(expected is null ? 0 : 1, store.LoginCalls);
+        Assert.Equal(expected, store.Code);
+    }
+
     [Fact]
     public async Task ClosingTheFormClearsCredentialsAndIgnoresALateCodeChallenge()
     {
@@ -277,6 +303,8 @@ public class AccountViewModelTests
 
         public int LoginCalls { get; private set; }
 
+        public string? Code { get; private set; }
+
         public Task<IpatoolAccount?> GetAccountAsync(CancellationToken cancellationToken = default) => Task.FromResult(Account);
 
         public Task<IReadOnlyList<OwnedApp>> GetOwnedAppsAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
@@ -284,6 +312,7 @@ public class AccountViewModelTests
         public async Task<LoginResult> LoginAsync(string email, string password, string? authCode, CancellationToken cancellationToken = default)
         {
             LoginCalls++;
+            Code = authCode;
             var result = LoginBehavior is null
                 ? new LoginResult(LoginStatus.SignedIn, new IpatoolAccount(email, "Owner"))
                 : await LoginBehavior();

@@ -1,104 +1,145 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ac="using:Avalonia.Data.Converters"
              xmlns:vm="using:Perenos.ViewModels"
              xmlns:s="using:Perenos.Services"
              xmlns:c="using:Perenos.Converters"
              x:Class="Perenos.Views.DeviceStepView" x:DataType="vm:MainViewModel">
   <UserControl.Resources>
-    <c:InverseBoolConverter x:Key="Not"/>
     <c:EnumEqualsConverter x:Key="ToneIs"/>
   </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.device">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="MinHeight" Value="70"/>
+      <Setter Property="Padding" Value="12,10"/>
+    </Style>
+    <Style Selector="Button.device:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.device.chosen /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+    </Style>
+    <Style Selector="Button.device.chosen:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SelectionBrush}"/>
+    </Style>
+    <Style Selector="Button.device TextBlock.caption">
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    </Style>
+    <Style Selector="Button.device TextBlock.title">
+      <Setter Property="FontSize" Value="{StaticResource ActionText}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    </Style>
+    <Style Selector="Border.device-tile.target">
+      <Setter Property="Background" Value="{DynamicResource HeroTealBrush}"/>
+    </Style>
+    <Style Selector="Border.device-tile.source">
+      <Setter Property="Background" Value="{DynamicResource TertiaryTextBrush}"/>
+    </Style>
+  </UserControl.Styles>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel MaxWidth="640" Margin="24,24,24,32" HorizontalAlignment="Center" VerticalAlignment="Center">
-      <Grid Width="112" Height="112" HorizontalAlignment="Center" Margin="0,0,0,10">
-        <Border Classes="hero-tile blue" IsVisible="{Binding DeviceStepTone, Converter={StaticResource ToneIs}, ConverterParameter=Blue}">
-          <PathIcon Width="34" Height="34" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Data="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm1 3v14h8V5H8Z"/>
-        </Border>
-        <Border Classes="hero-tile teal" IsVisible="{Binding DeviceStepTone, Converter={StaticResource ToneIs}, ConverterParameter=Teal}">
-          <PathIcon Width="34" Height="34" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Data="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm1 3v14h8V5H8Z"/>
-        </Border>
-        <Border Classes="hero-tile indigo" IsVisible="{Binding DeviceStepTone, Converter={StaticResource ToneIs}, ConverterParameter=Indigo}">
-          <PathIcon Width="34" Height="34" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Data="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm1 3v14h8V5H8Z"/>
+    <StackPanel Classes="task">
+      <Grid Margin="0,8,0,18" HorizontalAlignment="Center">
+        <Grid x:Name="Discovery" Width="128" Height="128" IsHitTestVisible="False"
+              IsVisible="{Binding ShowDiscoveryPulse}">
+          <Ellipse x:Name="PulseA" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Opacity="0" RenderTransformOrigin="50%,50%">
+            <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
+          </Ellipse>
+          <Ellipse x:Name="PulseB" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Opacity="0" RenderTransformOrigin="50%,50%">
+            <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
+          </Ellipse>
+        </Grid>
+        <Border Classes="hero-tile blue"
+                Classes.teal="{Binding DeviceStepTone, Converter={StaticResource ToneIs}, ConverterParameter=Teal}"
+                Classes.indigo="{Binding DeviceStepTone, Converter={StaticResource ToneIs}, ConverterParameter=Indigo}">
+          <PathIcon Data="{StaticResource IconPhone}" Classes="on-accent" Width="32" Height="32"/>
         </Border>
       </Grid>
-      <TextBlock Text="{Binding DeviceStepTitle}" Classes="h1" TextAlignment="Center" HorizontalAlignment="Center"/>
-      <TextBlock Text="{Binding DeviceStepSubtitle}" Classes="body muted" TextAlignment="Center" HorizontalAlignment="Center" MaxWidth="560" Margin="0,8,0,0"/>
 
-      <Border Classes="card" Margin="0,28,0,0" Padding="16,14" IsVisible="{Binding Devices.IsServiceMissing}">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-          <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource WarningBrush}" VerticalAlignment="Center">
-            <PathIcon Width="17" Height="17" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"
-                      Data="M12 2 1 21h22L12 2Zm-1 7h2v6h-2V9Zm0 8h2v2h-2v-2Z"/>
-          </Border>
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-            <TextBlock Text="{Binding ServiceTitle}" Classes="title"/>
+      <TextBlock Text="{Binding DeviceStepTitle}" Classes="h1 center"/>
+      <TextBlock Text="{Binding DeviceStepSubtitle}" IsVisible="{Binding Devices.IsServiceAvailable}"
+                 Classes="body muted center" MaxWidth="530" Margin="0,8,0,0"/>
+
+      <Border Classes="notice warning" Margin="0,20,0,0" Padding="16,14" IsVisible="{Binding Devices.IsServiceMissing}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <PathIcon Data="{StaticResource IconAlert}" Width="19" Height="19" VerticalAlignment="Top" Margin="0,2,0,0"/>
+          <StackPanel Grid.Column="1" Spacing="6">
+            <TextBlock Text="{Binding ServiceTitle}" Classes="body" FontWeight="SemiBold"/>
             <TextBlock Text="{Binding ServiceBody}" Classes="caption"/>
+            <Button Content="{s:Text Service_Get}" Margin="0,6,0,0" HorizontalAlignment="Left"
+                    IsVisible="{Binding ShowGetAppleDevices}" Click="GetAppleDevices"/>
           </StackPanel>
-          <Button Grid.Column="2" Content="{s:Text Service_Get}" VerticalAlignment="Center" IsVisible="{Binding ShowGetAppleDevices}" Click="GetAppleDevices"/>
         </Grid>
       </Border>
 
-      <Border Classes="card" Margin="0,28,0,0" Padding="0,4">
-        <Grid>
-          <ItemsControl ItemsSource="{Binding Devices.Devices}" IsVisible="{Binding Devices.HasDevices}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate DataType="vm:DeviceItemViewModel">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" MinHeight="68" Margin="0,2">
-                  <Button Grid.ColumnSpan="2" Classes="quiet" HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch" Padding="12,10"
-                          Command="{Binding $parent[ItemsControl].DataContext.ChooseDeviceCommand}" CommandParameter="{Binding}" IsEnabled="{Binding IsSelectable}" AutomationProperties.Name="{Binding Name}">
+      <StackPanel IsVisible="{Binding WaitingForDevice}" Margin="0,24,0,0" HorizontalAlignment="Center"
+                  Orientation="Horizontal" Spacing="10">
+        <ProgressBar Width="48" Height="4" IsIndeterminate="True" VerticalAlignment="Center"
+                     AutomationProperties.Name="{s:Text Devices_Searching}"/>
+        <TextBlock Text="{s:Text Devices_Searching}" Classes="caption" AutomationProperties.LiveSetting="Polite"/>
+      </StackPanel>
+      <Border Classes="card inset" Margin="0,22,0,0" IsVisible="{Binding ShowDeviceList}">
+        <ItemsControl ItemsSource="{Binding Devices.Devices}" IsVisible="{Binding Devices.HasDevices}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:DeviceItemViewModel">
+              <StackPanel>
+                <Border Classes="separator" Margin="66,2,12,2" IsVisible="{Binding ShowSeparator}"/>
+                <Grid ColumnDefinitions="*,Auto">
+                  <Button Classes="device" Classes.chosen="{Binding IsChosen}"
+                          Command="{Binding $parent[ItemsControl].DataContext.ChooseDeviceCommand}"
+                          CommandParameter="{Binding}" IsEnabled="{Binding IsSelectable}"
+                          AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding AccessibleStatus}">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-                      <Border Classes="device-tile">
-                        <PathIcon Width="19" Height="19" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Data="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm1 3v14h8V5H8Z"/>
+                      <Border Classes="device-tile" Classes.source="{Binding IsSourceDevice}"
+                              Classes.target="{Binding $parent[ItemsControl].DataContext.IsTargetStep}">
+                        <PathIcon Width="19" Height="19" Foreground="{DynamicResource OnAccentBrush}" Data="{StaticResource IconPhone}"/>
                       </Border>
                       <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                        <WrapPanel ItemSpacing="8" LineSpacing="4">
-                          <TextBlock Text="{Binding Name}" Classes="title"/>
-                          <Border Classes="soft" Padding="7,1" IsVisible="{Binding HasRole}">
-                            <TextBlock Text="{Binding RoleText}" Classes="caption" FontSize="11"/>
-                          </Border>
-                        </WrapPanel>
-                        <TextBlock Text="{Binding Subtitle}" Classes="caption" ToolTip.Tip="{s:Text Device_FreeSpaceHint}"/>
-                        <TextBlock Text="{Binding StatusText}" Classes="caption" Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding ShowStatusIcon}"/>
+                        <TextBlock Text="{Binding Name}" Classes="title" ToolTip.Tip="{Binding Name}"/>
+                        <TextBlock Text="{Binding Subtitle}" Classes="caption" IsVisible="{Binding Subtitle, Converter={x:Static ac:StringConverters.IsNotNullOrEmpty}}"
+                                   ToolTip.Tip="{s:Text Device_FreeSpaceHint}"/>
+                        <TextBlock Text="{Binding StatusText}" Classes="caption" IsVisible="{Binding IsConnecting}"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <Border Classes="notice warning" IsVisible="{Binding NeedsAttention}" Padding="8,4" Margin="0,3,0,0" HorizontalAlignment="Left">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+                            <PathIcon Width="13" Height="13" Data="{StaticResource IconAlert}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="caption" AutomationProperties.LiveSetting="Polite"/>
+                          </Grid>
+                        </Border>
                       </StackPanel>
-                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <ProgressBar Width="36" Height="4" IsIndeterminate="True" IsVisible="{Binding IsBusy}"/>
-                        <PathIcon Width="16" Height="16" Data="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" Foreground="{DynamicResource AccentTextBrush}" IsVisible="{Binding IsChosen}"/>
-                      </StackPanel>
+                      <Grid Grid.Column="2" VerticalAlignment="Center">
+                        <ProgressBar Width="36" Height="4" IsIndeterminate="True" IsVisible="{Binding IsConnecting}"/>
+                        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsChosen}">
+                          <PathIcon Data="{StaticResource IconCheck}" Width="16" Height="13" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
+                          <TextBlock Text="{s:Text Device_Chosen}" Foreground="{DynamicResource AccentTextBrush}"/>
+                        </StackPanel>
+                        <Border Classes="soft" Padding="9,4" IsVisible="{Binding HasRole}">
+                          <TextBlock Text="{Binding RoleText}" Classes="note"/>
+                        </Border>
+                        <Ellipse Width="18" Height="18" StrokeThickness="1.5" Stroke="{DynamicResource TertiaryTextBrush}" IsVisible="{Binding ShowUnselected}"/>
+                      </Grid>
                     </Grid>
                   </Button>
-                  <Button Grid.Column="2" Content="{s:Text Device_Retry}" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}" VerticalAlignment="Center" Margin="8"/>
+                  <Button Grid.Column="1" Content="{s:Text Device_Retry}" Command="{Binding RetryCommand}"
+                          IsVisible="{Binding CanRetry}" VerticalAlignment="Center" Margin="6"/>
                 </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <StackPanel IsVisible="{Binding Devices.IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24,22,24,26" Spacing="10">
-            <!-- Radar pulse around a phone while waiting for the first iPhone. -->
-            <Grid Width="96" Height="96" HorizontalAlignment="Center">
-              <Ellipse x:Name="PulseA" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" Opacity="0" RenderTransformOrigin="50%,50%">
-                <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
-              </Ellipse>
-              <Ellipse x:Name="PulseB" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" Opacity="0" RenderTransformOrigin="50%,50%">
-                <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
-              </Ellipse>
-              <Border Classes="device-tile" Width="40" Height="40" CornerRadius="11" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <PathIcon Width="20" Height="20" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"
-                          Data="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm1 3v14h8V5H8Z"/>
-              </Border>
-            </Grid>
-            <TextBlock Text="{s:Text Devices_Searching}" Classes="body muted" HorizontalAlignment="Center"/>
-          </StackPanel>
-        </Grid>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </Border>
 
-      <Button Classes="link" Margin="0,14,0,0" HorizontalAlignment="Center">
-        <TextBlock Text="{s:Text Devices_Help}"/>
+      <Button Classes="link" x:Name="DeviceHelp" AutomationProperties.Name="{s:Text Devices_Help}" Margin="0,14,0,0" HorizontalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <PathIcon Classes="accent" Data="{StaticResource IconQuestion}" Width="15" Height="15" VerticalAlignment="Center"/>
+          <TextBlock Text="{s:Text Devices_Help}"/>
+        </StackPanel>
         <Button.Flyout>
           <Flyout Placement="BottomEdgeAlignedLeft">
-            <StackPanel Width="380" Spacing="12">
+            <StackPanel Width="360" Spacing="10" Margin="4">
               <TextBlock Text="{s:Text Help_Title}" Classes="title"/>
               <TextBlock Text="{s:Text Help_Cable}" Classes="caption"/>
               <TextBlock Text="{s:Text Help_Unlock}" Classes="caption"/>

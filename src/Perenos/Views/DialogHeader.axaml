@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:Perenos.Services"
+             xmlns:views="using:Perenos.Views"
+             x:Class="Perenos.Views.DialogHeader" x:Name="Header" x:DataType="views:DialogHeader"
+             Height="44" IsVisible="{OnPlatform Windows=True, Default=False}">
+  <Grid ColumnDefinitions="*,Auto" Background="Transparent" PointerPressed="DragTitleBar">
+    <TextBlock Text="{Binding Caption, ElementName=Header}" FontSize="{StaticResource SmallText}"
+               FontWeight="SemiBold" Margin="14,0" VerticalAlignment="Center"/>
+    <Button Grid.Column="1" Classes="caption caption-close" Click="CloseWindow" AutomationProperties.Name="{s:Text Window_Close}">
+      <PathIcon Width="12" Height="12" Data="{StaticResource IconClose}"/>
+    </Button>
+  </Grid>
+</UserControl>

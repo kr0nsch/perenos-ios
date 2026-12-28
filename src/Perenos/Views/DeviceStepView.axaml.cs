@@ -2,7 +2,6 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Perenos.Services;
@@ -13,25 +12,33 @@ public sealed partial class DeviceStepView : UserControl
 {
     private readonly DispatcherTimer _pulse = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private readonly Stopwatch _clock = new();
-    private Ellipse? _pulseA;
-    private Ellipse? _pulseB;
+    private bool _attached;
 
     public DeviceStepView()
     {
-        AvaloniaXamlLoader.Load(this);
-        _pulseA = this.FindControl<Ellipse>("PulseA");
-        _pulseB = this.FindControl<Ellipse>("PulseB");
+        InitializeComponent();
         _pulse.Tick += (_, _) => Pulse();
-        AttachedToVisualTree += (_, _) =>
+        Discovery.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty)
+                UpdateDiscovery();
+        };
+        AttachedToVisualTree += (_, _) => { _attached = true; UpdateDiscovery(); };
+        DetachedFromVisualTree += (_, _) => { _attached = false; UpdateDiscovery(); };
+    }
+
+    private void UpdateDiscovery()
+    {
+        if (_attached && Discovery.IsVisible)
         {
             _clock.Restart();
             _pulse.Start();
-        };
-        DetachedFromVisualTree += (_, _) =>
+        }
+        else
         {
             _pulse.Stop();
             _clock.Stop();
-        };
+        }
     }
 
     private void GetAppleDevices(object? sender, RoutedEventArgs e) =>
@@ -42,22 +49,20 @@ public sealed partial class DeviceStepView : UserControl
         if (!IsEffectivelyVisible)
             return;
         var seconds = _clock.Elapsed.TotalSeconds;
-        Animate(_pulseA, seconds % 2.2);
-        Animate(_pulseB, (seconds + 1.1) % 2.2);
+        Animate(PulseA, seconds % 2.2);
+        Animate(PulseB, (seconds + 1.1) % 2.2);
     }
 
-    private static void Animate(Ellipse? ring, double phase)
+    private static void Animate(Ellipse ring, double phase)
     {
-        if (ring is null)
-            return;
         var fraction = phase / 2.2;
         var eased = 1 - (1 - fraction) * (1 - fraction);
-        var scale = 0.35 + 0.65 * eased;
+        var scale = 0.60 + 0.40 * eased;
         if (ring.RenderTransform is ScaleTransform transform)
         {
             transform.ScaleX = scale;
             transform.ScaleY = scale;
         }
-        ring.Opacity = 0.7 * (1 - eased);
+        ring.Opacity = 0.45 * (1 - eased);
     }
 }

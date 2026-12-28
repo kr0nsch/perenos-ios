@@ -10,7 +10,7 @@
              x:Class="Perenos.Views.AppsStepView" x:DataType="vm:MainViewModel">
   <UserControl.Resources>
     <c:PngConverter x:Key="Png"/>
-    <c:InverseBoolConverter x:Key="Not"/>
+    <c:VersionLabelConverter x:Key="VersionLabel"/>
   </UserControl.Resources>
   <UserControl.Styles>
     <Style Selector="Button.scope">
@@ -19,23 +19,26 @@
       <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
       <Setter Property="Padding" Value="6,3"/>
       <Setter Property="MinHeight" Value="30"/>
-      <Setter Property="CornerRadius" Value="6"/>
     </Style>
     <Style Selector="Button.scope.active">
-      <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
-      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource SegmentBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="AutomationProperties.HelpText" Value="{s:Text Search_ActiveFilter}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SegmentOutlineBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="5,2"/>
     </Style>
   </UserControl.Styles>
-  <Grid Margin="24,4,24,8">
-    <Grid MaxWidth="640" HorizontalAlignment="Stretch" RowDefinitions="Auto,Auto,Auto,*,Auto" IsVisible="{Binding ShowRestoreContent}">
+  <Grid Classes="apps-page">
+    <Grid Classes="apps-panel" HorizontalAlignment="Stretch" RowDefinitions="Auto,Auto,Auto,*,Auto" IsVisible="{Binding ShowRestoreContent}">
       <StackPanel>
-        <TextBlock Text="{Binding AppsTitle}" Classes="h1" TextAlignment="Center" HorizontalAlignment="Center"/>
-        <TextBlock Text="{Binding AppsSubtitle}" Classes="body muted" Margin="0,8,0,0" TextAlignment="Center" HorizontalAlignment="Center"/>
+        <TextBlock Text="{Binding AppsTitle}" Classes="h1 center"/>
+        <TextBlock Text="{Binding AppsSubtitleDisplay}" AutomationProperties.Name="{Binding AppsSubtitle}" Classes="body muted center" Margin="0,5,0,0" TextWrapping="Wrap" ToolTip.Tip="{Binding AppsSubtitle}"/>
       </StackPanel>
-      <StackPanel Grid.Row="1" Margin="0,16,0,12" Spacing="10" IsVisible="{Binding AppList.ShowList}">
-        <Border Classes="soft" Padding="3" IsVisible="{Binding ShowSaveRestoreApps}">
-          <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="3">
+      <StackPanel Grid.Row="1" Classes="apps-tools" IsVisible="{Binding AppList.ShowList}">
+        <Border Classes="segments" IsVisible="{Binding ShowSaveRestoreApps}">
+          <Grid x:Name="Scopes" ColumnDefinitions="*,*,*,*" ColumnSpacing="3">
             <Button Classes="scope" Classes.active="{Binding Restore.ShowAll}" Content="{Binding Restore.AllText}"
                     Command="{Binding Restore.SetFilterCommand}" CommandParameter="{x:Static vm:RestoreFilter.All}"/>
             <Button Grid.Column="1" Classes="scope" Classes.active="{Binding Restore.ShowPurchases}" Content="{Binding Restore.PurchasesText}"
@@ -46,41 +49,85 @@
                     Command="{Binding Restore.SetFilterCommand}" CommandParameter="{x:Static vm:RestoreFilter.Selected}"/>
           </Grid>
         </Border>
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-          <TextBox x:Name="SearchBox" PlaceholderText="{Binding SearchPlaceholder}" Text="{Binding AppList.SearchText}" AutomationProperties.Name="{s:Text Apps_Search}"/>
-          <Button Grid.Column="1" Content="{Binding AppList.SortButtonText}" AutomationProperties.Name="{Binding AppList.SortButtonText}" ToolTip.Tip="{Binding AppList.SortButtonText}">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+          <TextBox x:Name="SearchBox" PlaceholderText="{Binding SearchPlaceholder}" Text="{Binding AppList.SearchText}"
+                   AutomationProperties.Name="{s:Text Apps_Search}" AutomationProperties.AcceleratorKey="{x:Static vm:MainViewModel.SearchGesture}"
+                   ToolTip.Tip="{Binding SearchHelp}" AutomationProperties.HelpText="{Binding SearchHelp}"
+                   Padding="6,7" VerticalContentAlignment="Center">
+            <TextBox.InnerLeftContent>
+              <PathIcon Width="15" Height="15" Margin="12,0,1,0" IsHitTestVisible="False"
+                        VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"
+                        Data="{StaticResource IconSearch}"/>
+            </TextBox.InnerLeftContent>
+            <TextBox.InnerRightContent>
+              <Grid>
+                <TextBlock Text="{x:Static vm:MainViewModel.SearchGesture}" Classes="note" IsHitTestVisible="False" Margin="2,0,11,0"
+                           VerticalAlignment="Center" IsVisible="{Binding !AppList.CanClearQuery}"/>
+                <Button x:Name="ClearSearchButton" Classes="quiet" Click="ClearQuery" Padding="6" MinHeight="28" Width="30"
+                        Margin="0,0,4,0" IsVisible="{Binding AppList.CanClearQuery}" VerticalAlignment="Center"
+                        ToolTip.Tip="{s:Text Search_ClearTip}" AutomationProperties.Name="{s:Text Search_Clear}">
+                  <PathIcon Width="12" Height="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                            Data="{StaticResource IconClear}"/>
+                </Button>
+              </Grid>
+            </TextBox.InnerRightContent>
+          </TextBox>
+          <Button Grid.Column="1" Padding="11,6" AutomationProperties.Name="{Binding AppList.SortButtonText}" ToolTip.Tip="{s:Text Search_Sort}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{Binding AppList.SortButtonText}" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}"/>
+              <PathIcon Width="10" Height="6" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" Data="{StaticResource IconDown}"/>
+            </StackPanel>
             <Button.Flyout>
               <MenuFlyout>
-                <MenuItem Header="{Binding AppList.SortByNameText}" Command="{Binding AppList.SetSortModeCommand}" CommandParameter="Name"/>
-                <MenuItem Header="{Binding AppList.SortBySizeText}" Command="{Binding AppList.SetSortModeCommand}" CommandParameter="SizeDescending"/>
+                <MenuItem ToggleType="Radio" IsVisible="{Binding AppList.CanRank}" IsChecked="{Binding AppList.IsAutomaticSort, Mode=OneWay}"
+                          Header="{Binding AppList.RankText}" Command="{Binding AppList.SetSortModeCommand}" CommandParameter="Automatic"/>
+                <MenuItem ToggleType="Radio" IsChecked="{Binding AppList.IsNameSort, Mode=OneWay}" Header="{Binding AppList.SortByNameText}" Command="{Binding AppList.SetSortModeCommand}" CommandParameter="Name"/>
+                <MenuItem ToggleType="Radio" IsChecked="{Binding AppList.IsSizeSort, Mode=OneWay}" Header="{Binding AppList.SortBySizeText}" Command="{Binding AppList.SetSortModeCommand}" CommandParameter="SizeDescending"/>
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <Button Grid.Column="2" Padding="10,6" Command="{Binding RetryAppsCommand}" AutomationProperties.Name="{s:Text Apps_Refresh}" ToolTip.Tip="{s:Text Apps_Refresh}">
-            <PathIcon Width="16" Height="16" Foreground="{DynamicResource AccentTextBrush}" Data="M12,4 A8,8 0 1 0 20,12 L18,12 A6,6 0 1 1 16.25,7.75 L13,11 L21,11 L21,3 L17.7,6.3 A8,8 0 0 0 12,4 Z"/>
+          <Button Grid.Column="2" Padding="10,6" Command="{Binding RetryAppsCommand}" AutomationProperties.AcceleratorKey="F5" AutomationProperties.Name="{s:Text Apps_Refresh}" ToolTip.Tip="{s:Text Apps_Refresh}">
+            <PathIcon Width="16" Height="16" Foreground="{DynamicResource AccentTextBrush}" Data="{StaticResource IconRefresh}"/>
           </Button>
-          <Button Grid.Column="3" Content="{Binding AppList.SelectAllText}" Command="{Binding AppList.ToggleSelectAllCommand}"
+          <Button Grid.Column="3" x:Name="MarkedOnly" Classes.selected-filter="{Binding AppList.MarkedOnly}"
+                  IsVisible="{Binding !IsRestoreFlow}" Content="{Binding AppList.MarkedButtonText}" Padding="10,6"
+                  Command="{Binding AppList.ToggleMarkedCommand}" ToolTip.Tip="{s:Text Search_MarkedHelp}">
+            <Button.IsEnabled>
+              <MultiBinding Converter="{x:Static ac:BoolConverters.Or}">
+                <Binding Path="AppList.HasSelection"/>
+                <Binding Path="AppList.MarkedOnly"/>
+              </MultiBinding>
+            </Button.IsEnabled>
+          </Button>
+          <Button Grid.Column="4" Padding="11,6" Content="{Binding AppList.SelectAllText}" Command="{Binding AppList.ToggleSelectAllCommand}"
                   IsEnabled="{Binding AppList.CanSelectVisible}" ToolTip.Tip="{Binding AppList.SelectAllHint}"/>
         </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="4,0" IsVisible="{Binding AppList.HasService}">
+          <TextBlock Text="{Binding AppList.ServiceHint}" Classes="caption" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                     VerticalAlignment="Center" ToolTip.Tip="{Binding AppList.ServiceHint}"/>
+          <Button x:Name="NarrowService" Grid.Column="1" Classes="link" VerticalAlignment="Center" IsVisible="{Binding AppList.CanNarrowService}"
+                  MinHeight="28" Padding="6,2" Content="{Binding AppList.ServiceFilterText}" Command="{Binding AppList.ToggleServiceCommand}"/>
+        </Grid>
       </StackPanel>
-      <Border Grid.Row="2" Classes="card" Padding="14,10" Margin="0,0,0,12" IsVisible="{Binding ShowStorefrontStatus}">
+      <Border Grid.Row="2" Classes="notice" Padding="12,7" Margin="0,0,0,8" IsVisible="{Binding ShowStorefrontStatus}">
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
           <ProgressBar Width="36" Height="4" IsIndeterminate="True" IsVisible="{Binding Apps.IsStorefrontScanning}" VerticalAlignment="Center"/>
           <TextBlock Grid.Column="1" Text="{Binding Apps.StorefrontStatus}" Classes="caption" VerticalAlignment="Center"/>
         </Grid>
       </Border>
-      <Border Grid.Row="3" Classes="card" Padding="0,4" IsVisible="{Binding AppList.ShowList}">
-        <Grid RowDefinitions="*,Auto">
-          <ListBox x:Name="AppListBox" ItemsSource="{Binding AppList.Visible}" ScrollViewer.VerticalScrollBarVisibility="Auto">
+      <Border Grid.Row="3" Classes="card inset" IsVisible="{Binding AppList.ShowList}">
+        <Grid>
+          <ListBox x:Name="AppListBox" ItemsSource="{Binding AppList.Visible}" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                   AutomationProperties.Name="{Binding AppsTitle}" AutomationProperties.HelpText="{s:Text Apps_KeyboardHint}">
             <ListBox.ItemTemplate>
               <DataTemplate DataType="vm:AppItemViewModel">
                 <StackPanel>
                   <TextBlock Text="{Binding SectionHeader}" Classes="eyebrow" Margin="12,16,12,6" IsVisible="{Binding ShowSectionHeader}"/>
-                  <primitives:ToggleButton x:Name="AppToggle" Classes="app-row" IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding IsSelectable}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Caption}">
-                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="13">
-                      <Border Width="24" Height="24" CornerRadius="12" BorderThickness="1.5" BorderBrush="{DynamicResource TertiaryTextBrush}" VerticalAlignment="Center">
-                        <Border CornerRadius="12" Background="{DynamicResource AccentBrush}" IsVisible="{Binding IsChecked, ElementName=AppToggle}">
-                          <PathIcon Width="14" Height="14" Data="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z" Foreground="#FFFFFF"/>
+                  <primitives:ToggleButton x:Name="AppToggle" Classes="app-row" IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding IsSelectable}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding RowDescription}">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
+                      <Border Width="24" Height="24" CornerRadius="{StaticResource SelectionRadius}" BorderThickness="1.5" BorderBrush="{DynamicResource TertiaryTextBrush}" VerticalAlignment="Center">
+                        <Border CornerRadius="{StaticResource SelectionRadius}" Background="{DynamicResource AccentButtonBrush}" IsVisible="{Binding IsChecked, ElementName=AppToggle}">
+                          <PathIcon Width="14" Height="14" Data="{StaticResource IconCheck}" Foreground="{DynamicResource OnAccentBrush}"/>
                         </Border>
                       </Border>
                       <Border Grid.Column="1" Classes="app-icon" Width="44" Height="44" VerticalAlignment="Center">
@@ -89,10 +136,25 @@
                           <Image Source="{Binding Icon, Converter={StaticResource Png}}" Stretch="UniformToFill" IsVisible="{Binding HasIcon}"/>
                         </Grid>
                       </Border>
-                      <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
-                        <TextBlock Text="{Binding Name}" Classes="title" ToolTip.Tip="{Binding Name}"/>
+                      <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="3">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <TextBlock Text="{Binding Name}" Classes="title" VerticalAlignment="Center" ToolTip.Tip="{Binding Name}"/>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasRestoreSource}">
+                            <TextBlock Classes="note" Text="{Binding RowStatus}" VerticalAlignment="Center" IsVisible="{Binding ShowStatus}"/>
+                            <Border Classes="source" Classes.purchase="{Binding IsPurchase}" ToolTip.Tip="{Binding Caption}">
+                              <TextBlock Classes="note" Text="{Binding RestoreSource}"/>
+                            </Border>
+                          </StackPanel>
+                        </Grid>
                         <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}"/>
-                        <TextBlock Text="{Binding Caption}" Classes="caption" Foreground="{DynamicResource AccentTextBrush}" IsVisible="{Binding HasCaption}"/>
+                        <TextBlock Text="{Binding Caption}" Classes="caption" Classes.saved="{Binding CaptionIsAccent}">
+                          <TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static ac:BoolConverters.And}">
+                              <Binding Path="HasCaption"/>
+                              <Binding Path="!HasRestoreSource"/>
+                            </MultiBinding>
+                          </TextBlock.IsVisible>
+                        </TextBlock>
                         <TextBlock Text="{Binding AvailabilityText}" Classes="caption" Foreground="{DynamicResource WarningTextBrush}" IsVisible="{Binding HasAvailability}"/>
                         <TextBlock Text="{Binding OsWarning}" Classes="caption" Foreground="{DynamicResource WarningTextBrush}" IsVisible="{Binding HasOsWarning}"/>
                         <TextBlock Text="{Binding PinnedText}" Classes="caption" TextWrapping="Wrap" Foreground="{DynamicResource AccentTextBrush}" IsVisible="{Binding HasPinned}"/>
@@ -100,30 +162,54 @@
                       <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="2">
                         <TextBlock Text="{Binding SizeText}" Classes="caption" HorizontalAlignment="Right" Margin="0,0,7,0"
                                    IsVisible="{Binding SizeText, Converter={x:Static ac:StringConverters.IsNotNullOrEmpty}}"/>
-                        <Button Classes="link" Content="{s:Text Restore_VersionButton}" HorizontalAlignment="Right"
+                        <Button Classes="link" Content="{s:Text Restore_VersionButton}" HorizontalAlignment="Right" MinHeight="28" Padding="8,4"
+                                AutomationProperties.Name="{Binding VersionAction}" ToolTip.Tip="{s:Text Restore_VersionPicker}"
                                 Command="{Binding DataContext.Restore.LoadVersionsCommand, ElementName=AppListBox}" CommandParameter="{Binding}"
                                 IsVisible="{Binding CanChooseVersion}">
                           <Button.Flyout>
                             <Flyout Placement="Bottom" IsOpen="{Binding IsVersionsOpen, Mode=TwoWay}">
-                              <StackPanel MinWidth="240" MaxWidth="320" Spacing="6">
-                                <Button Classes="link" Content="{s:Text Restore_VersionLatest}" IsVisible="{Binding HasPinned}"
-                                        Command="{Binding UnpinVersionCommand}"/>
-                                <TextBlock Text="{Binding VersionMessage}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasVersionMessage}"/>
-                                <TextBlock Text="{s:Text Restore_VersionsLoading}" Classes="caption" IsVisible="{Binding IsLoadingVersions}"/>
-                                <Button Classes="link" Content="{s:Text Common_Cancel}" HorizontalAlignment="Left"
-                                        Command="{Binding DataContext.Restore.CancelVersionsCommand, ElementName=AppListBox}"
-                                        IsVisible="{Binding IsLoadingVersions}"/>
-                                <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
+                              <StackPanel Width="302" Spacing="8">
+                                <TextBlock Text="{s:Text Restore_VersionPicker}" Classes="caption"/>
+                                <TextBlock Text="{Binding VersionTitle}" Classes="title" TextWrapping="Wrap" MaxLines="2" ToolTip.Tip="{Binding VersionTitle}"/>
+                                <Border Classes="notice" IsVisible="{Binding HasPinned}">
+                                  <StackPanel Spacing="4">
+                                    <TextBlock Text="{Binding PinnedText}" Classes="caption" TextWrapping="Wrap"/>
+                                    <Button Classes="link" Content="{s:Text Restore_VersionLatest}" IsVisible="{Binding HasPinned}"
+                                            Command="{Binding UnpinVersionCommand}" HorizontalAlignment="Left"/>
+                                  </StackPanel>
+                                </Border>
+                                <TextBlock Text="{Binding VersionMessage}" Classes="caption" TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite" IsVisible="{Binding HasVersionMessage}"/>
+                                <Button Classes="link" Content="{s:Text Apps_TryAgain}" IsVisible="{Binding HasVersionMessage}"
+                                        Command="{Binding DataContext.Restore.LoadVersionsCommand, ElementName=AppListBox}" CommandParameter="{Binding}"/>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding IsLoadingVersions}">
+                                  <TextBlock Text="{Binding VersionProgress}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                  <Button Grid.Column="1" Classes="link" Content="{s:Text Common_Cancel}"
+                                          Command="{Binding DataContext.Restore.CancelVersionsCommand, ElementName=AppListBox}"/>
+                                </Grid>
+                                <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
                                   <ItemsControl ItemsSource="{Binding Versions}">
                                     <ItemsControl.ItemTemplate>
                                       <DataTemplate DataType="i:AppVersionInfo">
-                                        <Button Classes="link" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                                Command="{Binding $parent[ItemsControl].DataContext.PinVersionCommand}" CommandParameter="{Binding}">
-                                          <StackPanel Spacing="1">
-                                            <TextBlock Text="{Binding DisplayVersion}" Classes="body" IsVisible="{Binding DisplayVersion, Converter={x:Static ac:StringConverters.IsNotNullOrEmpty}}"/>
-                                            <TextBlock Text="{Binding ExternalVersionId}" Classes="caption"/>
-                                            <TextBlock Text="{Binding MinimumOsVersion}" Classes="caption" IsVisible="{Binding MinimumOsVersion, Converter={x:Static ac:StringConverters.IsNotNullOrEmpty}}"/>
-                                          </StackPanel>
+                                        <Button Classes="quiet version" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                Command="{Binding $parent[ItemsControl].DataContext.PinVersionCommand}" CommandParameter="{Binding}"
+                                                AutomationProperties.Name="{Binding ., Converter={StaticResource VersionLabel}}"
+                                                AutomationProperties.HelpText="{Binding ., Converter={StaticResource VersionLabel}, ConverterParameter=detail}">
+                                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <StackPanel Spacing="2">
+                                              <TextBlock Text="{Binding ., Converter={StaticResource VersionLabel}}" Classes="title"/>
+                                              <TextBlock Text="{Binding ., Converter={StaticResource VersionLabel}, ConverterParameter=detail}"
+                                                         Classes="caption" IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static ac:StringConverters.IsNotNullOrEmpty}}"/>
+                                            </StackPanel>
+                                            <PathIcon Grid.Column="1" Classes="accent" Data="{StaticResource IconCheck}" Width="14" Height="14">
+                                              <PathIcon.IsVisible>
+                                                <MultiBinding Converter="{x:Static ac:ObjectConverters.AreAllEqual}">
+                                                  <Binding Path="ExternalVersionId"/>
+                                                  <Binding Path="$parent[ItemsControl].DataContext.PinnedVersionId"/>
+                                                </MultiBinding>
+                                              </PathIcon.IsVisible>
+                                            </PathIcon>
+                                          </Grid>
                                         </Button>
                                       </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -136,39 +222,43 @@
                       </StackPanel>
                     </Grid>
                   </primitives:ToggleButton>
-                  <Border Classes="separator" Margin="76,0,10,0" IsVisible="{Binding ShowSeparator}"/>
+                  <Border Classes="separator" Margin="102,0,12,0" IsVisible="{Binding ShowSeparator}"/>
                 </StackPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <StackPanel VerticalAlignment="Center" Spacing="8" IsVisible="{Binding AppList.ShowNoMatches}">
-            <TextBlock Text="{s:Text Apps_NoMatches}" Classes="body muted" HorizontalAlignment="Center"/>
-            <Button Classes="link" Content="{s:Text Restore_ClearFilters}" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center"/>
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6" Margin="14,0" IsVisible="{Binding AppList.ShowNoMatches}">
+            <TextBlock Text="{Binding AppList.EmptyHeading}" Classes="title" TextAlignment="Center"/>
+            <TextBlock Text="{Binding AppList.EmptyHint}" Classes="body muted" TextAlignment="Center" TextWrapping="Wrap"/>
+            <Button x:Name="SearchRecovery" Classes="link" Content="{Binding AppList.EmptyAction}" Command="{Binding AppList.RecoverSearchCommand}" HorizontalAlignment="Center"/>
           </StackPanel>
         </Grid>
       </Border>
       <StackPanel Grid.Row="3" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" IsVisible="{Binding AppList.IsLoading}">
-        <ProgressBar Width="80" Height="4" IsIndeterminate="True"/>
-        <TextBlock Text="{Binding AppList.LoadingText}" Classes="body muted"/>
+        <ProgressBar Width="146" Height="4" IsIndeterminate="True" HorizontalAlignment="Center"/>
+        <TextBlock Text="{Binding AppList.LoadingText}" Classes="title" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" TextAlignment="Center" HorizontalAlignment="Center"/>
+        <TextBlock Text="{s:Text Ux_ScanHint}" Classes="caption" TextAlignment="Center" IsVisible="{Binding IsRestoreFlow}" MaxWidth="420" TextWrapping="Wrap"/>
       </StackPanel>
       <StackPanel Grid.Row="3" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" MaxWidth="440" IsVisible="{Binding AppList.HasError}">
         <PathIcon Width="32" Height="32" HorizontalAlignment="Center" Foreground="{DynamicResource WarningBrush}"
-                  Data="M12 2 1 21h22L12 2Zm-1 7h2v6h-2V9Zm0 8h2v2h-2v-2Z"/>
-        <TextBlock Text="{Binding AppList.Error}" Classes="body" TextAlignment="Center"/>
+                  Data="{StaticResource IconAlert}"/>
+        <TextBlock Text="{Binding AppList.Error}" Classes="body" AutomationProperties.LiveSetting="Assertive" TextAlignment="Center"/>
         <Button Content="{s:Text Apps_TryAgain}" Command="{Binding RetryAppsCommand}" HorizontalAlignment="Center"/>
       </StackPanel>
       <StackPanel Grid.Row="3" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" MaxWidth="440" IsVisible="{Binding AppList.ShowEmpty}">
         <PathIcon Width="32" Height="32" HorizontalAlignment="Center" Foreground="{DynamicResource TertiaryTextBrush}"
-                  Data="M4 3h6l2 3h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 5v11h16V8H4Z"/>
+                  Data="{StaticResource IconFolder}"/>
         <TextBlock Text="{Binding AppList.EmptyText}" Classes="body muted" TextAlignment="Center"/>
+        <Button Content="{s:Text Apps_Refresh}" Command="{Binding RetryAppsCommand}" HorizontalAlignment="Center"/>
       </StackPanel>
-      <TextBlock Grid.Row="4" Text="{Binding AppList.Footnote}" Classes="caption" Margin="16,10,16,0" HorizontalAlignment="Center" TextAlignment="Center" IsVisible="{Binding AppList.HasFootnote}" ToolTip.Tip="{Binding AppList.FootnoteDetail}"/>
+      <TextBlock Grid.Row="4" Text="{Binding AppList.Footnote}" Classes="caption" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="16,10,16,0" HorizontalAlignment="Center" TextAlignment="Center" IsVisible="{Binding AppList.HasFootnote}" ToolTip.Tip="{Binding AppList.FootnoteDetail}"/>
     </Grid>
     <ScrollViewer IsVisible="{Binding ShowRestoreSignIn}">
-      <StackPanel MaxWidth="560" HorizontalAlignment="Center" Margin="24,24,24,32">
-        <TextBlock Text="{s:Text Restore_SignInTitle}" Classes="h1" TextAlignment="Center" HorizontalAlignment="Center"/>
-        <TextBlock Text="{s:Text Restore_SignInSubtitle}" Classes="body muted" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,24"/>
-        <views:SignInPanel DataContext="{Binding Account}"/>
+      <StackPanel MaxWidth="560" HorizontalAlignment="Stretch" Margin="24,12,24,22">
+        <TextBlock Text="{s:Text Restore_SignInTitle}" Classes="h1 center" IsVisible="{Binding !Account.IsCodeRequired}"/>
+        <TextBlock Text="{s:Text SignIn_Verify}" Classes="h1 center" IsVisible="{Binding Account.IsCodeRequired}" Margin="0,0,0,18"/>
+        <TextBlock Text="{s:Text Restore_SignInSubtitle}" Classes="body muted center" Margin="0,8,0,18" IsVisible="{Binding !Account.IsCodeRequired}"/>
+        <views:SignInPanel DataContext="{Binding Account}" IsVisible="{Binding $parent[ScrollViewer].DataContext.ShowRestoreSignIn}"/>
       </StackPanel>
     </ScrollViewer>
   </Grid>

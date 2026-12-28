@@ -6,87 +6,210 @@
              xmlns:views="using:Perenos.Views"
              x:Class="Perenos.Views.InstallStepView" x:DataType="vm:MainViewModel">
   <UserControl.Resources><c:PngConverter x:Key="Png"/></UserControl.Resources>
-  <Grid Margin="24,20,24,12" RowDefinitions="Auto,*" MaxWidth="640" HorizontalAlignment="Center">
+  <Grid Classes="install-page" RowDefinitions="Auto,Auto,*">
     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-      <Border Classes="hero-icon" Width="48" Height="48" CornerRadius="15">
+      <Border Classes="hero-icon" Classes.good="{Binding InstallGlyphIsSuccess}" Classes.attention="{Binding InstallGlyphIsWarning}">
         <Grid>
-          <PathIcon Classes="accent" Width="23" Height="23" Data="M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V3ZM5 15v5h14v-5h2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5h2Z" IsVisible="{Binding InstallGlyphIsNormal}"/>
-          <TextBlock Text="✓" Foreground="{DynamicResource SuccessBrush}" FontSize="27" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding InstallGlyphIsSuccess}"/>
-          <TextBlock Text="!" Foreground="{DynamicResource WarningBrush}" FontSize="27" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding InstallGlyphIsWarning}"/>
+          <PathIcon Classes="accent" Width="24" Height="24" Data="{StaticResource IconDownload}" IsVisible="{Binding ShowTransferGlyph}"/>
+          <PathIcon Classes="accent" Width="22" Height="24" Data="{StaticResource IconLock}" IsVisible="{Binding ShowSignInPanel}"/>
+          <PathIcon Width="24" Height="22" Data="{StaticResource IconCheck}" Foreground="{DynamicResource SuccessTextBrush}" IsVisible="{Binding InstallGlyphIsSuccess}"/>
+          <PathIcon Width="24" Height="24" Data="{StaticResource IconAlert}" Foreground="{DynamicResource WarningTextBrush}" IsVisible="{Binding InstallGlyphIsWarning}"/>
         </Grid>
       </Border>
-      <StackPanel Grid.Column="1" Spacing="7" VerticalAlignment="Center">
-        <TextBlock Text="{Binding InstallTitle}" Classes="h2"/>
-        <TextBlock Text="{Binding InstallSubtitle}" Classes="body muted"/>
-        <ProgressBar Value="{Binding Install.OverallProgress}" Maximum="1" Height="4" Margin="0,5,0,0" IsVisible="{Binding Install.IsRunning}"/>
+      <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+        <TextBlock Text="{Binding InstallTitle}" Classes="h2" AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Text="{Binding InstallSubtitle}" Classes="body muted" TextTrimming="CharacterEllipsis" MaxLines="3" ToolTip.Tip="{Binding InstallSubtitle}"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding Install.IsRunning}">
+          <ProgressBar x:Name="OverallBar" Classes="overall" Value="{Binding Install.ProgressValue}" Maximum="100" Height="6"
+                       VerticalAlignment="Center" AutomationProperties.Name="{s:Text Results_Progress}"/>
+          <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Install.PercentText}" MinWidth="40" TextAlignment="Right"/>
+        </Grid>
       </StackPanel>
     </Grid>
-    <ScrollViewer Grid.Row="1" Margin="0,22,0,0" IsVisible="{Binding Install.ShowItems, Converter={x:Static c:InverseBoolConverter.Instance}}">
-      <StackPanel MaxWidth="640" HorizontalAlignment="Center">
+    <Border Grid.Row="1" Classes="notice warning" IsVisible="{Binding ShowTargetWarning}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <PathIcon Width="18" Height="18" Data="{StaticResource IconPhone}"/>
+        <TextBlock Grid.Column="1" Text="{s:Text Install_TargetMissing}" Classes="body" AutomationProperties.LiveSetting="Polite"/>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="2" x:Name="SummaryScroll" Margin="0,0,-12,0" IsVisible="{Binding Install.IsReady}">
+      <StackPanel Margin="0,0,12,0">
         <views:SignInPanel DataContext="{Binding Account}" IsVisible="{Binding $parent[ScrollViewer].DataContext.ShowSignInPanel}"/>
         <StackPanel IsVisible="{Binding ShowInstallSummary}">
-          <Border Classes="card" Padding="18,6">
+          <Border Classes="card group">
             <StackPanel>
-              <Grid ColumnDefinitions="Auto,*" MinHeight="46" ColumnSpacing="18"><TextBlock Text="{s:Text Summary_From}" Classes="body" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="{Binding SummaryFrom}" Classes="body muted" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid>
+              <Grid Classes="row" ColumnDefinitions="Auto,*">
+                <TextBlock Text="{s:Text Summary_From}" Classes="body"/>
+                <TextBlock Grid.Column="1" Text="{Binding SummaryFrom}" Classes="body muted value" ToolTip.Tip="{Binding SummaryFrom}"/>
+              </Grid>
               <Border Classes="separator"/>
-              <Grid ColumnDefinitions="Auto,*" MinHeight="46" ColumnSpacing="18" IsVisible="{Binding ShowSummaryTo}"><TextBlock Text="{s:Text Summary_To}" Classes="body" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="{Binding SummaryTo}" Classes="body muted" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid>
-              <Grid ColumnDefinitions="Auto,*" MinHeight="46" ColumnSpacing="18" IsVisible="{Binding ShowSummaryFolder}"><TextBlock Text="{s:Text Summary_Folder}" Classes="body" VerticalAlignment="Center"/><Button Grid.Column="1" Classes="link" Command="{Binding OpenFolderCommand}" HorizontalAlignment="Right" ToolTip.Tip="{Binding Library.Folder}"><TextBlock Text="{Binding FolderDisplay}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/></Button></Grid>
+              <Grid Classes="row" ColumnDefinitions="Auto,*" IsVisible="{Binding ShowSummaryTo}">
+                <TextBlock Text="{s:Text Summary_To}" Classes="body"/>
+                <TextBlock Grid.Column="1" Text="{Binding SummaryTo}" Classes="body value" FontWeight="SemiBold" ToolTip.Tip="{Binding SummaryTo}"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="Auto,*" IsVisible="{Binding ShowSummaryFolder}">
+                <TextBlock Text="{s:Text Summary_Folder}" Classes="body"/>
+                <Button Grid.Column="1" Classes="link" Command="{Binding OpenFolderCommand}" HorizontalAlignment="Right"
+                        ToolTip.Tip="{Binding FolderDisplay}" AutomationProperties.Name="{s:Text Settings_OpenLibrary}">
+                  <TextBlock Text="{Binding FolderDisplay}" Classes="value"/>
+                </Button>
+              </Grid>
+              <Panel IsVisible="{Binding ShowSummaryFolder}">
+                <Border Classes="notice error" IsVisible="{Binding Library.HasFolderError}" Margin="0,0,0,8">
+                  <TextBlock Text="{Binding Library.FolderError}" Classes="caption" AutomationProperties.LiveSetting="Polite"/>
+                </Border>
+              </Panel>
               <Border Classes="separator"/>
-              <Grid ColumnDefinitions="Auto,*" MinHeight="46" ColumnSpacing="18"><TextBlock Text="{s:Text Summary_Apps}" Classes="body" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="{Binding SummaryApps}" Classes="body muted" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid>
+              <Grid Classes="row" ColumnDefinitions="Auto,*">
+                <TextBlock Text="{s:Text Summary_Apps}" Classes="body"/>
+                <Button x:Name="ReviewAppsButton" Grid.Column="1" Classes="link" VerticalAlignment="Center" HorizontalAlignment="Right"
+                        IsEnabled="{Binding CanReviewApps}" ToolTip.Tip="{s:Text Review_Open}"
+                        AutomationProperties.Name="{Binding ReviewCountText}" AutomationProperties.HelpText="{s:Text Review_Open}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding ReviewCountText}" FontSize="{StaticResource BodyText}" VerticalAlignment="Center"/>
+                    <PathIcon Classes="accent" Width="12" Height="12" VerticalAlignment="Center"
+                              Data="{StaticResource IconNext}"/>
+                  </StackPanel>
+                  <Button.Flyout>
+                    <Flyout Placement="Bottom">
+                      <StackPanel Width="354" Spacing="8">
+                        <TextBlock Text="{s:Text Review_Title}" Classes="title" Margin="8,4,8,0"/>
+                        <ListBox x:Name="ReviewAppsList" MaxHeight="270" ItemsSource="{Binding ReviewApps}"
+                                 AutomationProperties.Name="{s:Text Review_Title}" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                          <ListBox.ItemTemplate>
+                            <DataTemplate DataType="vm:ReviewApp">
+                              <StackPanel Spacing="3" Margin="4,7">
+                                <TextBlock Text="{Binding Name}" Classes="body" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap"/>
+                              </StackPanel>
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
               <Border Classes="separator"/>
-              <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="46" ColumnSpacing="18"><TextBlock Text="{s:Text Summary_Account}" Classes="body" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="{Binding SummaryAccount}" Classes="body muted" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/><Button Grid.Column="2" Classes="link" Content="{s:Text Summary_SignOut}" Command="{Binding Account.SignOutCommand}" IsVisible="{Binding ShowSignOut}"/></Grid>
+              <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="{s:Text Summary_Account}" Classes="body"/>
+                <TextBlock Grid.Column="1" Text="{Binding SummaryAccount}" Classes="body muted value" ToolTip.Tip="{Binding SummaryAccount}"/>
+                <Button Grid.Column="2" Classes="link" Content="{s:Text Summary_SignOut}" Command="{Binding Account.SignOutCommand}" IsVisible="{Binding ShowSignOut}"/>
+              </Grid>
+              <Border Classes="notice error" IsVisible="{Binding Account.HasSignOutError}" Margin="0,0,0,8">
+                <TextBlock Text="{Binding Account.Error}" Classes="caption" AutomationProperties.LiveSetting="Polite"/>
+              </Border>
             </StackPanel>
           </Border>
-          <TextBlock Text="{s:Text Options_Header}" Classes="eyebrow" Margin="16,22,16,8" IsVisible="{Binding ShowOptions}"/>
-          <Border Classes="card" Padding="18,6" IsVisible="{Binding ShowOptions}">
+
+          <TextBlock Text="{s:Text Options_Header}" Classes="group-title" IsVisible="{Binding ShowOptions}"/>
+          <Border Classes="card group" IsVisible="{Binding ShowOptions}">
             <StackPanel>
-              <Grid ColumnDefinitions="*,Auto" MinHeight="54" ColumnSpacing="16" IsVisible="{Binding ShowVersionOption}">
-                <TextBlock Text="{s:Text Options_Version}" Classes="body" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Grid Classes="row" ColumnDefinitions="*,Auto" IsVisible="{Binding ShowVersionOption}">
+                <TextBlock Text="{s:Text Options_Version}" Classes="body"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
                   <RadioButton Content="{s:Text Options_VersionLatest}" GroupName="Version" IsChecked="{Binding Install.UseLatestVersion}"/>
                   <RadioButton Content="{s:Text Options_VersionSame}" GroupName="Version" IsChecked="{Binding Install.UseSourceVersion}"/>
                 </StackPanel>
               </Grid>
+              <Border Classes="notice" Classes.warning="{Binding Install.UseSourceVersion}" IsVisible="{Binding ShowVersionAdvice}" Margin="0,0,0,8">
+                <TextBlock Text="{Binding VersionAdvice}" Classes="caption" AutomationProperties.LiveSetting="Polite"/>
+              </Border>
               <Border Classes="separator" IsVisible="{Binding ShowFreeOption}"/>
-              <Grid ColumnDefinitions="*,Auto" MinHeight="62" ColumnSpacing="16" IsVisible="{Binding ShowFreeOption}">
-                <StackPanel VerticalAlignment="Center" Margin="0,9"><TextBlock Text="{s:Text Options_Free}" Classes="body"/><TextBlock Text="{s:Text Options_FreeHint}" Classes="caption"/></StackPanel>
-                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Install.AcquireFreeLicenses}" VerticalAlignment="Center" AutomationProperties.Name="{s:Text Options_Free}"/>
+              <Grid Classes="row option" ColumnDefinitions="*,Auto" IsVisible="{Binding ShowFreeOption}">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{s:Text Options_Free}" Classes="body"/>
+                  <TextBlock Text="{s:Text Options_FreeHint}" Classes="caption"/>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Install.AcquireFreeLicenses}"
+                              AutomationProperties.Name="{s:Text Options_Free}" AutomationProperties.HelpText="{s:Text Options_FreeHint}"/>
               </Grid>
-              <Border Classes="separator" IsVisible="{Binding ShowKeepOption}"/>
-              <Grid ColumnDefinitions="*,Auto" MinHeight="62" ColumnSpacing="16" IsVisible="{Binding ShowKeepOption}">
-                <StackPanel VerticalAlignment="Center" Margin="0,9"><TextBlock Text="{s:Text Options_Keep}" Classes="body"/><TextBlock Text="{s:Text Options_KeepHint}" Classes="caption"/></StackPanel>
-                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Install.KeepDownloads}" VerticalAlignment="Center" AutomationProperties.Name="{s:Text Options_Keep}"/>
+              <Border Classes="separator" IsVisible="{Binding ShowKeepSeparator}"/>
+              <Grid Classes="row option" ColumnDefinitions="*,Auto" IsVisible="{Binding ShowKeepOption}">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{s:Text Options_Keep}" Classes="body"/>
+                  <TextBlock Text="{s:Text Options_KeepHint}" Classes="caption"/>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Install.KeepDownloads}"
+                              AutomationProperties.Name="{s:Text Options_Keep}" AutomationProperties.HelpText="{s:Text Options_KeepHint}"/>
               </Grid>
             </StackPanel>
           </Border>
-          <TextBlock Text="{Binding InstallFootnote}" Classes="caption" Margin="16,12,16,4"/>
+          <Grid ColumnDefinitions="Auto,*" Margin="12,12,12,6" ColumnSpacing="9">
+            <PathIcon Width="15" Height="15" Data="{StaticResource IconInfo}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+            <TextBlock Grid.Column="1" Text="{Binding InstallFootnote}" Classes="caption"/>
+          </Grid>
         </StackPanel>
       </StackPanel>
     </ScrollViewer>
-    <Grid Grid.Row="1" Margin="0,22,0,0" RowDefinitions="Auto,*" IsVisible="{Binding Install.ShowItems}">
-      <StackPanel Margin="0,0,0,14">
-        <Border Classes="card" Padding="16" IsVisible="{Binding ShowSaveDoneCard}">
-          <StackPanel Spacing="10"><TextBlock Text="{s:Text SaveDone_Header}" Classes="eyebrow"/><TextBlock Text="{Binding SaveDoneStep1}" Classes="body"/><TextBlock Text="{s:Text SaveDone_Step2}" Classes="body"/><TextBlock Text="{s:Text SaveDone_Step3}" Classes="body"/><TextBlock Text="{Binding SaveDoneFootnote}" Classes="caption"/></StackPanel>
+
+    <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" IsVisible="{Binding Install.ShowItems}">
+      <StackPanel>
+        <Border Classes="notice" Margin="0,0,0,10" IsVisible="{Binding ShowSaveDoneCard}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Button Classes="link" HorizontalAlignment="Left" Command="{Binding OpenFolderCommand}"
+                    AutomationProperties.Name="{s:Text Settings_OpenLibrary}" ToolTip.Tip="{Binding FolderDisplay}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <PathIcon Classes="accent" Data="{StaticResource IconFolder}" Width="16" Height="16"/>
+                <TextBlock Text="{Binding FolderDisplay}" Classes="value" Grid.Column="1"/>
+              </Grid>
+            </Button>
+            <Button Grid.Column="1" Content="{s:Text Results_Next}" x:Name="NextStepsButton">
+              <Button.Flyout>
+                <Flyout Placement="Bottom">
+                  <StackPanel Width="330" Spacing="10" Margin="4">
+                    <TextBlock Text="{s:Text SaveDone_Header}" Classes="title"/>
+                    <TextBlock Text="{Binding SaveDoneStep1}" Classes="body"/>
+                    <TextBlock Text="{s:Text SaveDone_Step2}" Classes="body"/>
+                    <TextBlock Text="{s:Text SaveDone_Step3}" Classes="body"/>
+                    <TextBlock Text="{Binding SaveDoneFootnote}" Classes="caption"/>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </Grid>
         </Border>
-        <Border Classes="card" Padding="16" IsVisible="{Binding ShowAccountCard}"><TextBlock Text="{Binding AccountCardText}" Classes="caption"/></Border>
+        <Panel IsVisible="{Binding ShowSaveDoneCard}">
+          <Border Classes="notice error" IsVisible="{Binding Library.HasFolderError}" Margin="0,0,0,8">
+            <TextBlock Text="{Binding Library.FolderError}" Classes="caption" AutomationProperties.LiveSetting="Polite"/>
+          </Border>
+        </Panel>
+        <Border Classes="notice" Margin="0,0,0,10" IsVisible="{Binding ShowAccountCard}">
+          <TextBlock Text="{Binding AccountCardText}" Classes="caption" TextTrimming="CharacterEllipsis" MaxLines="3" ToolTip.Tip="{Binding AccountCardText}"/>
+        </Border>
       </StackPanel>
-      <Border Grid.Row="1" Classes="card" Padding="0,4">
-        <ListBox ItemsSource="{Binding Install.Items}">
+
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="4,0,4,10" IsVisible="{Binding Install.CanFilterProblems}">
+        <TextBlock Text="{s:Text Results_RetryHint}" Classes="caption" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" x:Name="ProblemsButton" Classes.selected-filter="{Binding Install.ProblemsOnly}"
+                Content="{Binding Install.ProblemFilterText}" Command="{Binding Install.ToggleProblemsCommand}"/>
+      </Grid>
+      <Border Grid.Row="2" Classes="card inset">
+        <ListBox x:Name="ResultsList" ItemsSource="{Binding Install.DisplayedItems}" AutomationProperties.Name="{s:Text Results_Queue}">
           <ListBox.ItemTemplate>
             <DataTemplate DataType="vm:TransferItemViewModel">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="13" Margin="6,9">
-                <Border Classes="app-icon" Width="42" Height="42">
-                  <Grid><TextBlock Text="{Binding Initial}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowInitial}"/><Image Source="{Binding Icon, Converter={StaticResource Png}}" Stretch="UniformToFill" IsVisible="{Binding HasIcon}"/></Grid>
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="13" Margin="10,9">
+                <Border Classes="app-icon" Width="42" Height="42" VerticalAlignment="Center">
+                  <Grid>
+                    <TextBlock Text="{Binding Initial}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowInitial}"/>
+                    <Image Source="{Binding Icon, Converter={StaticResource Png}}" Stretch="UniformToFill" IsVisible="{Binding HasIcon}"/>
+                  </Grid>
                 </Border>
-                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
-                  <TextBlock Text="{Binding Name}" Classes="title"/>
-                  <TextBlock Text="{Binding StatusText}" Classes="caption" ToolTip.Tip="{Binding Detail}"/>
-                  <ProgressBar Value="{Binding ProgressValue}" Maximum="100" Height="4" Margin="0,5,0,0" IsIndeterminate="{Binding IsIndeterminate}" IsVisible="{Binding ShowProgress}"/>
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" Classes="title" ToolTip.Tip="{Binding Name}"/>
+                  <TextBlock Text="{Binding StatusText}" Classes="caption" Classes.problem="{Binding IsFailed}" Classes.completed="{Binding IsCompleted}"/>
+                  <TextBlock Text="{Binding NextStep}" Classes="caption" IsVisible="{Binding IsFailed}"/>
+                  <ProgressBar Value="{Binding ProgressValue}" Maximum="100" Height="4" Margin="0,5,0,0"
+                               IsIndeterminate="{Binding IsIndeterminate}" IsVisible="{Binding ShowProgress}"
+                               AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding StatusText}"/>
                 </StackPanel>
                 <Grid Grid.Column="2" Width="26" VerticalAlignment="Center">
-                  <TextBlock Text="✓" Foreground="{DynamicResource SuccessBrush}" FontSize="23" FontWeight="SemiBold" IsVisible="{Binding IsCompleted}"/>
-                  <TextBlock Text="!" Foreground="{DynamicResource DangerBrush}" FontSize="23" FontWeight="SemiBold" IsVisible="{Binding IsFailed}"/>
-                  <Ellipse Width="14" Height="14" Stroke="{DynamicResource TertiaryTextBrush}" StrokeThickness="2" IsVisible="{Binding IsWaiting}"/>
+                  <PathIcon Width="19" Height="16" Data="{StaticResource IconCheck}" Foreground="{DynamicResource SuccessTextBrush}" IsVisible="{Binding IsCompleted}"/>
+                  <PathIcon Width="18" Height="18" Data="{StaticResource IconAlert}" Foreground="{DynamicResource DangerBrush}" IsVisible="{Binding IsFailed}"/>
+                  <PathIcon Width="13" Height="13" Data="{StaticResource IconStop}" Foreground="{DynamicResource SecondaryTextBrush}" IsVisible="{Binding IsCanceled}"/>
+                  <Ellipse Width="14" Height="14" Stroke="{DynamicResource TertiaryTextBrush}" StrokeThickness="1.5" IsVisible="{Binding IsWaiting}"/>
                 </Grid>
               </Grid>
             </DataTemplate>

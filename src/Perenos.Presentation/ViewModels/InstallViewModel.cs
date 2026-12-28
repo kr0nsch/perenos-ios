@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Perenos.Core;
 using Perenos.Core.Devices;
 using Perenos.Core.Library;
@@ -44,10 +45,46 @@ public sealed partial class InstallViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsReady), nameof(IsRunning), nameof(IsFinished), nameof(ShowItems))]
+    [NotifyPropertyChangedFor(nameof(DisplayedItems), nameof(CanFilterProblems), nameof(ProblemFilterText), nameof(RetryableCount), nameof(PercentText), nameof(ProgressValue))]
     public partial InstallState State { get; set; }
 
+    partial void OnStateChanged(InstallState value)
+    {
+        if (value != InstallState.Finished) ProblemsOnly = false;
+        if (value != InstallState.Running) IsStopping = false;
+    }
+
     [ObservableProperty]
+    public partial bool IsStopping { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayedItems), nameof(ProblemFilterText))]
+    public partial bool ProblemsOnly { get; private set; }
+
+    public bool CanFilterProblems => IsFinished && CompletedCount > 0 && RetryableCount > 0;
+
+    // Filter the presentation only. Retry and the totals always use the full queue.
+    public IReadOnlyList<TransferItemViewModel> DisplayedItems => ProblemsOnly && CanFilterProblems
+        ? Items.Where(item => item.CanRetry).ToList()
+        : Items;
+
+    public string ProblemFilterText => ProblemsOnly ? Loc.Format("Results_ShowAll", Items.Count)
+        : Loc.Format("Results_ShowProblems", RetryableCount);
+
+    [RelayCommand]
+    private void ToggleProblems()
+    {
+        if (CanFilterProblems) ProblemsOnly = !ProblemsOnly;
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PercentText), nameof(ProgressValue))]
     public partial double OverallProgress { get; set; }
+
+    // The engine reports 0..100. Reserve 100% for reconciled final states.
+    public double ProgressValue => Math.Clamp(OverallProgress, 0, IsRunning ? 99 : 100);
+
+    public string PercentText => $"{(int)ProgressValue}%";
 
     [ObservableProperty]
     public partial int CompletedCount { get; set; }
@@ -75,7 +112,7 @@ public sealed partial class InstallViewModel : ObservableObject
 
     public bool HasFailures => FailedCount > 0;
 
-    public int RetryableCount => Items.Count(i => i.IsFailed || i.Stage == TransferStage.Canceled);
+    public int RetryableCount => Items.Count(i => i.CanRetry);
 
     /// <summary>Apple ended the session during the run; the user must sign in before retrying.</summary>
     public bool NeedsSignIn => Items.Any(i => i.Failure == TransferFailure.NotSignedIn);
@@ -135,7 +172,7 @@ public sealed partial class InstallViewModel : ObservableObject
     {
         if (IsRunning)
             return Task.CompletedTask;
-        var retry = Items.Where(i => i.IsFailed || i.Stage == TransferStage.Canceled).Select(i => i.App).ToList();
+        var retry = Items.Where(i => i.CanRetry).Select(i => i.App).ToList();
         if (retry.Count == 0 || (_targetUdid is null && Flow != Flow.Save))
             return Task.CompletedTask;
         _run?.Cancel();
@@ -170,7 +207,12 @@ public sealed partial class InstallViewModel : ObservableObject
         await RunAsync(apps, loadIcons: true, generation);
     }
 
-    public void Cancel() => _run?.Cancel();
+    public void Cancel()
+    {
+        if (_run is not { IsCancellationRequested: false } run || !IsRunning) return;
+        IsStopping = true;
+        run.Cancel();
+    }
 
     public void RefreshLocalization()
     {

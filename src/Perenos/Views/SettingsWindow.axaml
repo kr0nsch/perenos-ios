@@ -1,81 +1,176 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Perenos.ViewModels"
+        xmlns:views="using:Perenos.Views"
         xmlns:s="using:Perenos.Services"
         x:Class="Perenos.Views.SettingsWindow" x:DataType="vm:MainViewModel"
-        Width="600" Height="760" MinWidth="480" MinHeight="600"
+        Width="600" Height="640" MinWidth="480" MinHeight="470"
         WindowStartupLocation="CenterOwner"
         Icon="avares://Perenos/Assets/Perenos.ico"
-        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaToDecorationsHint="{OnPlatform Windows=True, Default=False}"
         ExtendClientAreaTitleBarHeightHint="44"
-        WindowDecorations="BorderOnly"
+        WindowDecorations="{OnPlatform Windows=BorderOnly, Default=Full}"
         Title="{s:Text Settings_Title}">
   <Grid RowDefinitions="Auto,*,Auto" Background="{DynamicResource BackgroundBrush}">
     <Rectangle Grid.RowSpan="3" IsHitTestVisible="False" Fill="{DynamicResource BackgroundGlowBrush}"/>
-    <Grid x:Name="DialogTitleBar" Grid.Row="0" Height="44" Background="Transparent" PointerPressed="DragTitleBar">
-      <Grid ColumnDefinitions="Auto,*,Auto">
-        <TextBlock Text="{s:Text Settings_Title}" FontSize="13" FontWeight="SemiBold" Margin="14,0" VerticalAlignment="Center"/>
-        <Button Grid.Column="2" Classes="caption caption-close" Click="CloseWindow" AutomationProperties.Name="{s:Text Window_Close}">
-          <PathIcon Width="12" Height="12" Data="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"/>
-        </Button>
-      </Grid>
-    </Grid>
-    <ScrollViewer Grid.Row="1" Padding="28,8,28,20">
-      <StackPanel MaxWidth="520" HorizontalAlignment="Center">
-        <TextBlock Text="{s:Text Settings_General}" Classes="eyebrow" Margin="0,12,0,10"/>
-        <Border Classes="card" Padding="18">
-          <StackPanel Spacing="18">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
-              <TextBlock Text="{s:Text Settings_Language}" Classes="body" VerticalAlignment="Center"/>
-              <ComboBox x:Name="LanguageBox" Grid.Column="1" MinWidth="180" SelectionChanged="LanguageChanged" AutomationProperties.Name="{s:Text Settings_Language}"/>
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
-              <TextBlock Text="{s:Text Settings_Appearance}" Classes="body" VerticalAlignment="Center"/>
-              <ComboBox x:Name="ThemeBox" Grid.Column="1" MinWidth="180" SelectionChanged="ThemeChanged" AutomationProperties.Name="{s:Text Settings_Appearance}"/>
+    <views:DialogHeader Caption="{s:Text Settings_Title}"/>
+    <TabControl Grid.Row="1" x:Name="Sections" Classes="sections" SelectedIndex="0"
+                AutomationProperties.Name="{s:Text Settings_Title}">
+      <TabItem Header="{s:Text Settings_General}" AutomationProperties.Name="{s:Text Settings_General}">
+        <ScrollViewer Padding="{StaticResource DialogInset}">
+          <StackPanel>
+            <TextBlock Text="{s:Text Settings_Interface}" Classes="group-title"/>
+            <Border Classes="card group">
+              <StackPanel>
+                <Grid Classes="row" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{s:Text Settings_Language}" Classes="body"/>
+                  <ComboBox x:Name="LanguageBox" Grid.Column="1" Width="184" VerticalAlignment="Center"
+                            SelectionChanged="LanguageChanged" AutomationProperties.Name="{s:Text Settings_Language}"/>
+                </Grid>
+                <Border Classes="separator"/>
+                <Grid Classes="row" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{s:Text Settings_Appearance}" Classes="body"/>
+                  <ComboBox x:Name="ThemeBox" Grid.Column="1" Width="184" VerticalAlignment="Center"
+                            SelectionChanged="ThemeChanged" AutomationProperties.Name="{s:Text Settings_Appearance}"/>
+                </Grid>
+                <Border Classes="separator"/>
+                <Grid Classes="row" ColumnDefinitions="*,Auto" Margin="0,6">
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{s:Text Settings_ReduceMotion}" Classes="body"/>
+                    <TextBlock Text="{s:Text Settings_ReduceMotionHint}" Classes="caption"/>
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding ReduceMotion}" AutomationProperties.Name="{s:Text Settings_ReduceMotion}"
+                                AutomationProperties.HelpText="{s:Text Settings_ReduceMotionHint}"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="{s:Text Settings_Accounts}" Classes="group-title"/>
+            <Border Classes="card" Padding="18,14">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <PathIcon Classes="accent" Data="{StaticResource IconPerson}" Width="20" Height="20"/>
+                <StackPanel Grid.Column="1" Spacing="6">
+                  <ComboBox x:Name="AccountBox" IsVisible="{Binding Account.HasKnownAccounts}" IsEnabled="{Binding CanSwitchAccount}"
+                            PlaceholderText="{s:Text Settings_ChooseAccount}" HorizontalAlignment="Stretch"
+                            SelectionChanged="AccountChanged" AutomationProperties.Name="{s:Text Settings_Accounts}"/>
+                  <TextBlock Text="{Binding Account.AccountStatus}" Classes="caption" IsVisible="{Binding Account.IsSignedIn}"/>
+                  <TextBlock Text="{s:Text Settings_NoAccount}" Classes="caption" IsVisible="{Binding Account.IsSignedOut}"/>
+                  <TextBlock Text="{s:Text Settings_AccountBusy}" Classes="caption" IsVisible="{Binding Account.IsChecking}"/>
+                  <TextBlock Text="{s:Text Settings_AccountUnavailable}" Classes="caption" IsVisible="{Binding Account.IsUnavailable}"/>
+                  <TextBlock Text="{s:Text Settings_AccountLocked}" Classes="caption" IsVisible="{Binding IsInstallStep}"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{s:Text Settings_Downloads}" AutomationProperties.Name="{s:Text Settings_Downloads}">
+        <ScrollViewer Padding="{StaticResource DialogInset}">
+          <StackPanel>
+            <TextBlock Text="{s:Text Settings_Folder}" Classes="group-title"/>
+            <Border Classes="card" Padding="18,14">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <PathIcon Classes="accent" Width="19" Height="19" Data="{StaticResource IconFolder}"/>
+                  <SelectableTextBlock Grid.Column="1" Text="{Binding Library.FolderDisplay}" Classes="body" TextWrapping="Wrap"/>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Button Content="{s:Text Settings_Open}" Command="{Binding OpenFolderCommand}" AutomationProperties.Name="{s:Text Settings_OpenLibrary}"/>
+                  <Button Content="{s:Text Settings_Change}" Command="{Binding ChangeFolderCommand}" AutomationProperties.Name="{s:Text Settings_ChangeLibrary}"/>
+                </StackPanel>
+                <Border Classes="notice error" IsVisible="{Binding Library.HasFolderError}" Margin="0">
+                  <TextBlock Text="{Binding Library.FolderError}" Classes="caption" AutomationProperties.LiveSetting="Polite"/>
+                </Border>
+                <TextBlock Text="{s:Text Settings_FolderLocked}" Classes="caption" IsVisible="{Binding !CanChangeFolder}"/>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="{s:Text Settings_AfterInstall}" Classes="group-title"/>
+            <Border Classes="card" Padding="18,14">
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="{s:Text Options_Keep}" Classes="body"/>
+                  <TextBlock Text="{s:Text Options_KeepHint}" Classes="caption"/>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Install.KeepDownloads}" AutomationProperties.Name="{s:Text Options_Keep}"
+                              AutomationProperties.HelpText="{s:Text Options_KeepHint}"/>
+              </Grid>
+            </Border>
+            <Grid ColumnDefinitions="Auto,*" Margin="12,14" ColumnSpacing="10">
+              <PathIcon Width="15" Height="15" Data="{StaticResource IconLock}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+              <TextBlock Grid.Column="1" Text="{s:Text Settings_IPAWarning}" Classes="caption"/>
             </Grid>
           </StackPanel>
-        </Border>
-        <TextBlock Text="{s:Text Settings_Downloads}" Classes="eyebrow" Margin="0,26,0,10"/>
-        <Border Classes="card" Padding="18">
-          <StackPanel Spacing="16">
-            <StackPanel Spacing="5"><TextBlock Text="{s:Text Settings_Folder}" Classes="title"/><TextBlock Text="{Binding Services.DownloadDirectory}" Classes="caption"/></StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Content="{s:Text Settings_Open}" Click="OpenFolder"/>
-              <Button Content="{s:Text Settings_Change}" Command="{Binding ChangeFolderCommand}"/>
-            </StackPanel>
-            <Border Classes="separator"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><TextBlock Text="{s:Text Options_Keep}" Classes="body" VerticalAlignment="Center"/><ToggleSwitch Grid.Column="1" IsChecked="{Binding Install.KeepDownloads}" AutomationProperties.Name="{s:Text Options_Keep}"/></Grid>
-          </StackPanel>
-        </Border>
-        <TextBlock Text="{s:Text Settings_About}" Classes="eyebrow" Margin="0,26,0,10"/>
-        <Border Classes="card" Padding="18">
-          <StackPanel Spacing="14">
-            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{s:Text Settings_Version}" Classes="body"/><TextBlock Grid.Column="1" Text="{Binding VersionDisplay}" Classes="body muted"/></Grid>
-            <Border Classes="separator"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"><TextBlock Text="{s:Text Settings_AutoUpdate}" Classes="body" VerticalAlignment="Center"/><ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUpdateEnabled}" AutomationProperties.Name="{s:Text Settings_AutoUpdate}"/></Grid>
-            <Border Classes="separator"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <TextBlock x:Name="UpdateStatus" Text="{Binding UpdateStatusText}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"/>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button x:Name="UpdateLink" Classes="link" Content="{s:Text Settings_OpenUpdate}" Click="OpenUpdate" IsVisible="False"/>
-                <Button Content="{s:Text Settings_CheckUpdates}" Click="CheckUpdates"/>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{s:Text Settings_About}" AutomationProperties.Name="{s:Text Settings_About}">
+        <ScrollViewer Padding="{StaticResource DialogInset}">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="12,10,12,0">
+              <Image Width="48" Height="48" Source="avares://Perenos/Assets/AppIcon.png" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{s:Text App_Name}" Classes="title"/>
+                <SelectableTextBlock Text="{Binding VersionDisplay}" Classes="caption" AutomationProperties.Name="{s:Text Settings_Version}"/>
               </StackPanel>
             </Grid>
-            <Border Classes="separator"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"><TextBlock Text="{s:Text Settings_Accounts}" Classes="body" VerticalAlignment="Center"/><ComboBox x:Name="AccountBox" IsEnabled="{Binding CanSwitchAccount}" Grid.Column="1" MinWidth="200" SelectionChanged="AccountChanged" AutomationProperties.Name="{s:Text Settings_Accounts}"/></Grid>
-            <Border Classes="separator"/>
-            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{s:Text Settings_Source}" Classes="body"/><Button Grid.Column="1" Classes="link" Content="GitHub" Click="OpenGitHub"/></Grid>
-            <Border Classes="separator"/>
-            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{s:Text Settings_Licenses}" Classes="body"/><Button Grid.Column="1" Classes="link" Content="{s:Text Settings_View}" Click="OpenLicenses"/></Grid>
-            <Border Classes="separator"/>
-            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{s:Text Settings_Logs}" Classes="body"/><Button Grid.Column="1" Classes="link" Content="{s:Text Settings_OpenLogs}" Click="OpenLogs"/></Grid>
+            <Border Classes="card group">
+              <StackPanel>
+                <Grid Classes="row" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{s:Text Settings_AutoUpdate}" Classes="body"/>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUpdateEnabled}" AutomationProperties.Name="{s:Text Settings_AutoUpdate}"/>
+                </Grid>
+                <Border Classes="separator"/>
+                <StackPanel Spacing="8" Margin="0,10">
+                  <TextBlock x:Name="UpdateStatus" Text="{Binding UpdateStatusText}" Classes="caption" AutomationProperties.LiveSetting="Polite"/>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button x:Name="CheckButton" Content="{s:Text Settings_CheckUpdates}" Command="{Binding CheckForUpdatesCommand}"/>
+                    <Button x:Name="UpdateLink" Classes="link" Content="{s:Text Settings_OpenUpdate}" Command="{Binding OpenUpdateCommand}" IsVisible="{Binding HasUpdateLink}"/>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Classes="card group">
+              <StackPanel>
+                <Grid Classes="row" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{s:Text Settings_Source}" Classes="body"/>
+                  <Button Grid.Column="1" Classes="link" Click="OpenGitHub" AutomationProperties.Name="{s:Text Settings_Source}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="GitHub"/>
+                      <PathIcon Width="12" Height="12" Classes="accent" Data="{StaticResource IconExternal}"/>
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <Border Classes="separator"/>
+                <Grid Classes="row" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{s:Text Settings_Licenses}" Classes="body"/>
+                  <Button Grid.Column="1" Classes="link" Click="OpenLicenses" AutomationProperties.Name="{s:Text Settings_Licenses}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="{s:Text Settings_View}"/>
+                      <PathIcon Width="12" Height="12" Classes="accent" Data="{StaticResource IconExternal}"/>
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <Border Classes="separator"/>
+                <Grid Classes="row" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{s:Text Settings_Logs}" Classes="body"/>
+                  <Button Grid.Column="1" Classes="link" Click="OpenLogs" AutomationProperties.Name="{s:Text Settings_Logs}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="{s:Text Settings_OpenLogs}"/>
+                      <PathIcon Width="12" Height="12" Classes="accent" Data="{StaticResource IconExternal}"/>
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="{s:Text Settings_Disclaimer}" Classes="caption" Margin="12,2"/>
           </StackPanel>
-        </Border>
-        <TextBlock Text="{s:Text Settings_Disclaimer}" Classes="caption" Margin="0,18,0,0"/>
-      </StackPanel>
-    </ScrollViewer>
-    <Border Grid.Row="2" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0" Padding="20">
-      <Button Classes="secondary" Content="{s:Text Settings_Dialog.CloseButtonText}" HorizontalAlignment="Center" MinWidth="140" Click="CloseWindow"/>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+    <Border Grid.Row="2" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0" Padding="24,12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBlock Text="{s:Text Settings_Applied}" Classes="caption" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Classes="primary" IsCancel="True" Content="{s:Text Settings_Dialog.CloseButtonText}"
+                MinWidth="116" Click="CloseWindow"/>
+      </Grid>
     </Border>
   </Grid>
 </Window>

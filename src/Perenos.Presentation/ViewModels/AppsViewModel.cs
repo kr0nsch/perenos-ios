@@ -51,6 +51,7 @@ public sealed partial class AppsViewModel(
         var token = loading.Token;
         IsLoading = true;
         Error = null;
+        if (LoadedFromUdid is not null && LoadedFromUdid != source.Udid) ResetMarkedFilter();
         ClearForReload(LoadedFromUdid, source.Udid);
         LoadedFromUdid = null;
         try
@@ -109,6 +110,7 @@ public sealed partial class AppsViewModel(
         Error = null;
         IsLoading = false;
         Clear();
+        ResetMarkedFilter();
         SearchText = "";
     }
 

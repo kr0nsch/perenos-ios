@@ -118,8 +118,70 @@ public sealed partial class MainViewModel : ObservableObject
         finally { Interlocked.Decrement(ref _openDialogs); }
     }
 
-    [ObservableProperty]
-    public partial string UpdateStatusText { get; set; } = Loc.Get("Settings_CheckUpdatesHint");
+    private string _updateStatusKey = "Settings_CheckUpdatesHint";
+    private AppUpdateInfo? _availableUpdate;
+
+    public bool HasUpdateLink => _availableUpdate is not null;
+
+    public string UpdateStatusText => _availableUpdate is { } update
+        ? Loc.Format("Settings_UpdateAvailable", update.Component, update.Latest)
+        : Loc.Get(_updateStatusKey);
+
+    private void SetUpdateStatus(string key, AppUpdateInfo? available = null)
+    {
+        _updateStatusKey = key;
+        _availableUpdate = available;
+        OnPropertyChanged(nameof(UpdateStatusText));
+        OnPropertyChanged(nameof(HasUpdateLink));
+    }
+
+    [RelayCommand]
+    private async Task CheckForUpdatesAsync(CancellationToken token)
+    {
+        if (Services.IsDemo)
+        {
+            SetUpdateStatus("Settings_DemoUpdates");
+            return;
+        }
+
+        SetUpdateStatus("Settings_Checking");
+        try
+        {
+            // Only a complete app package is compatible with the bundled engine.
+            var result = await Updates.CheckAppAsync(Services.AppVersion, token);
+            token.ThrowIfCancellationRequested();
+            SetUpdateStatus("Settings_UpToDate", result);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            SetUpdateStatus("Settings_CheckUpdatesHint");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn("Update check failed.", ex);
+            SetUpdateStatus("Settings_UpdateFailed");
+        }
+    }
+
+    [RelayCommand]
+    private void OpenUpdate()
+    {
+        if (_availableUpdate is { } update)
+            Shell.Open(update.Url);
+    }
+
+    public bool ReduceMotion
+    {
+        get => Services.Settings.Current.ReduceMotion;
+        set
+        {
+            if (value == ReduceMotion) return;
+            Services.Settings.Current.ReduceMotion = value;
+            Services.Settings.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ShowDiscoveryPulse));
+        }
+    }
 
     public bool AutoUpdateEnabled
     {
@@ -156,7 +218,10 @@ public sealed partial class MainViewModel : ObservableObject
                         UpdateOutcome.FallbackOpened => "Update_Status_Fallback",
                         _ => "Settings_UpdateFailed",
                     };
-                    dispatcher.TryEnqueue(() => UpdateStatusText = Loc.Get(key));
+                    dispatcher.TryEnqueue(() =>
+                    {
+                        if (!CheckForUpdatesCommand.IsRunning) SetUpdateStatus(key);
+                    });
                     if (outcome == UpdateOutcome.RestartRequested)
                     {
                         Services.Settings.Save();
@@ -166,7 +231,10 @@ public sealed partial class MainViewModel : ObservableObject
                 catch (Exception ex)
                 {
                     AppLog.Warn($"Update check failed: {ex.Message}");
-                    dispatcher.TryEnqueue(() => UpdateStatusText = Loc.Get("Settings_UpdateFailed"));
+                    dispatcher.TryEnqueue(() =>
+                    {
+                        if (!CheckForUpdatesCommand.IsRunning) SetUpdateStatus("Settings_UpdateFailed");
+                    });
                 }
             }
             await Task.Delay(nextCheck).ConfigureAwait(false);
@@ -283,14 +351,22 @@ public sealed partial class MainViewModel : ObservableObject
         ? Loc.Format("Steps_Progress", StepIndex + 1, StepCount, StepName)
         : "";
 
-    public bool PrimaryShowsForward => !Install.IsRunning;
+    public bool PrimaryShowsForward => !IsInstallStep;
+
+    public bool PrimaryShowsStop => IsInstallStep && Install.IsRunning;
+
+    public bool PrimaryShowsDone => IsInstallStep && Install.IsFinished;
 
     private string StepName => Step switch
     {
         WizardStep.Source when Flow is Flow.Now or Flow.Save => Loc.Get("Step_OldIPhone"),
         WizardStep.Source => Loc.Get("Step_YourIPhone"),
         WizardStep.Target => Loc.Get("Step_NewIPhone"),
+        WizardStep.Apps when ShowRestoreSignIn => Loc.Get("SignIn_DialogTitle"),
         WizardStep.Apps => Loc.Get("Step_Apps"),
+        WizardStep.Install when ShowSignInPanel => Loc.Get("SignIn_DialogTitle"),
+        WizardStep.Install when Install.IsReady => Loc.Get(Flow == Flow.Save ? "Step_ReviewSave" : "Step_ReviewInstall"),
+        WizardStep.Install when Install.IsFinished => Loc.Get("Step_Results"),
         WizardStep.Install when Flow == Flow.Save => Loc.Get("Step_Save"),
         _ => Loc.Get("Step_Install"),
     };
@@ -318,21 +394,31 @@ public sealed partial class MainViewModel : ObservableObject
 
     // Device steps -----------------------------------------------------------------------
 
+    private bool HasCandidate => Devices.IsServiceAvailable && Devices.Devices.Any(d =>
+        !(Flow == Flow.Now && IsTargetStep && IsSource(d)));
+
+    public bool WaitingForDevice => IsDeviceStep && Devices.IsServiceAvailable && Devices.IsEmpty;
+
+    public bool ShowDeviceList => Devices.IsServiceAvailable && Devices.HasDevices;
+
+    public bool ShowDiscoveryPulse => WaitingForDevice && !ReduceMotion;
+
     public string DeviceStepTitle => (Flow, Step) switch
     {
-        (Flow.Save, WizardStep.Source) => Loc.Get("Old_Title"),
-        (Flow.InstallSaved, WizardStep.Target) => Loc.Get("New_Title"),
-        (Flow.Restore, WizardStep.Source) => Loc.Get("Restore_DeviceTitle"),
-        (_, WizardStep.Target) => Loc.Get("Target_Title"),
-        _ => Loc.Get("Source_Title"),
+        (Flow.Restore, _) => Loc.Get(HasCandidate ? "Ux_PickDevice" : "Restore_DeviceTitle"),
+        (_, WizardStep.Target) => Loc.Get(HasCandidate ? "Device_PickTarget" : "New_Title"),
+        _ => Loc.Get(HasCandidate ? "Device_PickSource" : Flow == Flow.Save ? "Old_Title" : "Source_Title"),
     };
 
     public string DeviceStepSubtitle => (Flow, Step) switch
     {
-        (Flow.InstallSaved, WizardStep.Target) => Loc.Get("New_Subtitle"),
-        (Flow.Restore, WizardStep.Source) => Loc.Get("Restore_DeviceSubtitle"),
+        _ when Devices.IsServiceMissing => "",
+        (Flow.InstallSaved, _) => Loc.Get("New_Subtitle"),
+        (Flow.Restore, _) when HasCandidate => Loc.Get("Ux_DeviceHint"),
+        (Flow.Restore, _) => Loc.Get("Restore_DeviceSubtitle"),
         (_, WizardStep.Target) => Loc.Get("Target_Subtitle"),
-        _ => Loc.Get("Source_Subtitle"),
+        (Flow.Save, _) when HasCandidate => Loc.Get("Device_SaveHint"),
+        _ => Loc.Get(HasCandidate ? "Device_SourceHint" : "Source_Subtitle"),
     };
 
     public string DeviceStepTone => Flow switch
@@ -354,7 +440,15 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string AppsTitle => Loc.Get(Flow == Flow.Restore ? "Restore_AppsTitle" : "Apps_Title");
 
-    public string SearchPlaceholder => Loc.Get(Flow == Flow.Restore ? "Restore_Search" : "Apps_Search");
+    public static string SearchGesture => OperatingSystem.IsMacOS() ? "⌘F" : "Ctrl+F";
+
+    public static string SettingsGesture => OperatingSystem.IsMacOS() ? "⌘," : "Ctrl+,";
+
+    public string SettingsHelp => $"{Loc.Get("Settings_Button")} ({SettingsGesture})";
+
+    public string SearchHelp => Loc.Format("Search_Shortcuts", SearchGesture);
+
+    public string SearchPlaceholder => Loc.Get(Flow == Flow.Restore ? "Search_Prompt" : "Search_ListPrompt");
 
     [RelayCommand]
     private void ClearFilters()
@@ -364,19 +458,31 @@ public sealed partial class MainViewModel : ObservableObject
             Restore.Filter = RestoreFilter.All;
     }
 
-    public string AppsSubtitle => Flow switch
+    public string AppsSubtitle => FormatAppsSubtitle(compact: false);
+
+    public string AppsSubtitleDisplay => FormatAppsSubtitle(compact: true);
+
+    private string FormatAppsSubtitle(bool compact)
     {
-        Flow.InstallSaved => Loc.Format("Saved_Subtitle", Target?.Name ?? "iPhone"),
-        Flow.Save => Source is null ? "" : Loc.Format("Apps_SubtitleSave", Source.Name),
-        Flow.Restore => Loc.Format("Restore_AppsSubtitle", Source?.Name ?? "iPhone"),
-        _ => Source is null ? "" : Loc.Format("Apps_Subtitle", Source.Name),
-    };
+        var device = Flow == Flow.InstallSaved ? Target : Source;
+        if (device is null && Flow is Flow.Now or Flow.Save)
+            return "";
+        var key = Flow switch
+        {
+            Flow.InstallSaved => "Saved_Subtitle",
+            Flow.Save => "Apps_SubtitleSave",
+            Flow.Restore => "Restore_AppsSubtitle",
+            _ => "Apps_Subtitle",
+        };
+        return Loc.Format(key, (compact ? device?.InlineName : device?.Name) ?? "iPhone");
+    }
 
     public bool ShowStorefrontStatus => IsAppsStep && Flow is Flow.Now or Flow.Save && Apps.ShowStorefrontStatus;
 
     public bool ShowRestoreSignIn => IsAppsStep && Flow == Flow.Restore && !Account.IsSignedIn;
 
     public bool ShowRestoreContent => !ShowRestoreSignIn;
+    public bool IsRestoreFlow => Flow == Flow.Restore;
 
     public bool ShowSaveRestoreApps => IsAppsStep && Flow == Flow.Restore && Account.IsSignedIn && Restore.ShowList;
 
@@ -409,7 +515,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string InstallSubtitle => (Flow, Install.State) switch
     {
-        (Flow.Save, InstallState.Running) => Loc.Get("Save_Subtitle_Running"),
+        (Flow.Save, InstallState.Running) => Loc.Format("Save_Subtitle_Running", Install.CompletedCount + Install.FailedCount, Install.Items.Count),
         (Flow.Save, InstallState.Finished) when AllDone => Loc.Format("Save_Subtitle_Done", Loc.Plural("Apps_Count", Install.CompletedCount)),
         (Flow.Save, InstallState.Finished) => Loc.Format("Save_Subtitle_Problems", Install.CompletedCount, Install.Items.Count - Install.CompletedCount),
         (_, InstallState.Running) => Loc.Format("Install_Subtitle_Running", Install.CompletedCount + Install.FailedCount, Install.Items.Count, Install.TargetName),
@@ -417,42 +523,23 @@ public sealed partial class MainViewModel : ObservableObject
         (_, InstallState.Finished) => Loc.Format("Install_Subtitle_Problems", Install.CompletedCount, Install.Items.Count - Install.CompletedCount),
         _ when NeedsSignIn && !Account.IsSignedIn => Loc.Get(Flow == Flow.Save ? "Save_Subtitle_SignIn" : "Install_Subtitle_SignIn"),
         _ when _resumeDownloads is { Count: 0 } => Loc.Get("Failure_AccountMismatch"),
+        _ when ReviewingRetry => Loc.Format("Review_Retry", ReviewCount),
         _ when HasCatalogCandidates => Loc.Get("Restore_ReviewSubtitle"),
         (Flow.Save, _) => Loc.Format("Save_Subtitle_Ready", Loc.Plural("Apps_Count", SelectedCount)),
         (Flow.InstallSaved, _) => Loc.Format("InstallSaved_Subtitle_Ready", Loc.Plural("Apps_Count", SelectedCount), Target?.Name ?? "iPhone"),
         _ => Loc.Format("Install_Subtitle_Ready", Loc.Plural("Apps_Count", SelectedCount), Target?.Name ?? "iPhone"),
     };
 
-    public string InstallGlyph => Install.State switch
-    {
-        InstallState.Finished when AllDone => "",
-        InstallState.Finished => "",
-        _ when NeedsSignIn && !Account.IsSignedIn && Install.IsReady => "",
-        _ when Flow == Flow.InstallSaved => "",
-        _ => "",
-    };
-
-    public string InstallTone => Install.State switch
-    {
-        InstallState.Finished when AllDone => "Green",
-        InstallState.Finished => "Orange",
-        _ when NeedsSignIn && !Account.IsSignedIn && Install.IsReady => "Indigo",
-        _ => Flow switch
-        {
-            Flow.Save => "Indigo",
-            Flow.InstallSaved => "Teal",
-            _ => "Blue",
-        },
-    };
-
-    /// <summary>Overall progress for the ring around the hero badge; -1 hides the ring.</summary>
-    public double InstallRingProgress => Install.IsRunning ? Install.OverallProgress : -1;
-
     public bool InstallGlyphIsSuccess => Install.IsFinished && AllDone;
 
     public bool InstallGlyphIsWarning => Install.IsFinished && !AllDone;
 
-    public bool InstallGlyphIsNormal => !InstallGlyphIsSuccess && !InstallGlyphIsWarning;
+    public bool ShowTransferGlyph => !Install.IsFinished && !ShowSignInPanel;
+
+    public bool ShowTargetWarning => IsInstallStep && Flow != Flow.Save && Target?.IsReady != true &&
+        (ShowInstallSummary || ShowSecondary);
+
+    public bool CanRetry => ShowSecondary && !ShowTargetWarning && !Account.IsBusy;
 
     public bool ShowSignInPanel => ShowRestoreSignIn || IsInstallStep && Install.IsReady && NeedsSignIn && !Account.IsSignedIn;
 
@@ -462,9 +549,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool ShowVersionOption => Flow is Flow.Now or Flow.Save;
 
+    public bool ShowVersionAdvice => ShowInstallSummary && ShowOptions && ShowVersionOption &&
+        AppList.SelectedItems.Any(item => item.HasPinned);
+
+    public string VersionAdvice => Loc.Get(Install.UseSourceVersion ? "Options_SourceOverrides" : "Options_PinsApply");
+
     public bool ShowFreeOption => Flow is Flow.Now or Flow.Save;
 
     public bool ShowKeepOption => Flow is Flow.Now or Flow.Restore;
+
+    public bool ShowKeepSeparator => ShowKeepOption && ShowFreeOption;
 
     public bool ShowSummaryTo => Flow != Flow.Save;
 
@@ -485,11 +579,16 @@ public sealed partial class MainViewModel : ObservableObject
     private bool HasCatalogCandidates => (Flow == Flow.Restore || _restoreAppsToSave is not null)
         && Restore.SelectedCatalogCount > 0;
 
-    private string RestoreSources => Restore.SelectedCatalogCount is > 0 and var catalog
-        ? Loc.Format("Summary_RestoreSources", Restore.SelectedCount - catalog, catalog)
-        : Loc.Get("Summary_Purchases");
-
-    public string SummaryApps => Loc.Plural("Apps_Count", SelectedCount);
+    private string RestoreSources
+    {
+        get
+        {
+            var catalog = Restore.SelectedCatalogCount;
+            if (catalog == 0) return Loc.Get("Summary_Purchases");
+            if (catalog == Restore.SelectedCount) return Loc.Get("Review_Catalog");
+            return Loc.Format("Summary_RestoreSources", Restore.SelectedCount - catalog, catalog);
+        }
+    }
 
     public string SummaryAccount => Flow == Flow.InstallSaved
         ? SavedAccounts.Count switch
@@ -536,13 +635,28 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool ShowBack => Step != WizardStep.Start && !(IsInstallStep && !Install.IsReady);
 
-    public string BackText => Loc.Get("Footer_BackText");
+    public string BackText => Step switch
+    {
+        WizardStep.Later => Loc.Get("Footer_ToHome"),
+        WizardStep.Source => Loc.Get(Flow == Flow.Save ? "Footer_ToLibrary" : "Footer_ToHome"),
+        WizardStep.Apps => Loc.Get(Flow is Flow.Now or Flow.Save ? "Step_OldIPhone" : "Footer_BackDevice"),
+        WizardStep.Target => Loc.Get(Flow == Flow.InstallSaved ? "Footer_ToLibrary" : "Footer_ToApps"),
+        WizardStep.Install when _resumeDownloads is not null => Loc.Get("Footer_ToLibrary"),
+        WizardStep.Install => Loc.Get(Flow == Flow.Now ? "Step_NewIPhone" : "Footer_ToApps"),
+        _ => Loc.Get("Footer_BackText"),
+    };
 
     public string PrimaryText => Step switch
     {
+        WizardStep.Source when Flow == Flow.Restore && !Account.IsSignedIn => Loc.Get("Account_SignInButton"),
+        WizardStep.Source => Loc.Get("Footer_ToApps"),
+        WizardStep.Apps when Flow == Flow.Now => Loc.Get("Footer_ChooseIPhone"),
+        WizardStep.Target when Flow == Flow.InstallSaved => Loc.Get("Footer_ToApps"),
+        WizardStep.Apps or WizardStep.Target when NeedsSignIn && !Account.IsSignedIn => Loc.Get("Account_SignInButton"),
+        WizardStep.Apps or WizardStep.Target => Loc.Get("Footer_ReviewSelection"),
         WizardStep.Install => Install.State switch
         {
-            InstallState.Running => Loc.Get("Footer_Stop"),
+            InstallState.Running => Loc.Get(Install.IsStopping ? "Footer_Stopping" : "Footer_Stop"),
             InstallState.Finished => Loc.Get("Footer_Done"),
             _ when _restoreAppsToSave is not null => Loc.Get("Restore_SaveIpa"),
             _ => Loc.Get(Flow == Flow.Save ? "Footer_Save" : "Footer_Install"),
@@ -552,9 +666,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsPrimaryEnabled => Step switch
     {
-        WizardStep.Source => Source?.IsReady == true,
+        WizardStep.Source => Devices.IsServiceAvailable && Source?.IsReady == true,
         WizardStep.Apps => AppList.HasSelection && !AppList.IsLoading && (Flow != Flow.Restore || Account.IsSignedIn),
-        WizardStep.Target => Target?.IsReady == true && (Flow == Flow.InstallSaved || !IsSource(Target)),
+        WizardStep.Target => Devices.IsServiceAvailable && Target?.IsReady == true && (Flow == Flow.InstallSaved || !IsSource(Target)),
+        WizardStep.Install when Install.IsStopping || Account.IsBusy => false,
+        WizardStep.Install when ReviewingRetry && !CanReviewApps => false,
         WizardStep.Install => Install.State != InstallState.Ready || Flow switch
         {
             Flow.Save => Account.IsSignedIn && (_resumeDownloads?.Count ?? _restoreAppsToSave?.Count ?? Apps.SelectedCount) > 0,
@@ -565,19 +681,21 @@ public sealed partial class MainViewModel : ObservableObject
     };
 
     /// <summary>The start screens navigate by their rows; the sign-in form has its own button.</summary>
-    public bool ShowPrimary => Step is not (WizardStep.Start or WizardStep.Later) && !ShowSignInPanel;
+    public bool ShowPrimary => Step is not (WizardStep.Start or WizardStep.Later) && !ShowSignInPanel
+        && (!IsAppsStep || AppList.ShowList);
 
     public bool ShowSecondary => IsInstallStep && Install.IsFinished && Install.RetryableCount > 0;
 
-    public string SecondaryText => Loc.Get("Footer_Retry");
+    public string SecondaryText => NeedsSignIn && !Account.IsSignedIn
+        ? Loc.Get("Footer_SignInRetry") : Loc.Format("Footer_RetryCount", Install.RetryableCount);
 
     public string FooterHint => Step switch
     {
         WizardStep.Start => Loc.Get("Start_Footer"),
-        WizardStep.Apps when ShowRestoreSignIn => "",
-        WizardStep.Apps => AppList.SelectionSummary,
+        WizardStep.Apps when !ShowRestoreSignIn && AppList.ShowNoMatches && !AppList.HasSelection => "",
+        WizardStep.Apps when !ShowRestoreSignIn && AppList.ShowList => AppList.SelectionSummary,
+        WizardStep.Target when Flow == Flow.Now && Devices.Devices is [var only] && IsSource(only) => Loc.Get("Footer_ConnectOtherIPhone"),
         WizardStep.Target when Flow == Flow.Now && Target is not null && IsSource(Target) => Loc.Get("Target_SameDevice"),
-        WizardStep.Install when Install.IsReady && Flow != Flow.Save && Target?.IsReady != true => Loc.Get("Install_TargetMissing"),
         _ => "",
     };
 
@@ -590,6 +708,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (IsToolMissing)
             return;
+        Source = null;
+        Target = null;
         Begin(Flow.Now, WizardStep.Source);
     }
 
@@ -647,22 +767,46 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void OpenFolder() => Library.OpenFolder();
+    private Task OpenFolderAsync() => Library.OpenFolderAsync();
 
-    [RelayCommand]
+    // Keep an active selection or a completed save linked to its original files.
+    public bool CanChangeFolder => !Install.IsRunning && _resumeDownloads is null &&
+        !(Flow == Flow.Save && IsInstallStep && Install.IsFinished) &&
+        !(Flow == Flow.InstallSaved && (IsTargetStep || IsAppsStep || IsInstallStep));
+
+    [RelayCommand(CanExecute = nameof(CanChangeFolder))]
     private async Task ChangeFolderAsync()
     {
-        if (FolderPicker is null || await FolderPicker() is not { Length: > 0 } folder)
+        if (!CanChangeFolder || FolderPicker is null)
+            return;
+        Library.SetActionError(null);
+        string? folder;
+        try
+        {
+            folder = await FolderPicker();
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Could not show the folder picker ({ex.GetType().Name}).");
+            Library.SetActionError("Folder_PickerFailed");
+            return;
+        }
+        if (!CanChangeFolder || string.IsNullOrWhiteSpace(folder))
             return;
         Library.ChangeFolder(folder);
         await Library.RefreshAsync();
+        if (Flow == Flow.Save && _restoreAppsToSave is null && (IsAppsStep || IsInstallStep))
+            Apps.ShowSaved(Library.Scan);
         RefreshPending();
         RefreshAll();
     }
 
     public void RefreshLocalization()
     {
-        UpdateStatusText = Loc.Get("Settings_CheckUpdatesHint");
         RefreshAll();
         OnPropertyChanged((string?)null);
         Devices.RefreshLocalization();
@@ -740,9 +884,10 @@ public sealed partial class MainViewModel : ObservableObject
         RefreshAll();
     }
 
-    [RelayCommand(AllowConcurrentExecutions = true)]
+    [RelayCommand(CanExecute = nameof(CanRetry))]
     private async Task SecondaryAsync()
     {
+        if (!CanRetry) return;
         if (NeedsSignIn && !Account.IsSignedIn)
             Install.PrepareRetryAfterSignIn();
         else
@@ -818,6 +963,7 @@ public sealed partial class MainViewModel : ObservableObject
             await LoadRestoreAppsAsync(refresh: true);
         else if (Source is not null)
         {
+            Restore.ResetVersions();
             await Apps.LoadAsync(Source, refresh: true);
             Apps.ShowSaved(Flow == Flow.Save ? Library.Scan : null);
         }
@@ -832,6 +978,8 @@ public sealed partial class MainViewModel : ObservableObject
         _resumeDownloads = resumeDownloads;
         _restoreAppsToSave = null;
         _restoreAccountKey = null;
+        _sourceUdid = null;
+        _targetUdid = null;
         Flow = flow;
         Step = first;
         AutoSelect();
@@ -867,8 +1015,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Interrupted downloads from a previous run, resumable after restart.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPendingDownloads))]
+    [NotifyPropertyChangedFor(nameof(HasPendingDownloads), nameof(PendingText))]
     public partial int PendingDownloadCount { get; set; }
+
+    public string PendingText => Loc.Format("Library_Pending", PendingDownloadCount);
 
     public bool HasPendingDownloads => PendingDownloadCount > 0 && !IsToolMissing;
 
@@ -978,6 +1128,8 @@ public sealed partial class MainViewModel : ObservableObject
     private void AutoSelect()
     {
         var ready = Devices.Devices.Where(d => d.IsReady).ToList();
+        if (IsSourceStep && Source is not null && Devices.Find(Source.Udid) != Source)
+            Source = null;
         if (IsSourceStep && Source is null && ready.Count > 0)
             Source = ready[0];
         // With several iPhones plugged in, the new one is most likely the one on the newest iOS.
@@ -992,7 +1144,7 @@ public sealed partial class MainViewModel : ObservableObject
         foreach (var device in Devices.Devices)
         {
             device.IsSourceDevice = IsTargetStep && Flow == Flow.Now && IsSource(device);
-            device.IsChosen = (IsSourceStep && device.Udid == Source?.Udid) || (IsTargetStep && device.Udid == Target?.Udid);
+            device.IsChosen = device.IsReady && ((IsSourceStep && device.Udid == Source?.Udid) || (IsTargetStep && device.Udid == Target?.Udid));
         }
     }
 
@@ -1001,16 +1153,54 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void OnChildChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (sender == Install && e.PropertyName == nameof(InstallViewModel.OverallProgress))
+        // List bindings observe their own rows. A search must not rebuild the wizard route,
+        // device flags, review summary or settings on every individual list notification.
+        if (sender is AppListViewModel list && e.PropertyName is { Length: > 0 } property)
         {
-            OnPropertyChanged(nameof(InstallRingProgress));
+            if (IsAppsStep && ReferenceEquals(AppList, list))
+            {
+                if (property is nameof(AppListViewModel.SelectionSummary) or nameof(AppListViewModel.ShowNoMatches)
+                    or nameof(AppListViewModel.ShowList))
+                {
+                    OnPropertyChanged(nameof(FooterHint));
+                    OnPropertyChanged(nameof(HasFooterHint));
+                }
+                if (property is nameof(AppListViewModel.ShowList) or nameof(AppListViewModel.HasSelection))
+                {
+                    OnPropertyChanged(nameof(ShowSaveRestoreApps));
+                    OnPropertyChanged(nameof(IsPrimaryEnabled));
+                    OnPropertyChanged(nameof(ShowPrimary));
+                    PrimaryCommand.NotifyCanExecuteChanged();
+                    SaveRestoreAppsCommand.NotifyCanExecuteChanged();
+                }
+                if (property == nameof(AppsViewModel.ShowStorefrontStatus))
+                    OnPropertyChanged(nameof(ShowStorefrontStatus));
+            }
+            else if (IsInstallStep && property == nameof(AppListViewModel.SelectedCount))
+                RefreshAll();
             return;
         }
+        if (sender == Install && e.PropertyName is { Length: > 0 } installProperty)
+        {
+            // Progress, row filters and per-item changes already have direct bindings.
+            if (Install.IsRunning && installProperty is nameof(InstallViewModel.CompletedCount)
+                or nameof(InstallViewModel.FailedCount) or nameof(InstallViewModel.TargetName))
+            {
+                OnPropertyChanged(nameof(InstallSubtitle));
+                return;
+            }
+            if (installProperty is not (nameof(InstallViewModel.State) or nameof(InstallViewModel.IsStopping)
+                or nameof(InstallViewModel.WasCanceled) or nameof(InstallViewModel.CompletedCount)
+                or nameof(InstallViewModel.FailedCount) or nameof(InstallViewModel.TargetName)))
+                return;
+        }
         if (sender == Account && e.PropertyName is nameof(AccountViewModel.InputEmail)
-            or nameof(AccountViewModel.InputPassword) or nameof(AccountViewModel.InputCode))
+            or nameof(AccountViewModel.InputPassword) or nameof(AccountViewModel.InputCode) or nameof(AccountViewModel.HasCodeFormatError))
             return;
         if (sender == Install && e.PropertyName == nameof(InstallViewModel.State) && Install.IsFinished && Install.NeedsSignIn)
             Account.MarkSessionExpired();
+        if (sender == Account && e.PropertyName == nameof(AccountViewModel.State))
+            Restore.ResetVersions();
         if (sender == Account && e.PropertyName == nameof(AccountViewModel.State) && !Account.IsChecking)
         {
             RefreshPending();
@@ -1043,26 +1233,30 @@ public sealed partial class MainViewModel : ObservableObject
 
     private static readonly string[] Derived =
     [
-        nameof(CanSwitchAccount),
+        nameof(CanSwitchAccount), nameof(CanChangeFolder),
         nameof(IsStartStep), nameof(IsLaterStep), nameof(IsSourceStep), nameof(IsAppsStep), nameof(IsTargetStep), nameof(IsInstallStep),
-        nameof(IsDeviceStep), nameof(AppList), nameof(CanNavigate), nameof(NavigationSection), nameof(NavigationTitle), nameof(ServiceTitle), nameof(ServiceBody), nameof(ServiceHelp), nameof(StepCount), nameof(StepIndex), nameof(ShowStepProgress), nameof(StepCaption), nameof(StepProgress), nameof(PrimaryShowsForward), nameof(CanDownload), nameof(NowSubtitle), nameof(RestoreSubtitle), nameof(LaterSubtitle), nameof(LaterSubtitleIsAccent),
+        nameof(IsDeviceStep), nameof(AppList), nameof(CanNavigate), nameof(NavigationSection), nameof(NavigationTitle), nameof(ServiceTitle), nameof(ServiceBody), nameof(ServiceHelp), nameof(StepCount), nameof(StepIndex), nameof(ShowStepProgress), nameof(StepCaption), nameof(StepProgress), nameof(PrimaryShowsForward), nameof(PrimaryShowsStop), nameof(PrimaryShowsDone), nameof(CanDownload), nameof(NowSubtitle), nameof(RestoreSubtitle), nameof(LaterSubtitle), nameof(LaterSubtitleIsAccent),
         nameof(SaveSubtitle), nameof(CanInstallSaved), nameof(InstallSavedSubtitle), nameof(FolderDisplay),
-        nameof(DeviceStepTitle), nameof(DeviceStepSubtitle), nameof(DeviceStepTone), nameof(AppsTitle), nameof(AppsSubtitle), nameof(SearchPlaceholder), nameof(ShowStorefrontStatus), nameof(ShowRestoreSignIn), nameof(ShowRestoreContent), nameof(ShowSaveRestoreApps),
-        nameof(InstallTitle), nameof(InstallSubtitle), nameof(InstallGlyph), nameof(InstallTone), nameof(InstallRingProgress),
-        nameof(InstallGlyphIsSuccess), nameof(InstallGlyphIsWarning), nameof(InstallGlyphIsNormal),
-        nameof(ShowSignInPanel), nameof(ShowInstallSummary), nameof(ShowOptions), nameof(ShowVersionOption), nameof(ShowFreeOption), nameof(ShowKeepOption), nameof(ShowSummaryTo),
-        nameof(ShowSummaryFolder), nameof(ShowSignOut), nameof(SummaryFrom), nameof(SummaryTo), nameof(SummaryApps), nameof(SummaryAccount),
+        nameof(WaitingForDevice), nameof(ShowDeviceList), nameof(ShowDiscoveryPulse), nameof(DeviceStepTitle), nameof(DeviceStepSubtitle), nameof(DeviceStepTone), nameof(AppsTitle), nameof(AppsSubtitle), nameof(AppsSubtitleDisplay), nameof(SearchPlaceholder), nameof(ShowStorefrontStatus), nameof(ShowRestoreSignIn), nameof(ShowRestoreContent), nameof(IsRestoreFlow), nameof(ShowSaveRestoreApps),
+        nameof(InstallTitle), nameof(InstallSubtitle), nameof(ShowTargetWarning), nameof(CanRetry),
+        nameof(InstallGlyphIsSuccess), nameof(InstallGlyphIsWarning), nameof(ShowTransferGlyph),
+        nameof(ShowSignInPanel), nameof(ShowInstallSummary), nameof(ShowOptions), nameof(ShowVersionOption), nameof(ShowFreeOption), nameof(ShowVersionAdvice), nameof(VersionAdvice), nameof(ShowKeepOption), nameof(ShowKeepSeparator), nameof(ShowSummaryTo),
+        nameof(ShowSummaryFolder), nameof(ShowSignOut), nameof(SummaryFrom), nameof(SummaryTo), nameof(SummaryAccount),
+        nameof(ReviewApps), nameof(CanReviewApps), nameof(ReviewCountText),
         nameof(InstallFootnote), nameof(ShowSaveDoneCard), nameof(SaveDoneStep1), nameof(SaveDoneFootnote), nameof(ShowAccountCard),
         nameof(AccountCardText), nameof(ShowBack), nameof(BackText), nameof(PrimaryText), nameof(IsPrimaryEnabled), nameof(ShowPrimary),
-        nameof(ShowSecondary), nameof(FooterHint), nameof(HasFooterHint),
+        nameof(ShowSecondary), nameof(SecondaryText), nameof(FooterHint), nameof(HasFooterHint),
     ];
 
     private void RefreshAll()
     {
         UpdateDeviceFlags();
+        RefreshRoute();
         foreach (var name in Derived)
             OnPropertyChanged(name);
         PrimaryCommand.NotifyCanExecuteChanged();
         SaveRestoreAppsCommand.NotifyCanExecuteChanged();
+        ChangeFolderCommand.NotifyCanExecuteChanged();
+        SecondaryCommand.NotifyCanExecuteChanged();
     }
 }

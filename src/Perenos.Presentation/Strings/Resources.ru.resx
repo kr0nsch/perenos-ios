@@ -5,14 +5,14 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="App_Name" xml:space="preserve"><value>Перенос</value></data>
-  <data name="Source_Title" xml:space="preserve"><value>Подключите iPhone с вашими приложениями</value></data>
-  <data name="Source_Subtitle" xml:space="preserve"><value>Используйте USB-кабель. Разблокируйте iPhone и нажмите «Доверять», если он спросит, доверять ли этому компьютеру.</value></data>
+  <data name="Source_Title" xml:space="preserve"><value>Подключите старый iPhone</value></data>
+  <data name="Source_Subtitle" xml:space="preserve"><value>Подключите iPhone по USB, разблокируйте его и нажмите «Доверять», если появится запрос.</value></data>
   <data name="Target_Title" xml:space="preserve"><value>Подключите iPhone, на который нужно установить</value></data>
-  <data name="Target_Subtitle" xml:space="preserve"><value>Первый iPhone можно отключить или оставить подключённым. Выберите, куда установить приложения.</value></data>
-  <data name="Target_SameDevice" xml:space="preserve"><value>Выберите другой iPhone, а не тот, с которого берутся приложения.</value></data>
+  <data name="Target_Subtitle" xml:space="preserve"><value>Выберите новый iPhone. Старый можно отключить от компьютера.</value></data>
+  <data name="Target_SameDevice" xml:space="preserve"><value>Для установки нужен другой iPhone.</value></data>
   <data name="Service_Title" xml:space="preserve"><value>Нужно приложение «Устройства Apple»</value></data>
   <data name="Service_Body" xml:space="preserve"><value>Установите бесплатное приложение «Устройства Apple» из Microsoft Store, чтобы Windows могла работать с iPhone, затем переподключите iPhone.</value></data>
-  <data name="Service_Get" xml:space="preserve"><value>Установить</value></data>
+  <data name="Service_Get" xml:space="preserve"><value>Открыть Microsoft Store</value></data>
   <data name="Device_Retry" xml:space="preserve"><value>Повторить</value></data>
   <data name="Devices_Searching" xml:space="preserve"><value>Поиск подключённого iPhone…</value></data>
   <data name="Devices_Help" xml:space="preserve"><value>iPhone не появляется?</value></data>
@@ -31,13 +31,13 @@
   <data name="Device_Status_Reconnect" xml:space="preserve"><value>Переподключите iPhone</value></data>
   <data name="Device_Role_Source" xml:space="preserve"><value>Источник</value></data>
   <data name="Apps_Title" xml:space="preserve"><value>Выберите приложения</value></data>
-  <data name="Apps_Subtitle" xml:space="preserve"><value>Приложения из App Store на «{0}». Отметьте те, которые нужно установить на другой iPhone.</value></data>
+  <data name="Apps_Subtitle" xml:space="preserve"><value>Отметьте приложения с «{0}» для переноса на другой iPhone.</value></data>
   <data name="Apps_Search" xml:space="preserve"><value>Поиск</value></data>
   <data name="Apps_SortByName" xml:space="preserve"><value>По имени</value></data>
-  <data name="Apps_SortBySize" xml:space="preserve"><value>Сначала большие</value></data>
+  <data name="Apps_SortBySize" xml:space="preserve"><value>По размеру</value></data>
   <data name="Apps_TryAgain" xml:space="preserve"><value>Повторить</value></data>
   <data name="Apps_NoMatches" xml:space="preserve"><value>Ничего не найдено</value></data>
-  <data name="Apps_SelectAll" xml:space="preserve"><value>Выбрать видимые</value></data>
+  <data name="Apps_SelectAll" xml:space="preserve"><value>Выбрать все</value></data>
   <data name="Apps_SelectVisibleHint" xml:space="preserve"><value>Только приложения в текущем фильтре и поисковой выдаче</value></data>
   <data name="Apps_DeselectAll" xml:space="preserve"><value>Снять выбор</value></data>
   <data name="Apps_NoneSelected" xml:space="preserve"><value>Выберите хотя бы одно приложение</value></data>
@@ -77,10 +77,10 @@
   <data name="SignIn_Password" xml:space="preserve"><value>Обязательно</value></data>
   <data name="SignIn_CodeLabel" xml:space="preserve"><value>Код</value></data>
   <data name="SignIn_Code" xml:space="preserve"><value>6 цифр</value></data>
-  <data name="SignIn_CodeHint" xml:space="preserve"><value>Введите код проверки, показанный на других ваших устройствах Apple или отправленный на доверенный номер.</value></data>
-  <data name="SignIn_UseAnother" xml:space="preserve"><value>Отмена</value></data>
+  <data name="SignIn_CodeHint" xml:space="preserve"><value>Введите 6 цифр с доверенного устройства Apple или из СМС.</value></data>
+  <data name="SignIn_UseAnother" xml:space="preserve"><value>Изменить данные входа</value></data>
   <data name="SignIn_FirstTime" xml:space="preserve"><value>Первый вход может занять около минуты.</value></data>
-  <data name="SignIn_Privacy" xml:space="preserve"><value>Приложения скачиваются у Apple с вашим собственным Apple Account. Пароль передаётся только в Apple через открытый ipatool, «Перенос» его не сохраняет.</value></data>
+  <data name="SignIn_Privacy" xml:space="preserve"><value>«Перенос» передаёт пароль и код в Apple через ipatool и не сохраняет их.</value></data>
   <data name="SignIn_Email.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Apple Account</value></data>
   <data name="SignIn_Password.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Пароль</value></data>
   <data name="SignIn_Code.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Код проверки</value></data>
@@ -90,29 +90,29 @@
   <data name="Settings_LanguageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Язык</value></data>
   <data name="Install_Title_SignIn" xml:space="preserve"><value>Войдите в App Store</value></data>
   <data name="Install_Subtitle_SignIn" xml:space="preserve"><value>Приложения скачиваются у Apple, поэтому войдите с Apple Account, которым они были получены.</value></data>
-  <data name="Install_Title_Ready" xml:space="preserve"><value>Всё готово к установке</value></data>
-  <data name="Install_Subtitle_Ready" xml:space="preserve"><value>{0} будут скачаны из App Store и установлены на «{1}».</value></data>
+  <data name="Install_Title_Ready" xml:space="preserve"><value>Проверка перед установкой</value></data>
+  <data name="Install_Subtitle_Ready" xml:space="preserve"><value>Скачаем из App Store и установим на «{1}» {0}.</value></data>
   <data name="Install_Title_Running" xml:space="preserve"><value>Установка приложений</value></data>
-  <data name="Install_Subtitle_Running" xml:space="preserve"><value>Готово {0} из {1}. Не отключайте «{2}» и держите его разблокированным.</value></data>
+  <data name="Install_Subtitle_Running" xml:space="preserve"><value>Обработано {0} из {1}. Не отключайте «{2}» и держите iPhone разблокированным.</value></data>
   <data name="Install_Title_Done" xml:space="preserve"><value>Готово</value></data>
-  <data name="Install_Subtitle_Done" xml:space="preserve"><value>{0} установлены на «{1}». Они уже на экране «Домой».</value></data>
+  <data name="Install_Subtitle_Done" xml:space="preserve"><value>На «{1}» установлено {0}.</value></data>
   <data name="Install_Title_Problems" xml:space="preserve"><value>Завершено с ошибками</value></data>
   <data name="Install_Title_Stopped" xml:space="preserve"><value>Установка остановлена</value></data>
-  <data name="Install_Subtitle_Problems" xml:space="preserve"><value>Установлено: {0}, не установлено: {1}. Причины указаны ниже.</value></data>
-  <data name="Install_TargetMissing" xml:space="preserve"><value>Подключите iPhone, на который нужно установить приложения.</value></data>
+  <data name="Install_Subtitle_Problems" xml:space="preserve"><value>Установлено {0} · Не установлено {1}</value></data>
+  <data name="Install_TargetMissing" xml:space="preserve"><value>Подключите и разблокируйте тот же iPhone, который выбрали для установки.</value></data>
   <data name="Summary_From" xml:space="preserve"><value>Откуда</value></data>
   <data name="Summary_To" xml:space="preserve"><value>Куда</value></data>
   <data name="Summary_Apps" xml:space="preserve"><value>Приложения</value></data>
   <data name="Summary_Account" xml:space="preserve"><value>Apple Account</value></data>
   <data name="Summary_SignOut" xml:space="preserve"><value>Выйти</value></data>
-  <data name="Options_Header" xml:space="preserve"><value>ПАРАМЕТРЫ</value></data>
+  <data name="Options_Header" xml:space="preserve"><value>Параметры</value></data>
   <data name="Options_Version" xml:space="preserve"><value>Версия</value></data>
   <data name="Options_VersionLatest" xml:space="preserve"><value>Последняя</value></data>
   <data name="Options_VersionSame" xml:space="preserve"><value>Как на исходном</value></data>
   <data name="Options_Free" xml:space="preserve"><value>Получать бесплатные приложения</value></data>
-  <data name="Options_FreeHint" xml:space="preserve"><value>Добавляет их в ваш Apple Account — так же, как кнопка «Загрузить» в App Store.</value></data>
+  <data name="Options_FreeHint" xml:space="preserve"><value>Добавляет их в Apple Account, как кнопка «Загрузить» в App Store.</value></data>
   <data name="Options_Keep" xml:space="preserve"><value>Сохранять скачанные файлы</value></data>
-  <data name="Options_KeepHint" xml:space="preserve"><value>Файлы .ipa останутся на компьютере для повторной установки.</value></data>
+  <data name="Options_KeepHint" xml:space="preserve"><value>Файлы .ipa останутся в библиотеке для повторной установки.</value></data>
   <data name="Transfer_Waiting" xml:space="preserve"><value>В очереди</value></data>
   <data name="Transfer_Downloading" xml:space="preserve"><value>Загрузка…</value></data>
   <data name="Transfer_DownloadingPercent" xml:space="preserve"><value>Загрузка… {0}%</value></data>
@@ -127,14 +127,14 @@
   <data name="Failure_NotPurchased" xml:space="preserve"><value>Нет в покупках этого Apple Account</value></data>
   <data name="Failure_PaidApp" xml:space="preserve"><value>Платное приложение, не купленное этим Apple Account</value></data>
   <data name="Failure_NotAvailable" xml:space="preserve"><value>Больше не доступно в App Store</value></data>
-  <data name="Failure_Network" xml:space="preserve"><value>Проблема с сетью, повторите</value></data>
+  <data name="Failure_Network" xml:space="preserve"><value>Не удалось подключиться к сети</value></data>
   <data name="Failure_OsTooOld" xml:space="preserve"><value>Требуется более новая версия iOS</value></data>
   <data name="Failure_NotEnoughSpace" xml:space="preserve"><value>Недостаточно места на iPhone</value></data>
   <data name="Failure_DeviceDisconnected" xml:space="preserve"><value>iPhone был отключён</value></data>
   <data name="Failure_NotTrusted" xml:space="preserve"><value>iPhone не доверяет этому компьютеру</value></data>
-  <data name="Failure_DeviceLocked" xml:space="preserve"><value>Разблокируйте iPhone и повторите</value></data>
+  <data name="Failure_DeviceLocked" xml:space="preserve"><value>iPhone заблокирован</value></data>
   <data name="Failure_InstallFailed" xml:space="preserve"><value>iPhone отказался устанавливать</value></data>
-  <data name="Failure_Unknown" xml:space="preserve"><value>Что-то пошло не так</value></data>
+  <data name="Failure_Unknown" xml:space="preserve"><value>Не удалось завершить операцию</value></data>
   <data name="Footer_Continue" xml:space="preserve"><value>Продолжить</value></data>
   <data name="Footer_Install" xml:space="preserve"><value>Установить</value></data>
   <data name="Footer_Stop" xml:space="preserve"><value>Остановить</value></data>
@@ -147,7 +147,7 @@
   <data name="TitleBar_Settings.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Настройки</value></data>
   <data name="ToolMissing" xml:space="preserve"><value>Не найден нужный компонент (ipatool), поэтому скачивание невозможно. Переустановите «Перенос».</value></data>
   <data name="Close_Title" xml:space="preserve"><value>Остановить установку?</value></data>
-  <data name="Close_Body" xml:space="preserve"><value>Приложения ещё устанавливаются. Если выйти сейчас, оставшиеся приложения не будут установлены.</value></data>
+  <data name="Close_Body" xml:space="preserve"><value>Установленные приложения останутся на iPhone. Очередь прервётся, если сейчас выйти.</value></data>
   <data name="Close_Quit" xml:space="preserve"><value>Остановить и выйти</value></data>
   <data name="Close_Continue" xml:space="preserve"><value>Продолжить установку</value></data>
   <data name="Error_Title" xml:space="preserve"><value>Что-то пошло не так</value></data>
@@ -158,7 +158,7 @@
   <data name="Common_Cancel" xml:space="preserve"><value>Отмена</value></data>
   <data name="Settings_Dialog.Title" xml:space="preserve"><value>Настройки</value></data>
   <data name="Settings_Dialog.CloseButtonText" xml:space="preserve"><value>Готово</value></data>
-  <data name="Settings_General" xml:space="preserve"><value>ОСНОВНЫЕ</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>Основные</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Язык</value></data>
   <data name="Settings_LanguageSystem" xml:space="preserve"><value>Как в системе</value></data>
   <data name="Settings_Appearance" xml:space="preserve"><value>Оформление</value></data>
@@ -167,11 +167,11 @@
   <data name="Settings_ThemeDark" xml:space="preserve"><value>Тёмное</value></data>
   <data name="Settings_RestartHint" xml:space="preserve"><value>Перезапустите «Перенос», чтобы сменить язык.</value></data>
   <data name="Settings_Restart" xml:space="preserve"><value>Перезапустить</value></data>
-  <data name="Settings_Downloads" xml:space="preserve"><value>ЗАГРУЗКИ</value></data>
-  <data name="Settings_Folder" xml:space="preserve"><value>Папка</value></data>
+  <data name="Settings_Downloads" xml:space="preserve"><value>Загрузки</value></data>
+  <data name="Settings_Folder" xml:space="preserve"><value>Папка библиотеки</value></data>
   <data name="Settings_Open" xml:space="preserve"><value>Открыть</value></data>
   <data name="Settings_Change" xml:space="preserve"><value>Изменить…</value></data>
-  <data name="Settings_About" xml:space="preserve"><value>О ПРОГРАММЕ</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>О программе</value></data>
   <data name="Settings_Version" xml:space="preserve"><value>Версия</value></data>
   <data name="Settings_Source" xml:space="preserve"><value>Исходный код</value></data>
   <data name="Settings_Licenses" xml:space="preserve"><value>Лицензии open source</value></data>
@@ -187,18 +187,18 @@
   <data name="Start_Now.Title" xml:space="preserve"><value>Перенести на новый iPhone</value></data>
   <data name="Start_NowSubtitle" xml:space="preserve"><value>Выберите приложения на старом iPhone и установите их на новый.</value></data>
   <data name="Start_Later.Title" xml:space="preserve"><value>Библиотека на компьютере</value></data>
-  <data name="Start_LaterSubtitle" xml:space="preserve"><value>Сохранённые IPA для установки на iPhone в удобное время.</value></data>
+  <data name="Start_LaterSubtitle" xml:space="preserve"><value>Сохраните приложения с iPhone или установите их из файлов IPA.</value></data>
   <data name="Start_SavedCount_One" xml:space="preserve"><value>Сохранено {0} приложение</value></data>
   <data name="Start_SavedCount_Few" xml:space="preserve"><value>Сохранено {0} приложения</value></data>
   <data name="Start_SavedCount_Many" xml:space="preserve"><value>Сохранено {0} приложений</value></data>
-  <data name="Start_Footer" xml:space="preserve"><value>Переносятся приложения из App Store, без их данных.</value></data>
+  <data name="Start_Footer" xml:space="preserve"><value>Переносятся только приложения. Данные и переписка остаются на iPhone.</value></data>
   <data name="Choice_ToolMissing" xml:space="preserve"><value>Не хватает компонента — переустановите «Перенос».</value></data>
   <data name="Later_Title" xml:space="preserve"><value>Библиотека приложений</value></data>
-  <data name="Later_Subtitle" xml:space="preserve"><value>Установите сохранённые приложения или добавьте новые с другого iPhone.</value></data>
+  <data name="Later_Subtitle" xml:space="preserve"><value>Добавьте приложения в папку на компьютере или установите их на iPhone.</value></data>
   <data name="Later_Save.Title" xml:space="preserve"><value>Добавить приложения с iPhone</value></data>
   <data name="Later_SaveSubtitle" xml:space="preserve"><value>Скачайте свои приложения из App Store и сохраните на этом компьютере.</value></data>
-  <data name="Later_Install.Title" xml:space="preserve"><value>Установить сохранённые на iPhone</value></data>
-  <data name="Later_SaveFirst" xml:space="preserve"><value>Сначала сохраните приложения</value></data>
+  <data name="Later_Install.Title" xml:space="preserve"><value>Установить из библиотеки на iPhone</value></data>
+  <data name="Later_SaveFirst" xml:space="preserve"><value>Сначала добавьте приложения или выберите папку с файлами IPA.</value></data>
   <data name="Later_FolderMissing" xml:space="preserve"><value>Папка недоступна</value></data>
   <data name="Later_Folder" xml:space="preserve"><value>Папка:</value></data>
   <data name="Later_ChangeFolder" xml:space="preserve"><value>Изменить…</value></data>
@@ -230,15 +230,15 @@
   <data name="Saved_Updates" xml:space="preserve"><value>Обновит {0} → {1}</value></data>
   <data name="Saved_UpdateIos" xml:space="preserve"><value>Обновите iPhone: Настройки › Основные › Обновление ПО.</value></data>
   <data name="Saved_Unreadable" xml:space="preserve"><value>Не удалось открыть файлов: {0}</value></data>
-  <data name="Save_Title_Ready" xml:space="preserve"><value>Всё готово к сохранению</value></data>
-  <data name="Save_Subtitle_Ready" xml:space="preserve"><value>{0} будут скачаны из App Store на этот компьютер.</value></data>
+  <data name="Save_Title_Ready" xml:space="preserve"><value>Проверка перед сохранением</value></data>
+  <data name="Save_Subtitle_Ready" xml:space="preserve"><value>Скачаем из App Store и сохраним на компьютере {0}.</value></data>
   <data name="Save_Subtitle_SignIn" xml:space="preserve"><value>Приложения скачиваются у Apple, поэтому войдите с Apple Account, которым они были получены.</value></data>
   <data name="Save_Title_Running" xml:space="preserve"><value>Сохранение приложений</value></data>
-  <data name="Save_Subtitle_Running" xml:space="preserve"><value>Старый iPhone можно отключить.</value></data>
+  <data name="Save_Subtitle_Running" xml:space="preserve"><value>Обработано {0} из {1}. iPhone можно отключить.</value></data>
   <data name="Save_Title_Done" xml:space="preserve"><value>Приложения сохранены</value></data>
-  <data name="Save_Subtitle_Done" xml:space="preserve"><value>{0} сохранены на этом компьютере.</value></data>
+  <data name="Save_Subtitle_Done" xml:space="preserve"><value>В библиотеке на компьютере сохранено {0}.</value></data>
   <data name="Save_Title_Problems" xml:space="preserve"><value>Не все приложения сохранены</value></data>
-  <data name="Save_Subtitle_Problems" xml:space="preserve"><value>Сохранено: {0}, не сохранено: {1}. Причины указаны ниже.</value></data>
+  <data name="Save_Subtitle_Problems" xml:space="preserve"><value>Сохранено {0} · Не сохранено {1}</value></data>
   <data name="Save_Title_Stopped" xml:space="preserve"><value>Сохранение остановлено</value></data>
   <data name="Save_Footnote" xml:space="preserve"><value>Сохранить можно только приложения, доступные вашему Apple Account в App Store.</value></data>
   <data name="Footer_Save" xml:space="preserve"><value>Сохранить</value></data>
@@ -247,37 +247,37 @@
   <data name="Summary_Accounts_One" xml:space="preserve"><value>{0} аккаунт</value></data>
   <data name="Summary_Accounts_Few" xml:space="preserve"><value>{0} аккаунта</value></data>
   <data name="Summary_Accounts_Many" xml:space="preserve"><value>{0} аккаунтов</value></data>
-  <data name="InstallSaved_Subtitle_Ready" xml:space="preserve"><value>{0} будут установлены на «{1}» с этого компьютера.</value></data>
-  <data name="InstallSaved_Footnote" xml:space="preserve"><value>Приложения откроются, если на iPhone в App Store выполнен вход с {0}.</value></data>
-  <data name="InstallSaved_AccountCard" xml:space="preserve"><value>Если приложение попросит войти, войдите в App Store на iPhone с {0}. Это нужно один раз.</value></data>
+  <data name="InstallSaved_Subtitle_Ready" xml:space="preserve"><value>Установим из библиотеки на «{1}» {0}.</value></data>
+  <data name="InstallSaved_Footnote" xml:space="preserve"><value>Файлы получены с {0}. При первом запуске iOS может проверить право на приложение.</value></data>
+  <data name="InstallSaved_AccountCard" xml:space="preserve"><value>При первом запуске iOS может запросить подтверждение покупки для {0}.</value></data>
   <data name="InstallSaved_TheirAccount" xml:space="preserve"><value>тем Apple Account, с которым они сохранены</value></data>
-  <data name="SaveDone_Header" xml:space="preserve"><value>КОГДА ПОЯВИТСЯ НОВЫЙ IPHONE</value></data>
-  <data name="SaveDone_Step1" xml:space="preserve"><value>Войдите на нём в App Store с {0}.</value></data>
+  <data name="SaveDone_Header" xml:space="preserve"><value>Установка на новый iPhone</value></data>
+  <data name="SaveDone_Step1" xml:space="preserve"><value>Эти приложения связаны с {0}.</value></data>
   <data name="SaveDone_YourAccount" xml:space="preserve"><value>вашим Apple Account</value></data>
-  <data name="SaveDone_Step2" xml:space="preserve"><value>Подключите его и откройте «Перенос».</value></data>
-  <data name="SaveDone_Step3" xml:space="preserve"><value>Выберите «Библиотека на компьютере» → «Установить сохранённые на iPhone».</value></data>
-  <data name="SaveDone_Footnote" xml:space="preserve"><value>Не удаляйте папку «{0}».</value></data>
+  <data name="SaveDone_Step2" xml:space="preserve"><value>Подключите новый iPhone по USB и откройте «Перенос».</value></data>
+  <data name="SaveDone_Step3" xml:space="preserve"><value>Откройте «Библиотека на компьютере» и выберите «Установить из библиотеки на iPhone».</value></data>
+  <data name="SaveDone_Footnote" xml:space="preserve"><value>Сохраните папку «{0}». Файлы .ipa могут содержать адрес вашей почты.</value></data>
   <data name="Transfer_Saved" xml:space="preserve"><value>Сохранено</value></data>
   <data name="Failure_FileMissing" xml:space="preserve"><value>Файл не найден</value></data>
   <data name="Failure_FileDamaged" xml:space="preserve"><value>Файл повреждён</value></data>
   <data name="Start_Restore.Title" xml:space="preserve"><value>Восстановить приложения на этом iPhone</value></data>
-  <data name="Start_RestoreSubtitle" xml:space="preserve"><value>Ваши приложения, которых сейчас нет в российском App Store.</value></data>
+  <data name="Start_RestoreSubtitle" xml:space="preserve"><value>Найдите приложения, которых больше нет в российском App Store.</value></data>
   <data name="Restore_DeviceTitle" xml:space="preserve"><value>Подключите ваш iPhone</value></data>
   <data name="Restore_DeviceSubtitle" xml:space="preserve"><value>Используйте USB-кабель, разблокируйте iPhone и подтвердите доверие компьютеру. Для скачивания понадобится ваш Apple Account.</value></data>
   <data name="Restore_AppsTitle" xml:space="preserve"><value>Недоступны в российском App Store</value></data>
-  <data name="Restore_AppsSubtitle" xml:space="preserve"><value>Выберите, что установить на «{0}». Лицензию и доступную версию проверяет Apple.</value></data>
-  <data name="Restore_SignInTitle" xml:space="preserve"><value>Войдите, чтобы найти приложения для восстановления</value></data>
-  <data name="Restore_SignInSubtitle" xml:space="preserve"><value>Используйте Apple Account, которому принадлежат приложения. Восстановить можно только то, что Apple ещё выдаёт вашему аккаунту.</value></data>
+  <data name="Restore_AppsSubtitle" xml:space="preserve"><value>Выберите приложения для «{0}». Право на загрузку из каталога проверит Apple.</value></data>
+  <data name="Restore_SignInTitle" xml:space="preserve"><value>Вход для восстановления</value></data>
+  <data name="Restore_SignInSubtitle" xml:space="preserve"><value>Войдите на компьютере с тем Apple Account, с которым получали приложения. Apple проверит доступность загрузки.</value></data>
   <data name="Restore_Loading" xml:space="preserve"><value>Читаем историю покупок и проверяем российский App Store…</value></data>
   <data name="Restore_Empty" xml:space="preserve"><value>Для восстановления не найдено приложений, отсутствующих в российском App Store.</value></data>
   <data name="Restore_HistoryFailed" xml:space="preserve"><value>Apple не выдала историю покупок. Попробуйте позже. Список установленных приложений не используется вместо полной истории.</value></data>
   <data name="Restore_Network" xml:space="preserve"><value>Не удалось загрузить покупки. Проверьте подключение к интернету и повторите попытку.</value></data>
   <data name="Restore_Keychain" xml:space="preserve"><value>macOS не дала доступ к связке ключей. Разблокируйте связку «Вход» в приложении «Связка ключей» и повторите; в системном диалоге нажмите «Разрешить».</value></data>
-  <data name="Restore_Update" xml:space="preserve"><value>Обновить или переустановить приложение</value></data>
-  <data name="Restore_Reinstall" xml:space="preserve"><value>Нет на этом iPhone — установить из покупок</value></data>
+  <data name="Restore_Update" xml:space="preserve"><value>Из покупок · обновить или переустановить</value></data>
+  <data name="Restore_Reinstall" xml:space="preserve"><value>Из покупок · нет на этом iPhone</value></data>
   <data name="Restore_InstallFootnote" xml:space="preserve"><value>Если вы выбрали версию, «Перенос» запросит её у Apple. Для остальных приложений будет запрошена последняя доступная версия. Новых покупок не будет.</value></data>
   <data name="Summary_Purchases" xml:space="preserve"><value>Покупки вашего Apple Account</value></data>
-  <data name="Restore_CatalogCandidate" xml:space="preserve"><value>Из каталога — лицензия проверяется при установке</value></data>
+  <data name="Restore_CatalogCandidate" xml:space="preserve"><value>Из каталога · право на загрузку проверит Apple</value></data>
   <data name="Restore_Offloaded" xml:space="preserve"><value>Сгружено — установить заново</value></data>
   <data name="Restore_MinOs" xml:space="preserve"><value>Нужна iOS {0} или новее</value></data>
   <data name="Restore_DownloadFailed" xml:space="preserve"><value>Не удалось скачать: {0}</value></data>
@@ -292,7 +292,7 @@
   <data name="Restore_VersionsEmpty" xml:space="preserve"><value>Нет доступных версий</value></data>
   <data name="Restore_VersionButton" xml:space="preserve"><value>Версия</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Проверить обновления</value></data>
-  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Проверить версию «Переноса» на GitHub. Движок обновляется вместе с программой.</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Версию проверяем на GitHub. Движок обновляется вместе с программой.</value></data>
   <data name="Settings_Checking" xml:space="preserve"><value>Проверяем обновления…</value></data>
   <data name="Settings_UpToDate" xml:space="preserve"><value>Всё актуально.</value></data>
   <data name="Settings_AutoUpdate" xml:space="preserve"><value>Автообновление</value></data>
@@ -302,7 +302,7 @@
   <data name="Settings_UpdateAvailable" xml:space="preserve"><value>{0}: доступна {1}</value></data>
   <data name="Settings_UpdateFailed" xml:space="preserve"><value>Не удалось проверить обновления.</value></data>
   <data name="Settings_OpenUpdate" xml:space="preserve"><value>Открыть</value></data>
-  <data name="Later_Resume" xml:space="preserve"><value>Продолжить прерванные загрузки</value></data>
+  <data name="Later_Resume" xml:space="preserve"><value>Продолжить загрузки</value></data>
   <data name="Settings_Accounts" xml:space="preserve"><value>Аккаунты Apple</value></data>
   <data name="Settings_Button" xml:space="preserve"><value>Настройки</value></data>
   <data name="Steps_Progress" xml:space="preserve"><value>Шаг {0} из {1} · {2}</value></data>
@@ -321,7 +321,7 @@
   <data name="Nav_Home" xml:space="preserve"><value>Главная</value></data>
   <data name="Shell_Private" xml:space="preserve"><value>Приватно по умолчанию</value></data>
   <data name="Shell_PrivateHint" xml:space="preserve"><value>Без своего сервера, рекламы и слежки. Файлы остаются на компьютере.</value></data>
-  <data name="Shell_Requirements" xml:space="preserve"><value>Подключение по USB · Без джейлбрейка · Бесплатно и открыто</value></data>
+  <data name="Shell_Requirements" xml:space="preserve"><value>Вход выполняется на компьютере. Менять аккаунт на iPhone не нужно.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Настройки</value></data>
   <data name="Service_MacTitle" xml:space="preserve"><value>Не удаётся подключиться к iPhone</value></data>
   <data name="Service_MacBody" xml:space="preserve"><value>Разблокируйте iPhone, подключите его напрямую по USB и разрешите доступ этому Mac в Finder. Нажмите «Доверять» на iPhone и подключите его снова.</value></data>
@@ -341,15 +341,143 @@
   <data name="Restore_FilterAll" xml:space="preserve"><value>Все  ·  {0}</value></data>
   <data name="Restore_FilterPurchases" xml:space="preserve"><value>Покупки  ·  {0}</value></data>
   <data name="Restore_FilterCatalog" xml:space="preserve"><value>Каталог  ·  {0}</value></data>
-  <data name="Restore_FilterSelected" xml:space="preserve"><value>Выбрано  ·  {0}</value></data>
+  <data name="Restore_FilterSelected" xml:space="preserve"><value>Выбрано · {0}</value></data>
   <data name="Restore_PartialResults" xml:space="preserve"><value>Не удалось проверить App Store. Список ограничен каталогом. Нажмите F5, чтобы повторить проверку.</value></data>
   <data name="Restore_VersionsSignIn" xml:space="preserve"><value>Чтобы проверить версии, войдите в Apple Account.</value></data>
-  <data name="Restore_VersionsFailed" xml:space="preserve"><value>Не удалось получить версии. Откройте меню ещё раз.</value></data>
+  <data name="Restore_VersionsFailed" xml:space="preserve"><value>Не удалось получить версии. Проверьте подключение и повторите попытку.</value></data>
   <data name="Restore_ClearFilters" xml:space="preserve"><value>Показать все приложения</value></data>
   <data name="Settings_VersionBuild" xml:space="preserve"><value>{0} (сборка {1})</value></data>
   <data name="Update_Status_NoAsset" xml:space="preserve"><value>У нового релиза нет пакета для этой платформы.</value></data>
   <data name="Summary_RestoreSources" xml:space="preserve"><value>Из покупок {0}  ·  Из каталога {1}</value></data>
-  <data name="Restore_CatalogFootnote" xml:space="preserve"><value>Наличие в каталоге не подтверждает покупку. Apple проверит, доступна ли запрошенная версия вашему аккаунту. Новых покупок не будет.</value></data>
+  <data name="Restore_CatalogFootnote" xml:space="preserve"><value>Запись в каталоге не подтверждает покупку. «Перенос» запросит выбранную сборку или последнюю доступную. Новых покупок не будет.</value></data>
   <data name="Restore_ReviewTitle" xml:space="preserve"><value>Проверьте выбор</value></data>
   <data name="Restore_ReviewSubtitle" xml:space="preserve"><value>Перед загрузкой Apple проверит, есть ли у аккаунта лицензия на приложения из каталога.</value></data>
+  <data name="Search_Sort" xml:space="preserve"><value>Сортировка</value></data>
+  <data name="Footer_ChooseIPhone" xml:space="preserve"><value>Выбрать iPhone</value></data>
+  <data name="Step_Results" xml:space="preserve"><value>Результат</value></data>
+  <data name="Footer_ToHome" xml:space="preserve"><value>На главную</value></data>
+  <data name="Footer_ReviewSelection" xml:space="preserve"><value>Проверить выбор</value></data>
+  <data name="Search_Mark" xml:space="preserve"><value>Выбрать · {0}</value></data>
+  <data name="Footer_ConnectOtherIPhone" xml:space="preserve"><value>Сейчас подключён только старый iPhone.</value></data>
+  <data name="Search_Elsewhere" xml:space="preserve"><value>В других разделах найдено совпадений — {0}.</value></data>
+  <data name="Footer_ToApps" xml:space="preserve"><value>К приложениям</value></data>
+  <data name="Search_ListPrompt" xml:space="preserve"><value>Название, автор или ID</value></data>
+  <data name="Step_ReviewSave" xml:space="preserve"><value>Проверка перед сохранением</value></data>
+  <data name="Review_Title" xml:space="preserve"><value>Выбранные приложения</value></data>
+  <data name="Search_NoneMarked" xml:space="preserve"><value>Вы пока ничего не выбрали</value></data>
+  <data name="Ux_ReadyCount" xml:space="preserve"><value>Подключено iPhone · {0}</value></data>
+  <data name="Search_Shortcuts" xml:space="preserve"><value>{0} — поиск, ↓ — к списку, Esc — очистить. Можно вставить ссылку App Store.</value></data>
+  <data name="Ux_Check" xml:space="preserve"><value>Проверка</value></data>
+  <data name="Search_ShowMatches" xml:space="preserve"><value>Показать совпадения</value></data>
+  <data name="Search_Prompt" xml:space="preserve"><value>Название, сервис или ID</value></data>
+  <data name="Search_ChangeSection" xml:space="preserve"><value>Посмотрите приложения из других разделов.</value></data>
+  <data name="Device_TrustDeniedHint" xml:space="preserve"><value>Разблокируйте iPhone, подключите его заново и подтвердите доверие.</value></data>
+  <data name="Ux_Connected" xml:space="preserve"><value>Подключён «{0}»</value></data>
+  <data name="Footer_BackDevice" xml:space="preserve"><value>К выбору iPhone</value></data>
+  <data name="Review_Build" xml:space="preserve"><value>Сборка {0}</value></data>
+  <data name="Search_Unmark" xml:space="preserve"><value>Снять выбор · {0}</value></data>
+  <data name="Ux_Waiting" xml:space="preserve"><value>Подключите iPhone по USB или откройте библиотеку.</value></data>
+  <data name="Search_TryAgain" xml:space="preserve"><value>Попробуйте другое название, разработчика или App Store ID.</value></data>
+  <data name="Search_ClearTip" xml:space="preserve"><value>Очистить поиск (Esc)</value></data>
+  <data name="Search_MarkHint" xml:space="preserve"><value>Отметьте приложения в списке, чтобы проверить их здесь.</value></data>
+  <data name="Search_NotHere" xml:space="preserve"><value>В этом разделе совпадений нет</value></data>
+  <data name="Step_ReviewInstall" xml:space="preserve"><value>Проверка перед установкой</value></data>
+  <data name="Search_More" xml:space="preserve"><value>Добавить · {0}</value></data>
+  <data name="Review_Open" xml:space="preserve"><value>Показать выбранные приложения</value></data>
+  <data name="Review_Purchases" xml:space="preserve"><value>Из покупок</value></data>
+  <data name="Ux_Return" xml:space="preserve"><value>Вернуться к этому шагу</value></data>
+  <data name="Review_Interrupted" xml:space="preserve"><value>Прерванная загрузка</value></data>
+  <data name="Search_ActiveFilter" xml:space="preserve"><value>Активный раздел</value></data>
+  <data name="Footer_ToLibrary" xml:space="preserve"><value>В библиотеку</value></data>
+  <data name="Search_EmptySection" xml:space="preserve"><value>В этом разделе нет приложений</value></data>
+  <data name="Search_Clear" xml:space="preserve"><value>Очистить поиск</value></data>
+  <data name="Review_Catalog" xml:space="preserve"><value>Из каталога</value></data>
+  <data name="Ux_ScanHint" xml:space="preserve"><value>Проверка может занять несколько минут. Скачивание и установка ещё не начались.</value></data>
+  <data name="Search_NotPurchased" xml:space="preserve"><value>В покупках совпадений нет</value></data>
+  <data name="Ux_DeviceHint" xml:space="preserve"><value>Выберите устройство для восстановления приложений из App Store.</value></data>
+  <data name="Search_InPurchases" xml:space="preserve"><value>Совпадений в ваших покупках · {0}</value></data>
+  <data name="Search_ToCatalog" xml:space="preserve"><value>Открыть каталог</value></data>
+  <data name="Search_NotCatalog" xml:space="preserve"><value>В каталоге совпадений нет</value></data>
+  <data name="Ux_ReadingDevice" xml:space="preserve"><value>Читаем список приложений на iPhone…</value></data>
+  <data name="Ux_PickDevice" xml:space="preserve"><value>На какой iPhone вернуть приложения?</value></data>
+  <data name="Search_InCatalog" xml:space="preserve"><value>Найдено в каталоге · {0}. Право на загрузку проверит Apple.</value></data>
+  <data name="Ux_Storefront" xml:space="preserve"><value>Получено из покупок · {0}. Проверяем App Store…</value></data>
+  <data name="Search_ToPurchases" xml:space="preserve"><value>Открыть покупки</value></data>
+  <data name="Ux_ReadingHistory" xml:space="preserve"><value>Загружаем историю покупок…</value></data>
+  <data name="Search_Narrow" xml:space="preserve"><value>Только этот сервис · {0}</value></data>
+  <data name="Search_Broaden" xml:space="preserve"><value>Все совпадения</value></data>
+  <data name="Search_FamilyHint" xml:space="preserve"><value>Связанные названия · {0}</value></data>
+  <data name="Search_Rank" xml:space="preserve"><value>По запросу</value></data>
+  <data name="Window_Restore" xml:space="preserve"><value>Вернуть прежний размер</value></data>
+  <data name="Action_BackKey" xml:space="preserve"><value>Назад (Alt + ←)</value></data>
+  <data name="Route_SignIn" xml:space="preserve"><value>Вход</value></data>
+  <data name="Settings_ReduceMotion" xml:space="preserve"><value>Уменьшить движение</value></data>
+  <data name="Settings_ReduceMotionHint" xml:space="preserve"><value>Без анимации переходов и пульсации при поиске iPhone.</value></data>
+  <data name="Library_Pending" xml:space="preserve"><value>Прерванных загрузок · {0}</value></data>
+  <data name="Device_PickSource" xml:space="preserve"><value>С какого iPhone взять приложения?</value></data>
+  <data name="Device_PickTarget" xml:space="preserve"><value>Куда установить приложения?</value></data>
+  <data name="Device_SourceHint" xml:space="preserve"><value>Выберите iPhone, на котором установлены нужные приложения.</value></data>
+  <data name="Device_SaveHint" xml:space="preserve"><value>Выберите iPhone. Дальше можно будет отметить приложения для сохранения.</value></data>
+  <data name="Device_Chosen" xml:space="preserve"><value>Выбран</value></data>
+  <data name="SignIn_Subtitle" xml:space="preserve"><value>Войдите с тем Apple Account, с которым вы получали приложения.</value></data>
+  <data name="SignIn_Working" xml:space="preserve"><value>Проверяем…</value></data>
+  <data name="SignIn_CodeFormat" xml:space="preserve"><value>Нужно ровно 6 цифр. Можно вставить код с пробелом или дефисом.</value></data>
+  <data name="SignIn_Verify" xml:space="preserve"><value>Подтверждение входа</value></data>
+  <data name="Settings_Interface" xml:space="preserve"><value>Интерфейс</value></data>
+  <data name="Settings_AfterInstall" xml:space="preserve"><value>После установки</value></data>
+  <data name="Settings_ChooseAccount" xml:space="preserve"><value>Выберите аккаунт</value></data>
+  <data name="Settings_AccountBusy" xml:space="preserve"><value>Проверяем вход…</value></data>
+  <data name="Settings_NoAccount" xml:space="preserve"><value>Войти в Apple Account можно на главном экране.</value></data>
+  <data name="Settings_AccountUnavailable" xml:space="preserve"><value>Вход временно недоступен. Проверьте, установлен ли ipatool.</value></data>
+  <data name="Settings_AccountLocked" xml:space="preserve"><value>Чтобы сменить аккаунт, вернитесь к выбору приложений.</value></data>
+  <data name="Settings_IPAWarning" xml:space="preserve"><value>Файлы .ipa могут содержать адрес вашей почты. Не публикуйте их и не отправляйте другим людям.</value></data>
+  <data name="Settings_Applied" xml:space="preserve"><value>Изменения сохраняются сразу.</value></data>
+  <data name="Settings_DemoUpdates" xml:space="preserve"><value>В деморежиме проверка обновлений отключена.</value></data>
+  <data name="Settings_OpenLibrary" xml:space="preserve"><value>Открыть папку библиотеки</value></data>
+  <data name="Settings_ChangeLibrary" xml:space="preserve"><value>Изменить папку библиотеки</value></data>
+  <data name="Settings_FolderLocked" xml:space="preserve"><value>Папку можно изменить после завершения операции или возврата в библиотеку.</value></data>
+  <data name="Settings_SignedIn" xml:space="preserve"><value>Выполнен вход · {0}</value></data>
+  <data name="Close_SaveTitle" xml:space="preserve"><value>Остановить загрузку?</value></data>
+  <data name="Close_SaveBody" xml:space="preserve"><value>Уже загруженные приложения останутся в библиотеке. Остальные загрузки прервутся.</value></data>
+  <data name="Close_SaveContinue" xml:space="preserve"><value>Продолжить загрузку</value></data>
+  <data name="Search_BackToAll" xml:space="preserve"><value>К списку</value></data>
+  <data name="Search_MarkedHelp" xml:space="preserve"><value>Показать выбранные приложения, включая скрытые поиском</value></data>
+  <data name="Apps_KeyboardHint" xml:space="preserve"><value>Стрелки для перемещения, пробел для выбора.</value></data>
+  <data name="Apps_Offloaded" xml:space="preserve"><value>Сгружено</value></data>
+  <data name="Apps_Installed" xml:space="preserve"><value>На iPhone</value></data>
+  <data name="Apps_VersionAction" xml:space="preserve"><value>Выбрать версию «{0}»</value></data>
+  <data name="Review_Retry" xml:space="preserve"><value>Повторим только незавершённые приложения · {0}.</value></data>
+  <data name="Footer_RetryCount" xml:space="preserve"><value>Повторить · {0}</value></data>
+  <data name="Footer_SignInRetry" xml:space="preserve"><value>Войти и повторить</value></data>
+  <data name="Footer_Stopping" xml:space="preserve"><value>Останавливаем…</value></data>
+  <data name="Options_SourceOverrides" xml:space="preserve"><value>В этом режиме запрашивается версия с исходного iPhone. Чтобы применить выбранные вручную сборки, включите «Последняя».</value></data>
+  <data name="Options_PinsApply" xml:space="preserve"><value>Для приложений с выбранной сборкой запросим именно её. Для остальных — последнюю доступную.</value></data>
+  <data name="Results_Next" xml:space="preserve"><value>Что дальше?</value></data>
+  <data name="Results_ShowAll" xml:space="preserve"><value>Показать все · {0}</value></data>
+  <data name="Results_ShowProblems" xml:space="preserve"><value>Не завершены · {0}</value></data>
+  <data name="Results_Progress" xml:space="preserve"><value>Общий ход выполнения</value></data>
+  <data name="Results_Queue" xml:space="preserve"><value>Очередь приложений</value></data>
+  <data name="Results_RetryHint" xml:space="preserve"><value>Повтор затронет только незавершённые приложения.</value></data>
+  <data name="Transfer_Canceled" xml:space="preserve"><value>Остановлено</value></data>
+  <data name="Transfer_Copying" xml:space="preserve"><value>Копирование на iPhone…</value></data>
+  <data name="Advice_SignIn" xml:space="preserve"><value>Подтвердите вход в программе и повторите попытку.</value></data>
+  <data name="Advice_Account" xml:space="preserve"><value>Нажмите «Готово» и выберите в настройках программы аккаунт, с которым получили приложение.</value></data>
+  <data name="Advice_Unavailable" xml:space="preserve"><value>Проверьте другие выпуски приложения. Apple может больше не выдавать эту сборку.</value></data>
+  <data name="Advice_Network" xml:space="preserve"><value>Проверьте подключение к интернету и повторите попытку.</value></data>
+  <data name="Advice_Os" xml:space="preserve"><value>Выберите более раннюю совместимую сборку, если она доступна.</value></data>
+  <data name="Advice_Space" xml:space="preserve"><value>Освободите место на iPhone и повторите попытку.</value></data>
+  <data name="Advice_Connect" xml:space="preserve"><value>Проверьте кабель и подключите тот же iPhone.</value></data>
+  <data name="Advice_Trust" xml:space="preserve"><value>Разблокируйте iPhone и подтвердите доверие компьютеру.</value></data>
+  <data name="Advice_Unlock" xml:space="preserve"><value>Разблокируйте iPhone, оставьте его подключённым и повторите попытку.</value></data>
+  <data name="Advice_Library" xml:space="preserve"><value>Проверьте папку библиотеки. При необходимости скачайте приложение заново.</value></data>
+  <data name="Advice_Install" xml:space="preserve"><value>Проверьте свободное место и совместимость версии с iOS.</value></data>
+  <data name="Advice_Diagnostic" xml:space="preserve"><value>Повторите попытку. Журналы доступны в настройках на вкладке «О программе».</value></data>
+  <data name="Search_PurchasesFirst" xml:space="preserve"><value>Сначала покупки</value></data>
+  <data name="Folder_PickerFailed" xml:space="preserve"><value>Не удалось выбрать папку. Проверьте разрешения и попробуйте ещё раз.</value></data>
+  <data name="Folder_OpenFailed" xml:space="preserve"><value>Не удалось открыть папку. Проверьте, подключён ли диск и есть ли доступ к папке.</value></data>
+  <data name="Folder_ReadFailed" xml:space="preserve"><value>Не удалось прочитать папку. Проверьте доступ или выберите другую в настройках.</value></data>
+  <data name="Restore_HistoryCatalogOnly" xml:space="preserve"><value>История покупок недоступна. Показан только каталог. Нажмите F5, чтобы повторить проверку.</value></data>
+  <data name="Restore_PurchasesUnavailable" xml:space="preserve"><value>Не удалось загрузить покупки</value></data>
+  <data name="Restore_HistoryRetry" xml:space="preserve"><value>Проверьте покупки ещё раз кнопкой обновления или поищите приложение в каталоге.</value></data>
+  <data name="Restore_VersionDetails" xml:space="preserve"><value>Сведения о версии {0} из {1}…</value></data>
 </root>

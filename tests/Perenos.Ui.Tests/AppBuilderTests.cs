@@ -34,7 +34,7 @@ public static class TestAppBuilder
     }
 }
 
-public sealed class AppBuilderTests : IDisposable
+public sealed partial class AppBuilderTests : IDisposable
 {
     private readonly List<MainWindow> _windows = [];
     [AvaloniaFact]
@@ -474,6 +474,10 @@ public sealed class AppBuilderTests : IDisposable
             var row = Assert.IsType<Grid>(field.Parent);
             var label = BoundsIn(row.Children.OfType<TextBlock>().Single(), signIn);
 
+            var card = field.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
+            double inset = card.CornerRadius.TopRight - border.CornerRadius.TopRight;
+            Assert.Equal(new CornerRadius(10), border.CornerRadius);
+            Assert.Equal(inset, BoundsIn(card, signIn).Right - frame.Right);
             Assert.Equal(unfocusedText, text);
             Assert.True(border.BorderThickness.Left > 0, "The focused field has no visible frame.");
             Assert.True(text.Left - frame.Left - border.BorderThickness.Left >= 6, $"Frame {frame} is too close to text {text}.");
@@ -564,11 +568,20 @@ public sealed class AppBuilderTests : IDisposable
         Assert.Equal($"{AppServices.Version} (сборка {AppServices.BuildNumber})", vm.VersionDisplay);
         var settings = new SettingsWindow(vm);
         settings.Show();
+        var tabs = settings.FindControl<TabControl>("Sections")!;
+        Assert.Contains(settings.GetVisualDescendants().OfType<ToggleSwitch>(),
+            toggle => AutomationProperties.GetName(toggle) == Loc.Get("Settings_ReduceMotion"));
+        tabs.SelectedIndex = 1;
+        settings.UpdateLayout();
         var keepDownloads = settings.GetVisualDescendants().OfType<ToggleSwitch>()
             .Single(toggle => AutomationProperties.GetName(toggle) == Loc.Get("Options_Keep"));
         Assert.Equal(Loc.Get("Options_Keep"), AutomationProperties.GetName(keepDownloads));
+        tabs.SelectedIndex = 2;
+        settings.UpdateLayout();
         Assert.Contains(settings.GetVisualDescendants().OfType<ToggleSwitch>(),
             toggle => AutomationProperties.GetName(toggle) == Loc.Get("Settings_AutoUpdate"));
+        tabs.SelectedIndex = 0;
+        settings.UpdateLayout();
         settings.FindControl<ComboBox>("ThemeBox")!.SelectedIndex = (int)ThemePreference.Dark;
         settings.FindControl<ComboBox>("LanguageBox")!.SelectedIndex = 1;
         await Until(() => vm.NowSubtitle.StartsWith("Choose apps", StringComparison.Ordinal));
@@ -581,6 +594,10 @@ public sealed class AppBuilderTests : IDisposable
             .First(block => block.Text?.StartsWith("Choose apps on your old", StringComparison.Ordinal) == true);
         Assert.Equal(vm.NowSubtitle, text.Text);
         Assert.DoesNotContain("Выберите", text.Text);
+        Assert.True(settings.IsVisible);
+        Assert.Equal(0, tabs.SelectedIndex);
+        Assert.Equal("General", Assert.IsType<TabItem>(tabs.Items[0]).Header);
+        settings.Close();
         window.Close();
     }
 
@@ -711,7 +728,8 @@ public sealed class AppBuilderTests : IDisposable
     private static void SendShortcut(Window window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
     {
         window.KeyPressQwerty(key, modifiers);
-        window.KeyReleaseQwerty(key, modifiers);
+        // Escape and Enter may close a modal before KeyUp can reach its platform window.
+        if (window.IsVisible) window.KeyReleaseQwerty(key, modifiers);
         Dispatcher.UIThread.RunJobs();
     }
 
@@ -738,6 +756,19 @@ public sealed class AppBuilderTests : IDisposable
         purchase.IsSelected = true;
         await Until(() => purchase.HasIcon);
         await CaptureDemoAsync(window, "restore-compact-ru");
+        list.SearchText = "вк";
+        window.UpdateLayout();
+        var narrow = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "NarrowService");
+        Assert.True(narrow.IsEffectivelyVisible && narrow.Focus());
+        SendShortcut(window, PhysicalKey.Space);
+        await Until(() => list.OnlyService);
+        window.UpdateLayout();
+        AssertVisibleTextWithinWindow(window);
+        Assert.All(list.Visible, row => Assert.Equal("ВКонтакте", row.Restore?.ServiceFamily));
+        await CaptureDemoAsync(window, "vk-compact-ru");
+        list.SearchText = "";
+        window.UpdateLayout();
+        Assert.False(list.OnlyService);
 
         void Choose(RestoreFilter filter)
         {
@@ -773,6 +804,8 @@ public sealed class AppBuilderTests : IDisposable
         await vm.PrimaryCommand.ExecuteAsync(null);
         Assert.Equal(Loc.Format("Summary_RestoreSources", 1, 1), vm.SummaryFrom);
         Assert.Equal(Loc.Get("Restore_CatalogFootnote"), vm.InstallFootnote);
+        // Both navigation commands above can finish synchronously, before the next layout pass.
+        window.UpdateLayout();
         AssertVisibleTextWithinWindow(window);
         await CaptureDemoAsync(window, "restore-confirm-ru");
         vm.BackCommand.Execute(null);
@@ -795,6 +828,96 @@ public sealed class AppBuilderTests : IDisposable
         await CaptureDemoAsync(window, "restore-en-dark");
         Application.Current.RequestedThemeVariant = ThemeVariant.Light;
         window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PreviewUserJourney(bool dark)
+    {
+        if (Environment.GetEnvironmentVariable("PERENOS_UI_CAPTURES") is null) return;
+        var window = Track(CreateWindow("ru-RU", 820));
+        window.Height = 730;
+        var vm = window.ViewModel;
+        var previousTheme = Application.Current!.RequestedThemeVariant;
+        Application.Current.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        async Task Shot(string name)
+        {
+            window.UpdateLayout();
+            await CaptureDemoAsync(window, (dark ? "dark-" : "light-") + name);
+        }
+        try
+        {
+            await vm.Account.RefreshAsync();
+            await SignInToDemoAsync(vm.Account);
+            await Until(() => vm.Devices.Devices.Any(d => d.IsReady));
+            vm.Services.Watcher.Dispose();
+            await Shot("home");
+            vm.RestoreAppsCommand.Execute(null);
+            await Until(() => vm.Source?.IsReady == true);
+            var device = vm.Source!;
+            device.Status = DeviceStatus.Locked;
+            await Shot("device");
+            device.Status = DeviceStatus.Ready;
+            vm.ChooseDeviceCommand.Execute(device);
+            var reading = vm.PrimaryCommand.ExecuteAsync(null);
+            await Shot("loading");
+            await reading;
+            await Until(() => vm.Restore.ShowList && vm.Restore.Visible.First().HasIcon);
+            var list = vm.Restore;
+            var avito = list.Visible.First(a => a.App.AppStoreId == 417281773);
+            var alfa = list.Visible.First(a => a.App.AppStoreId == 353127685);
+            await Until(() => avito.HasIcon && alfa.HasIcon);
+            await Shot("apps");
+            avito.IsSelected = true;
+            list.SetFilterCommand.Execute(RestoreFilter.Purchases);
+            list.SearchText = "альфа банк";
+            await Shot("search");
+            list.SetFilterCommand.Execute(RestoreFilter.All);
+            list.SearchText = "вк";
+            await Shot("vk");
+            Assert.Equal(564177498, list.Visible[0].App.AppStoreId);
+            Assert.Equal(6812868768, list.Visible[1].App.AppStoreId);
+            list.ToggleServiceCommand.Execute(null);
+            Assert.Equal(2, list.VisibleCount);
+            Assert.True(avito.IsSelected);
+            await Shot("only-vk");
+            list.SearchText = "сбол";
+            Assert.False(list.OnlyService);
+            Assert.Contains(list.Visible, row => row.App.AppStoreId == 492224193);
+            Assert.Contains(list.Visible, row => row.App.AppStoreId == 1631810724);
+            Assert.Contains(list.Visible, row => row.App.AppStoreId == 6446776885);
+            await Shot("sbol");
+            list.SearchText = "сбер";
+            await Shot("sber");
+            list.ToggleServiceCommand.Execute(null);
+            Assert.All(list.Visible, row => Assert.Equal("СберБанк Онлайн", row.Restore?.ServiceFamily));
+            Assert.Contains(list.Visible, row => row.App.AppStoreId == 6499320220);
+            Assert.Contains(list.Visible, row => row.App.AppStoreId == 6636482626);
+            await Shot("only-sber");
+            list.SearchText = "альфа банк";
+            await Shot("alfa");
+            list.SetFilterCommand.Execute(RestoreFilter.Catalog);
+            list.SearchText = "417281773";
+            await Shot("empty");
+            list.SearchText = "";
+            alfa.IsSelected = true;
+            list.SetFilterCommand.Execute(RestoreFilter.Selected);
+            await Shot("selected");
+            await vm.PrimaryCommand.ExecuteAsync(null);
+            await Shot("review");
+            Assert.True(vm.IsInstallStep);
+            Assert.True(vm.Install.IsReady);
+            vm.ReturnToStepCommand.Execute(WizardStep.Apps);
+            Assert.True(vm.IsAppsStep);
+            Assert.Equal(2, list.SelectedCount);
+            Assert.Empty(vm.ReviewApps);
+        }
+        finally
+        {
+            Application.Current!.RequestedThemeVariant = previousTheme;
+            window.Close();
+        }
     }
 
     private static async Task CaptureDemoAsync(Window window, string name)

@@ -1,29 +1,30 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Perenos.Views"
         xmlns:s="using:Perenos.Services"
         x:Class="Perenos.Views.MessageWindow"
-        Width="460" SizeToContent="Height" CanResize="False"
+        Width="492" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
         Icon="avares://Perenos/Assets/Perenos.ico"
-        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaToDecorationsHint="{OnPlatform Windows=True, Default=False}"
         ExtendClientAreaTitleBarHeightHint="44"
-        WindowDecorations="BorderOnly">
+        WindowDecorations="{OnPlatform Windows=BorderOnly, Default=Full}">
   <Grid RowDefinitions="Auto,Auto" Background="{DynamicResource BackgroundBrush}">
     <Rectangle Grid.RowSpan="2" IsHitTestVisible="False" Fill="{DynamicResource BackgroundGlowBrush}"/>
-    <Grid x:Name="DialogTitleBar" Grid.Row="0" Height="44" Background="Transparent" PointerPressed="DragTitleBar">
-      <Grid ColumnDefinitions="*,Auto">
-        <Button Grid.Column="1" Classes="caption caption-close" Click="Cancel" AutomationProperties.Name="{s:Text Window_Close}">
-          <PathIcon Width="12" Height="12" Data="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"/>
-        </Button>
+    <views:DialogHeader Caption="{s:Text App_Name}"/>
+    <StackPanel Grid.Row="1" Margin="24,0,24,24" Spacing="12">
+      <Grid Width="48" Height="48" HorizontalAlignment="Center">
+        <Ellipse Fill="{DynamicResource WarningSoftBrush}"/>
+        <PathIcon Width="24" Height="24" Data="{StaticResource IconAlert}" Foreground="{DynamicResource WarningTextBrush}"/>
       </Grid>
-    </Grid>
-    <StackPanel Grid.Row="1" Margin="26,4,26,26" Spacing="16">
       <TextBlock x:Name="Heading" Classes="h2" TextAlignment="Center" HorizontalAlignment="Center"/>
       <TextBlock x:Name="Body" Classes="body muted" TextAlignment="Center"/>
-      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,6,0,0">
-        <Button x:Name="ContinueButton" Classes="secondary" Content="{s:Text Common_Cancel}" Click="Cancel"/>
-        <Button x:Name="ConfirmButton" Classes="danger primary" MinWidth="140" Click="Confirm"/>
-      </StackPanel>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,10,0,0">
+        <Button x:Name="ContinueButton" Classes="secondary" Padding="10,4" IsCancel="True"
+                HorizontalAlignment="Stretch" Content="{s:Text Common_Cancel}" Click="Cancel"/>
+        <Button x:Name="ConfirmButton" Grid.Column="1" Classes="danger primary" Padding="10,4"
+                HorizontalAlignment="Stretch" Click="Confirm"/>
+      </Grid>
     </StackPanel>
   </Grid>
 </Window>

@@ -100,6 +100,30 @@ public sealed class AppListViewModelTests
     public void ParsesAppStoreIdFromQuery(string query, long? expected) =>
         Assert.Equal(expected, AppItemViewModel.ParseAppStoreId(query));
 
+    [Fact]
+    public void ShowSelectedIncludesHiddenAppsAndRestoresSearchEvenAfterClearingSelection()
+    {
+        var vm = new TestAppList();
+        vm.Replace(Item("a", "Alpha", 2), Item("b", "Beta", 3), Item("c", "Gamma", 4));
+        vm.AllItems[0].IsSelected = true;
+        vm.AllItems[2].IsSelected = true;
+        vm.SearchText = "Beta";
+        Assert.Equal(2, vm.HiddenCount);
+
+        vm.ToggleMarkedCommand.Execute(null);
+        Assert.True(vm.MarkedOnly);
+        Assert.Empty(vm.SearchText);
+        Assert.Equal(["Alpha", "Gamma"], vm.Visible.Select(item => item.Name));
+        vm.ToggleSelectAllCommand.Execute(null);
+        Assert.Empty(vm.Visible);
+        Assert.True(vm.ShowNoMatches);
+        vm.RecoverSearchCommand.Execute(null);
+        Assert.False(vm.MarkedOnly);
+        Assert.Equal("Beta", vm.SearchText);
+        Assert.Equal("Beta", Assert.Single(vm.Visible).Name);
+        Assert.False(vm.HasSelection);
+    }
+
     private static AppItemViewModel Item(string id, string name, long size, string? account = null, bool selectable = true) =>
         new(new InstalledApp(id, name, "1.0", "Developer", 42, null, account, null, size))
         {

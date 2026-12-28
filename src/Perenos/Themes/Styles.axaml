@@ -1,11 +1,11 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Perenos 1.6.0 design system: iOS typography, grouped cards, pill buttons, inset rows. -->
+  <!-- Shared type scale, interactive states and grouped lists. Colour resources follow the OS theme. -->
   <Style Selector="Window">
     <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, San Francisco, Inter"/>
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="{StaticResource BodyText}"/>
   </Style>
   <Style Selector="TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
@@ -13,7 +13,8 @@
   </Style>
   <Style Selector="TextBlock.h1">
     <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI, San Francisco, Inter"/>
-    <Setter Property="FontSize" Value="30"/>
+    <Setter Property="FontSize" Value="28"/>
+    <Setter Property="AutomationProperties.HeadingLevel" Value="1"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="LetterSpacing" Value="-0.4"/>
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
@@ -21,19 +22,20 @@
   <Style Selector="TextBlock.h2">
     <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI, San Francisco, Inter"/>
     <Setter Property="FontSize" Value="22"/>
+    <Setter Property="AutomationProperties.HeadingLevel" Value="2"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="LetterSpacing" Value="-0.2"/>
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
   </Style>
   <Style Selector="TextBlock.title">
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="{StaticResource BodyText}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     <Setter Property="TextWrapping" Value="NoWrap"/>
   </Style>
   <Style Selector="TextBlock.body">
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="{StaticResource BodyText}"/>
     <Setter Property="LineHeight" Value="20"/>
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
   </Style>
@@ -42,62 +44,62 @@
   </Style>
   <Style Selector="TextBlock.caption">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-    <Setter Property="FontSize" Value="12"/>
-    <Setter Property="LineHeight" Value="17"/>
+    <Setter Property="FontSize" Value="{StaticResource SmallText}"/>
+    <Setter Property="LineHeight" Value="18"/>
   </Style>
   <Style Selector="TextBlock.eyebrow">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontSize" Value="{StaticResource NoteText}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="LetterSpacing" Value="0.5"/>
   </Style>
   <Style Selector="TextBlock.section">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
-    <Setter Property="FontSize" Value="12"/>
-    <Setter Property="FontWeight" Value="SemiBold"/>
-  </Style>
-  <Style Selector="TextBlock.kicker">
-    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
-    <Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="FontSize" Value="{StaticResource NoteText}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
   </Style>
 
-  <!-- Containers: opaque grouped cards with hairline strokes, no glass and no heavy shadows. -->
-  <Style Selector="Border.glass">
-    <Setter Property="Background" Value="{DynamicResource GlassBrush}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}"/>
-    <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="12"/>
-  </Style>
+  <!-- Grouped surfaces -->
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="CornerRadius" Value="{StaticResource PanelRadius}"/>
+  </Style>
+  <Style Selector="Border.card.inset">
+    <Setter Property="Padding" Value="{StaticResource PanelInset}"/>
+  </Style>
+  <Style Selector="Border.segments">
+    <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource SegmentRadius}"/>
+    <Setter Property="Padding" Value="{StaticResource SegmentInset}"/>
   </Style>
   <Style Selector="Border.soft">
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
-    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}"/>
   </Style>
   <Style Selector="Border.separator">
     <Setter Property="Background" Value="{DynamicResource SeparatorBrush}"/>
     <Setter Property="Height" Value="1"/>
   </Style>
 
-  <!-- Buttons: small pills by default, 44px primary pills, inset choice rows. -->
+  <!-- Commands and navigation -->
+  <Style Selector="Button, ToggleButton.app-row, ListBoxItem, ComboBox, ComboBoxItem, MenuItem, RadioButton, TabItem">
+    <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}"/>
+    <Setter Property="FocusAdorner" Value="{StaticResource ControlFocus}"/>
+  </Style>
   <Style Selector="Button">
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
-    <Setter Property="CornerRadius" Value="8"/>
-    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="MinHeight" Value="{StaticResource ControlHeight}"/>
     <Setter Property="Padding" Value="14,6"/>
-    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontSize" Value="{StaticResource SmallText}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="HorizontalContentAlignment" Value="Center"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>
   </Style>
-  <Style Selector="Button TextBlock">
+  <Style Selector="Button > TextBlock, Button > StackPanel > TextBlock, Button > Grid > TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
   </Style>
   <Style Selector="Button:pointerover /template/ ContentPresenter">
@@ -106,23 +108,26 @@
   <Style Selector="Button /template/ ContentPresenter">
     <Setter Property="Transitions">
       <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.16"/>
+        <BrushTransition Property="Background" Duration="0:0:0.12"/>
       </Transitions>
     </Setter>
   </Style>
   <Style Selector="ToggleButton /template/ ContentPresenter">
     <Setter Property="Transitions">
       <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.16"/>
+        <BrushTransition Property="Background" Duration="0:0:0.12"/>
       </Transitions>
     </Setter>
   </Style>
   <Style Selector="ListBoxItem /template/ ContentPresenter">
     <Setter Property="Transitions">
       <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.16"/>
+        <BrushTransition Property="Background" Duration="0:0:0.12"/>
       </Transitions>
     </Setter>
+  </Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PressedBrush}"/>
   </Style>
   <Style Selector="Button:disabled">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
@@ -130,24 +135,40 @@
   <Style Selector="Button:disabled TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
   </Style>
+  <Style Selector="Button.primary, Button.secondary, Grid.footer Button.quiet">
+    <Setter Property="MinHeight" Value="{StaticResource CommandHeight}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource CommandRadius}"/>
+    <Setter Property="FocusAdorner" Value="{StaticResource CommandFocus}"/>
+  </Style>
   <Style Selector="Button.secondary">
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
-    <Setter Property="MinHeight" Value="44"/>
     <Setter Property="MinWidth" Value="128"/>
     <Setter Property="Padding" Value="20,0"/>
-    <Setter Property="FontSize" Value="15"/>
+    <Setter Property="FontSize" Value="{StaticResource ActionText}"/>
+  </Style>
+  <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+  </Style>
+  <Style Selector="Button.secondary:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PressedBrush}"/>
   </Style>
   <Style Selector="Button.primary">
     <Setter Property="Background" Value="{DynamicResource AccentButtonBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
     <Setter Property="Padding" Value="24,0"/>
     <Setter Property="MinWidth" Value="180"/>
-    <Setter Property="MinHeight" Value="44"/>
-    <Setter Property="FontSize" Value="15"/>
+    <Setter Property="FontSize" Value="{StaticResource ActionText}"/>
   </Style>
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AccentButtonHoverBrush}"/>
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentButtonPressedBrush}"/>
+  </Style>
+  <Style Selector="Button.primary:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DisabledBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource DisabledTextBrush}"/>
   </Style>
   <Style Selector="Button.primary TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
@@ -161,8 +182,11 @@
     <Setter Property="Foreground" Value="{DynamicResource DisabledTextBrush}"/>
   </Style>
   <Style Selector="Button.danger">
-    <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+    <Setter Property="Background" Value="{DynamicResource DangerButtonBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+  </Style>
+  <Style Selector="Button.primary.danger:pointerover /template/ ContentPresenter, Button.primary.danger:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerButtonHoverBrush}"/>
   </Style>
   <Style Selector="Button.danger TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
@@ -186,12 +210,10 @@
   <Style Selector="Button.quiet:disabled PathIcon">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
   </Style>
-  <Style Selector="Button.account">
-    <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-    <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="Padding" Value="12,6"/>
-    <Setter Property="MinHeight" Value="32"/>
+  <Style Selector="Button.tool">
+    <Setter Property="Width" Value="{StaticResource ControlHeight}"/>
+    <Setter Property="Height" Value="{StaticResource ControlHeight}"/>
+    <Setter Property="Padding" Value="0"/>
   </Style>
   <Style Selector="Button.caption">
     <Setter Property="Background" Value="Transparent"/>
@@ -199,7 +221,6 @@
     <Setter Property="MinWidth" Value="44"/>
     <Setter Property="MinHeight" Value="32"/>
     <Setter Property="Padding" Value="0"/>
-    <Setter Property="CornerRadius" Value="6"/>
   </Style>
   <Style Selector="Button.caption PathIcon">
     <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
@@ -208,7 +229,7 @@
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
   </Style>
   <Style Selector="Button.caption-close:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+    <Setter Property="Background" Value="{DynamicResource DangerButtonBrush}"/>
   </Style>
   <Style Selector="Button.caption-close:pointerover PathIcon">
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
@@ -217,7 +238,6 @@
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     <Setter Property="Padding" Value="10"/>
-    <Setter Property="CornerRadius" Value="8"/>
     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     <Setter Property="HorizontalAlignment" Value="Stretch"/>
     <Setter Property="MinHeight" Value="60"/>
@@ -234,15 +254,14 @@
     <Setter Property="Padding" Value="7,4"/>
     <Setter Property="MinHeight" Value="32"/>
   </Style>
-  <Style Selector="Button.link TextBlock">
+  <Style Selector="Button.link > TextBlock, Button.link > StackPanel > TextBlock, Button.link > Grid > TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
   </Style>
   <Style Selector="Button.link:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Background" Value="{DynamicResource FieldHoverBrush}"/>
   </Style>
   <Style Selector="Button.choice">
     <Setter Property="Background" Value="Transparent"/>
-    <Setter Property="CornerRadius" Value="8"/>
     <Setter Property="Padding" Value="12"/>
     <Setter Property="MinHeight" Value="64"/>
     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -251,29 +270,42 @@
   <Style Selector="Button.choice:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
   </Style>
+  <Style Selector="Button.choice:pressed /template/ ContentPresenter, Button.quiet:pressed /template/ ContentPresenter, Button.link:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PressedBrush}"/>
+  </Style>
+  <Style Selector="Button.choice:disabled /template/ ContentPresenter, ToggleButton.app-row:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <Style Selector="Button.choice:disabled PathIcon.forward">
+    <Setter Property="IsVisible" Value="False"/>
+  </Style>
   <Style Selector="Button.choice:disabled">
-    <Setter Property="Opacity" Value="0.42"/>
+    <Setter Property="Opacity" Value="1"/>
   </Style>
 
-  <!-- Grouped forms: borderless fields on the card; search stays a soft grey capsule. -->
+  <!-- Grouped fields and search share the same focus contour. -->
   <Style Selector="TextBox, AutoCompleteBox">
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     <Setter Property="BorderThickness" Value="0"/>
-    <Setter Property="CornerRadius" Value="10"/>
-    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}"/>
+    <Setter Property="MinHeight" Value="{StaticResource ControlHeight}"/>
     <Setter Property="Padding" Value="12,7"/>
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="{StaticResource BodyText}"/>
   </Style>
   <Style Selector="TextBox">
     <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
-    <Setter Property="SelectionBrush" Value="{DynamicResource AccentSoftBrush}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource SelectionBrush}"/>
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource SecondaryTextBrush}"/>
+  </Style>
+  <!-- Fluent also applies 50% opacity to the placeholder, even with a custom foreground. -->
+  <Style Selector="TextBox[IsEnabled=True] /template/ TextBlock#PART_Placeholder">
+    <Setter Property="Opacity" Value="1"/>
   </Style>
   <!-- The negative margin offsets the padding: text stays in its column, the focus frame gets room. -->
   <Style Selector="TextBox.form">
     <Setter Property="Background" Value="Transparent"/>
-    <Setter Property="CornerRadius" Value="8"/>
-    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="MinHeight" Value="{StaticResource ControlHeight}"/>
     <Setter Property="Margin" Value="-10,4"/>
     <Setter Property="Padding" Value="10,8"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -284,14 +316,16 @@
   <Style Selector="TextBox.form:focus /template/ Border#PART_BorderElement">
     <Setter Property="Background" Value="Transparent"/>
   </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}"/>
+  </Style>
   <Style Selector="ComboBox">
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     <Setter Property="BorderThickness" Value="0"/>
-    <Setter Property="CornerRadius" Value="8"/>
-    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="MinHeight" Value="{StaticResource ControlHeight}"/>
     <Setter Property="Padding" Value="12,6"/>
-    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontSize" Value="{StaticResource SmallText}"/>
   </Style>
 
   <!-- Rounded, slightly thicker progress bars on a light track, as on iOS. -->
@@ -299,7 +333,10 @@
     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
     <Setter Property="MinHeight" Value="4"/>
-    <Setter Property="CornerRadius" Value="2"/>
+    <Setter Property="CornerRadius" Value="{StaticResource ProgressRadius}"/>
+  </Style>
+  <Style Selector="ProgressBar.overall">
+    <Setter Property="CornerRadius" Value="{StaticResource OverallProgressRadius}"/>
   </Style>
   <Style Selector="ProgressBar:horizontal">
     <Setter Property="MinWidth" Value="0"/>
@@ -313,8 +350,7 @@
   <Style Selector="ListBoxItem">
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Padding" Value="0"/>
-    <Setter Property="Margin" Value="4,0"/>
-    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Margin" Value="0"/>
     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
   </Style>
   <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
@@ -323,19 +359,69 @@
   <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="Transparent"/>
   </Style>
+  <Style Selector="ListBoxItem:focus-visible /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+  </Style>
   <Style Selector="CheckBox">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     <Setter Property="MinWidth" Value="24"/>
     <Setter Property="MinHeight" Value="24"/>
   </Style>
   <Style Selector="ToggleSwitch">
-    <Setter Property="OnContent" Value=""/>
-    <Setter Property="OffContent" Value=""/>
+    <Setter Property="OnContent" Value="{x:Null}"/>
+    <Setter Property="OffContent" Value="{x:Null}"/>
+    <Setter Property="FocusAdorner" Value="{StaticResource SwitchFocus}"/>
   </Style>
-  <Style Selector="MenuFlyoutPresenter">
+  <!-- Split Fluent's 12-unit trailing label gap evenly around a switch with no label. -->
+  <Style Selector="ToggleSwitch:empty /template/ Grid#SwitchAreaGrid">
+    <Setter Property="Margin" Value="0"/>
+    <Setter Property="MinHeight" Value="32"/>
+  </Style>
+  <Style Selector="ToggleSwitch:empty /template/ Border#OuterBorder, ToggleSwitch:empty /template/ Border#SwitchKnobBounds, ToggleSwitch:empty /template/ Canvas#PART_SwitchKnob">
+    <Setter Property="Margin" Value="6,0,-6,0"/>
+  </Style>
+  <Style Selector="RadioButton /template/ Border#RootBorder">
+    <Setter Property="Padding" Value="6,0"/>
+  </Style>
+  <!-- Override Fluent’s vertical ItemsPresenter margin on the open popup. -->
+  <Style Selector="MenuFlyoutPresenter, ContextMenu">
     <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="CornerRadius" Value="{StaticResource PanelRadius}"/>
+  </Style>
+  <Style Selector="MenuFlyoutPresenter[IsVisible=True] /template/ ItemsPresenter#PART_ItemsPresenter, ContextMenu[IsVisible=True] /template/ ItemsPresenter#PART_ItemsPresenter, ComboBox:dropdownopen /template/ ItemsPresenter#PART_ItemsPresenter">
+    <Setter Property="Margin" Value="{StaticResource PanelInset}"/>
+  </Style>
+  <Style Selector="ComboBox:dropdownopen /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource PanelRadius}"/>
+  </Style>
+  <Style Selector="ComboBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}"/>
+  </Style>
+  <Style Selector="MenuItem /template/ Border#PART_LayoutRoot">
+    <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}"/>
+  </Style>
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+  </Style>
+  <Style Selector="MenuItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+  </Style>
+  <Style Selector="ToolTip">
+    <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}"/>
+  </Style>
+  <Style Selector="FlyoutPresenter">
+    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource PanelRadius}"/>
+    <Setter Property="Padding" Value="12"/>
   </Style>
   <Style Selector="PathIcon">
     <Setter Property="Foreground" Value="{DynamicResource IconBrush}"/>
@@ -354,44 +440,40 @@
     <Setter Property="Height" Value="44"/>
   </Style>
   <Style Selector="Border.app-icon">
-    <Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="CornerRadius" Value="{StaticResource TileRadius}"/>
     <Setter Property="ClipToBounds" Value="True"/>
     <Setter Property="Background" Value="{DynamicResource IconPlaceholderBrush}"/>
   </Style>
 
-  <!-- Hero artwork: gradient squircles with a white glyph and a coloured glow, as in 1.6.0. -->
+  <!-- Task, action and device symbols -->
   <Style Selector="Border.hero-tile">
     <Setter Property="Width" Value="76"/>
     <Setter Property="Height" Value="76"/>
-    <Setter Property="CornerRadius" Value="20"/>
+    <Setter Property="CornerRadius" Value="{StaticResource HeroRadius}"/>
     <Setter Property="ClipToBounds" Value="True"/>
     <Setter Property="HorizontalAlignment" Value="Center"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
   <Style Selector="Border.hero-tile.blue">
     <Setter Property="Background" Value="{DynamicResource HeroBlueBrush}"/>
-    <Setter Property="BoxShadow" Value="0 12 28 0 #593C46E6"/>
   </Style>
   <Style Selector="Border.hero-tile.teal">
     <Setter Property="Background" Value="{DynamicResource HeroTealBrush}"/>
-    <Setter Property="BoxShadow" Value="0 12 28 0 #59007AFF"/>
   </Style>
   <Style Selector="Border.hero-tile.indigo">
     <Setter Property="Background" Value="{DynamicResource HeroIndigoBrush}"/>
-    <Setter Property="BoxShadow" Value="0 12 28 0 #59583CD6"/>
   </Style>
   <Style Selector="Border.hero-tile.green">
     <Setter Property="Background" Value="{DynamicResource HeroGreenBrush}"/>
-    <Setter Property="BoxShadow" Value="0 12 28 0 #5914A06E"/>
   </Style>
   <Style Selector="Border.hero-tile.orange">
     <Setter Property="Background" Value="{DynamicResource HeroOrangeBrush}"/>
-    <Setter Property="BoxShadow" Value="0 12 28 0 #59FF7028"/>
   </Style>
   <Style Selector="Border.choice-tile">
+    <Setter Property="Background" Value="{DynamicResource TertiaryTextBrush}"/>
     <Setter Property="Width" Value="42"/>
     <Setter Property="Height" Value="42"/>
-    <Setter Property="CornerRadius" Value="11"/>
+    <Setter Property="CornerRadius" Value="{StaticResource TileRadius}"/>
     <Setter Property="ClipToBounds" Value="True"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
@@ -413,15 +495,288 @@
   <Style Selector="Border.device-tile">
     <Setter Property="Width" Value="38"/>
     <Setter Property="Height" Value="38"/>
-    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}"/>
     <Setter Property="ClipToBounds" Value="True"/>
     <Setter Property="Background" Value="{DynamicResource DeviceIconBrush}"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
   <Style Selector="Border.hero-icon">
+    <Setter Property="Width" Value="52"/>
+    <Setter Property="Height" Value="52"/>
+    <Setter Property="CornerRadius" Value="{StaticResource CompactHeroRadius}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+  </Style>
+
+  <!-- Shared screen templates -->
+  <Style Selector="StackPanel.task">
+    <Setter Property="MaxWidth" Value="{StaticResource TaskWidth}"/>
+    <Setter Property="Margin" Value="{StaticResource PageInset}"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="TextBlock.center">
+    <Setter Property="TextAlignment" Value="Center"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="TextBlock.note">
+    <Setter Property="FontSize" Value="{StaticResource NoteText}"/>
+    <Setter Property="LineHeight" Value="16"/>
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+  </Style>
+  <Style Selector="TextBlock.group-title">
+    <Setter Property="FontSize" Value="{StaticResource SmallText}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Margin" Value="14,16,14,7"/>
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    <Setter Property="AutomationProperties.HeadingLevel" Value="2"/>
+  </Style>
+  <Style Selector="Border.group">
+    <Setter Property="Padding" Value="{StaticResource GroupInset}"/>
+  </Style>
+  <Style Selector="Grid.row">
+    <Setter Property="ColumnSpacing" Value="16"/>
+    <Setter Property="MinHeight" Value="{StaticResource RowHeight}"/>
+  </Style>
+  <Style Selector="Grid.row > TextBlock, Grid.row > Button, Grid.row > ToggleSwitch">
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="Border.notice">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}"/>
+    <Setter Property="Padding" Value="12,10"/>
+  </Style>
+  <Style Selector="Border.notice.warning">
+    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
+  </Style>
+  <Style Selector="Border.notice.error">
+    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+  </Style>
+  <Style Selector="Border.notice.error TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+  </Style>
+  <Style Selector="Border.notice.error PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+  </Style>
+  <Style Selector="Border.notice.warning TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
+  </Style>
+  <Style Selector="Border.notice.warning PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
+  </Style>
+  <Style Selector="Button.choice TextBlock.title">
+    <Setter Property="FontSize" Value="{StaticResource ActionText}"/>
+  </Style>
+  <Style Selector="Button.choice TextBlock.caption">
+    <Setter Property="FontWeight" Value="Normal"/>
+  </Style>
+  <Style Selector="Button.quiet TextBlock.caption">
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    <Setter Property="FontWeight" Value="Normal"/>
+  </Style>
+  <Style Selector="Button.choice:disabled TextBlock.title">
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+  </Style>
+  <Style Selector="Window.compact TextBlock.h1">
+    <Setter Property="FontSize" Value="24"/>
+  </Style>
+  <Style Selector="Window.compact StackPanel.task">
+    <Setter Property="Margin" Value="20,6,20,10"/>
+  </Style>
+  <Style Selector="Window.compact Border.hero-tile, Border.hero-tile.small">
+    <Setter Property="Width" Value="56"/>
+    <Setter Property="Height" Value="56"/>
+    <Setter Property="CornerRadius" Value="{StaticResource CompactHeroRadius}"/>
+  </Style>
+  <Style Selector="Window.compact Border.hero-tile PathIcon">
+    <Setter Property="Width" Value="26"/>
+    <Setter Property="Height" Value="26"/>
+  </Style>
+
+  <Style Selector="Grid.footer">
+    <Setter Property="MaxWidth" Value="{StaticResource ListWidth}"/>
+    <Setter Property="Margin" Value="24,6,24,20"/>
+  </Style>
+  <Style Selector="Window.compact Grid.footer">
+    <Setter Property="Margin" Value="16,4,16,12"/>
+  </Style>
+  <Style Selector="Button.secondary:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DisabledBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource DisabledTextBrush}"/>
+  </Style>
+  <Style Selector="Window.compact Grid.footer Button.primary">
+    <Setter Property="Padding" Value="18,0"/>
+    <Setter Property="MinWidth" Value="150"/>
+  </Style>
+  <Style Selector="Window.compact Grid.footer Button.secondary">
+    <Setter Property="Padding" Value="14,0"/>
+  </Style>
+
+  <Style Selector="Image.brand">
+    <Setter Property="Width" Value="84"/>
+    <Setter Property="Height" Value="84"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="Margin" Value="0,0,0,16"/>
+  </Style>
+  <Style Selector="Window.compact Image.brand">
     <Setter Property="Width" Value="64"/>
     <Setter Property="Height" Value="64"/>
-    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="Margin" Value="0,0,0,10"/>
+  </Style>
+  <Style Selector="TextBlock.caption.saved">
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+  </Style>
+
+  <!-- Native tabs keep screen reader selection and keyboard traversal. -->
+  <Style Selector="TabControl.sections">
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="Auto,*">
+          <Border Classes="segments" Margin="24,8,24,0">
+            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+          </Border>
+          <ContentPresenter Name="PART_SelectedContentHost" Grid.Row="1" Content="{TemplateBinding SelectedContent}"
+                            ContentTemplate="{TemplateBinding SelectedContentTemplate}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="TabControl.sections /template/ ItemsPresenter#PART_ItemsPresenter">
+    <Setter Property="Margin" Value="0"/>
+  </Style>
+  <Style Selector="TabControl.sections TabItem">
+    <Setter Property="Margin" Value="0"/>
+    <Setter Property="Padding" Value="8,6"/>
+    <Setter Property="MinHeight" Value="{StaticResource ControlHeight}"/>
+    <Setter Property="FontSize" Value="{StaticResource SmallText}"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                          Background="{TemplateBinding Background}" Foreground="{TemplateBinding Foreground}"
+                          CornerRadius="{TemplateBinding CornerRadius}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                          Padding="{TemplateBinding Padding}"/>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="TabControl.sections TabItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CardHoverBrush}"/>
+  </Style>
+  <Style Selector="TabControl.sections TabItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SegmentBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource SegmentOutlineBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="7,5"/>
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <Style Selector="Grid.footer TextBlock.back-short, Window.compact Grid.footer TextBlock.back-label">
+    <Setter Property="IsVisible" Value="False"/>
+  </Style>
+  <Style Selector="Window.compact Grid.footer TextBlock.back-short">
+    <Setter Property="IsVisible" Value="True"/>
+  </Style>
+
+  <!-- Search tools and app metadata -->
+  <Style Selector="Grid.apps-panel">
+    <Setter Property="MaxWidth" Value="{StaticResource ListWidth}"/>
+  </Style>
+  <Style Selector="Window.wide Grid.apps-panel, Window.wide Grid.footer.wide-actions">
+    <Setter Property="MaxWidth" Value="{StaticResource WideListWidth}"/>
+  </Style>
+  <Style Selector="Grid.apps-page">
+    <Setter Property="Margin" Value="24,4,24,8"/>
+  </Style>
+  <Style Selector="StackPanel.apps-tools">
+    <Setter Property="Margin" Value="0,14,0,10"/>
+    <Setter Property="Spacing" Value="8"/>
+  </Style>
+  <Style Selector="Window.compact Grid.apps-page">
+    <Setter Property="Margin" Value="16,0,16,6"/>
+  </Style>
+  <Style Selector="Window.compact StackPanel.apps-tools">
+    <Setter Property="Margin" Value="0,10,0,8"/>
+    <Setter Property="Spacing" Value="6"/>
+  </Style>
+  <Style Selector="Border.source">
+    <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}"/>
+    <Setter Property="Padding" Value="7,2"/>
+  </Style>
+  <Style Selector="Border.source.purchase">
     <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+  </Style>
+  <Style Selector="Button.selected-filter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+  </Style>
+  <Style Selector="Border.source.purchase TextBlock.note">
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+  </Style>
+  <Style Selector="Button.version">
+    <Setter Property="Padding" Value="8,7"/>
+    <Setter Property="MinHeight" Value="{StaticResource CommandHeight}"/>
+  </Style>
+  <Style Selector="Button.version TextBlock.title">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+  </Style>
+  <Style Selector="Window.compact ToggleButton.app-row">
+    <Setter Property="MinHeight" Value="56"/>
+    <Setter Property="Padding" Value="10,6"/>
+  </Style>
+
+  <!-- Review and queue -->
+  <Style Selector="Grid.install-page">
+    <Setter Property="MaxWidth" Value="{StaticResource ReviewWidth}"/>
+    <Setter Property="Margin" Value="{StaticResource PageInset}"/>
+    <Setter Property="RowSpacing" Value="9"/>
+  </Style>
+  <Style Selector="Window.wide Grid.install-page">
+    <Setter Property="MaxWidth" Value="{StaticResource ListWidth}"/>
+  </Style>
+  <Style Selector="Grid.install-page Grid.row">
+    <Setter Property="MinHeight" Value="{StaticResource CommandHeight}"/>
+  </Style>
+  <Style Selector="Grid.install-page Grid.row.option">
+    <Setter Property="Margin" Value="0,6"/>
+  </Style>
+  <Style Selector="Window.compact Grid.install-page">
+    <Setter Property="Margin" Value="20,4,20,6"/>
+    <Setter Property="RowSpacing" Value="6"/>
+  </Style>
+  <Style Selector="Window.compact Grid.install-page Grid.row">
+    <Setter Property="MinHeight" Value="38"/>
+  </Style>
+  <Style Selector="Window.compact Grid.install-page Grid.row.option">
+    <Setter Property="Margin" Value="0,4"/>
+  </Style>
+  <Style Selector="Window.compact Grid.install-page TextBlock.group-title">
+    <Setter Property="Margin" Value="14,10,14,5"/>
+  </Style>
+  <Style Selector="TextBlock.value">
+    <Setter Property="TextWrapping" Value="NoWrap"/>
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    <Setter Property="TextAlignment" Value="Right"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="Border.hero-icon.good">
+    <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/>
+  </Style>
+  <Style Selector="Border.hero-icon.attention">
+    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
+  </Style>
+  <Style Selector="TextBlock.caption.completed">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
+  </Style>
+  <Style Selector="TextBlock.caption.problem">
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
   </Style>
 </Styles>

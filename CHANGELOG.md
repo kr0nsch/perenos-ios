@@ -6,6 +6,36 @@ All notable changes to Perenos are listed here. The format follows
 
 ## [Unreleased]
 
+### 1.12.0 · сборка 6 / build 6
+
+- Если Apple временно не выдаёт историю покупок, восстановление показывает доступный каталог и помечает покупки прочерком. Кнопка обновления и F5 повторяют проверку.
+- Исправлена группировка по запросам «Сбербанк» и «ВТБ». Поиск «Т-Банк» распознаёт смешанную раскладку и отсеивает случайные совпадения. Одинаковые подписи приложений на iPhone дополнены названиями переизданий. Для иконок используются идентификаторы с устройства.
+- Меню версий показывает ход загрузки. Отмена закрывает меню. Повторное открытие той же строки в течение пяти минут позволяет продолжить с полученных версий. Обновление списка и смена аккаунта сбрасывают эти сведения.
+
+- When Apple declines the purchase history request, Restore shows available catalog candidates and marks the purchase count as unknown. Refresh or F5 retries.
+- Fixed grouping for Сбербанк and ВТБ. Т-Банк search accepts mixed Latin and Cyrillic letters and excludes unrelated banks. Reissue names distinguish identical Home Screen labels. Icons use bundle IDs from the iPhone.
+- The version picker shows progress and closes on cancellation. Reopening the last row within five minutes resumes the list. Refreshing or switching accounts clears the temporary results.
+
+### 1.12.0 · сборка 5 / build 5
+
+- В окнах входа, настроек и подтверждения и на всех этапах переноса унифицированы скругления кнопок, карточек, полей и меню. Вложенное выделение повторяет изгиб внешней рамки с учётом отступа.
+- При навигации с клавиатуры рамка повторяет форму кнопки или переключателя. Перед установкой стало больше места для пояснений. Добавлены тесты видимых контуров при фокусе, выборе, нажатии и отключении кнопки.
+
+- Applied shared corner radii to actions, cards, fields and menus across the workflow and dialogs. Nested highlights follow the surrounding frame at a consistent inset.
+- Keyboard focus follows the button or switch outline. The review screen leaves more room for instructions. Added regression tests for focus, selection, pressed and disabled states.
+
+### 1.12.0 · сборка 4 / build 4
+
+- Обновлены все экраны и диалоги. В пройденные шаги можно вернуться по названию. В настройках появились разделы и возможность уменьшить движение.
+- Поиск связывает известные названия одного сервиса по каталогу и App Store ID. Поиск по ID или ссылке остаётся точным. Можно ограничить выдачу сервисом, вернуться из «Выбрано» к запросу и проверить приложения и версии до запуска.
+- На экране входа появился переход между полями с клавиатуры и проверка шестизначного кода. Ошибки выбора папки теперь видны рядом с её путём.
+- Исправлена шкала прогресса. В результатах можно показать только незавершённые приложения, прочитать подсказку и повторить их установку.
+
+- Refreshed every screen and dialog, with clickable completed steps, tabbed settings and reduced motion.
+- Search recognizes known reissues by service and App Store ID. ID and link searches stay exact. Narrow results to one service, return from Selected to the previous query and review apps and versions before starting.
+- Added keyboard navigation and six-digit code validation to sign-in. Folder errors appear alongside the path.
+- Fixed progress scaling. Results can now show only unfinished apps with recovery guidance and a retry count.
+
 ### 1.12.0 · сборка 3 / build 3
 
 - Рамка активного поля входа в Apple Account больше не прилипает к тексту и не перекрывает разделитель. Спасибо [@hetiyje](https://github.com/hetiyje) за [#16](https://github.com/kr0nsch/perenos-ios/pull/16).

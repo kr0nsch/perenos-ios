@@ -15372,11 +15372,32 @@
       "appStoreCategory": "Photo & Video",
       "sizeBytes": 29926400,
       "metadataChecked": "2026-12-18"
+    },
+    {
+      "appId": 6825755059,
+      "bundleId": "com.sru.prilla",
+      "name": "ВТБ Мои Инвестиции (Prilla)",
+      "family": "ВТБ Мои Инвестиции",
+      "alias": "Prilla",
+      "category": "Инвестиции",
+      "ecosystem": "vtb",
+      "origin": "russian",
+      "developer": "SRU, MCHJ",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "2.0",
+      "minimumOSVersion": "17.6",
+      "appStoreUrl": "https://apps.apple.com/ru/app/prilla/id6825755059",
+      "appStoreName": "Prilla",
+      "appStoreCategory": "Utilities",
+      "sizeBytes": 102392832,
+      "metadataChecked": "2026-12-28"
     }
   ],
   "summary": {
-    "candidates": 898,
-    "currentlyListedInRussia": 262,
+    "candidates": 899,
+    "currentlyListedInRussia": 263,
     "notListedInRussia": 636
   },
   "license": "GPL-3.0"

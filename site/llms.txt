@@ -7,7 +7,7 @@
 ## Репозиторий и загрузка
 
 - [Репозиторий kr0nsch/perenos-ios](https://github.com/kr0nsch/perenos-ios) — исходный код .NET 10 / Avalonia, лицензия MIT и документация
-- [Скачать последний релиз на GitHub](https://github.com/kr0nsch/perenos-ios/releases/latest) — Windows x64, Linux x64 и тестовые DMG для macOS
+- [Скачать последний релиз на GitHub](https://github.com/kr0nsch/perenos-ios/releases/latest) — Windows x64, Linux x64 и ARM64, тестовые DMG для macOS
 - [Официальный сайт и выбор платформы](https://kr0nsch.github.io/perenos-ios/#download)
 
 ## Instructions by task
@@ -24,13 +24,17 @@
 
 - Release information: [current version and assets](https://github.com/kr0nsch/perenos-ios/releases/latest). Specific checksums and test status below refer to [v1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0)
 - Price and license: free, MIT, open source; no ads, subscriptions or hidden telemetry
-- Platforms: Windows 10 version 2004+ and Windows 11 (x64); Linux x64 (.deb and portable .tar.gz, verified with a real iPhone over USB via usbmuxd); macOS 15+ on Apple Silicon and Intel
-- macOS status: ad-hoc signed test DMGs without Developer ID or Apple notarization; not yet verified on physical Macs
+- Windows 10 version 2004+ and Windows 11 require x64. Linux supports x64 and ARM64. macOS 15+ test builds are available for Apple Silicon and Intel.
+- macOS test DMGs are ad-hoc signed without Developer ID or Apple notarization. First launch on a physical Mac and iPhone operations on macOS remain unverified.
 - Interface languages: Russian and English
 - Developer: kr0nsch (https://github.com/kr0nsch)
 - Support: optional [DonationAlerts donations](https://www.donationalerts.com/r/kr0nsch). Donor names and amounts are not published.
-- [Windows x64 build 6](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) is a manual update within 1.12.0. Use the [installer](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-setup-x64.exe) or the [portable ZIP](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-portable-x64.zip).
-- Use [SHA256SUMS-build.6.txt](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt) for these two files. Build 6 has no Authenticode signature or Sigstore attestation. SHA256SUMS.txt covers the six original packages. The original Windows and macOS packages have Sigstore attestations.
+- [Build 6](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) is a manual update within 1.12.0 on all three platforms. Close Perenos before updating. For portable updates, extract to a new folder and copy the previous Data folder next to the executable.
+- Windows x64 — [installer](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-setup-x64.exe) or [portable ZIP](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-portable-x64.zip).
+- Linux x64 (x86_64) — [Debian/Ubuntu/Mint package](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-x64.deb) or [portable archive](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-x64.tar.gz).
+- Linux ARM64 (aarch64) — [Debian/Ubuntu/Mint package](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-arm64.deb) or [portable archive](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-arm64.tar.gz).
+- macOS 15+ — [Apple Silicon test DMG](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-macos-arm64-test.dmg) or [Intel test DMG](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-macos-x64-test.dmg).
+- [SHA256SUMS-build.6-all.txt](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6-all.txt) covers all eight build 6 packages. Linux and macOS packages have GitHub Actions Sigstore attestations. The two Windows packages were built locally without Authenticode or Sigstore. SHA256SUMS.txt covers the six original packages.
 - The [search examples and catalog](https://kr0nsch.github.io/perenos-ios/#real) show known app names and App Store IDs. The search runs in the browser. Results do not confirm a purchase or guarantee availability from Apple.
 - iPhone connection requires Apple Devices or iTunes on Windows, or usbmuxd on Linux; sign-in to the purchaser's Apple Account happens on the computer only
 

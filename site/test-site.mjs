@@ -217,28 +217,37 @@ try {
   assert.ok(links.includes('](https://kr0nsch.github.io/perenos-ios/restore/#reissues)'));
   console.log('PASS static articles, snippets, canonical links and public source guide');
 
-  // Preserve the two same-version Windows links when GitHub is slow or still
-  // returns the original packages. The original IDs and counters belong to those files.
+  // A new build in the same release has its own files. Keep the reviewed links
+  // even when the API also lists earlier packages or returns a partial release.
   const downloads = 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/';
-  const windows6 = ['Perenos-1.12.0-build.6-setup-x64.exe', 'Perenos-1.12.0-build.6-portable-x64.zip'];
-  const file = name => ({ name, state: 'uploaded', browser_download_url: downloads + name });
-  const original = [file('Perenos-1.12.0-setup-x64.exe'), file('Perenos-1.12.0-portable-x64.zip')];
-  const currentFiles = [...windows6, 'Perenos-1.12.0-linux-x64.deb', 'Perenos-1.12.0-linux-x64.tar.gz',
-    'Perenos-1.12.0-macos-arm64-test.dmg', 'Perenos-1.12.0-macos-x64-test.dmg'];
+  const suffixes = [
+    'setup-x64.exe', 'portable-x64.zip',
+    'linux-x64.deb', 'linux-x64.tar.gz', 'linux-arm64.deb', 'linux-arm64.tar.gz',
+    'macos-arm64-test.dmg', 'macos-x64-test.dmg',
+  ];
+  const currentFiles = suffixes.map(suffix => 'Perenos-1.12.0-build.6-' + suffix);
   const currentLinks = currentFiles.map(name => downloads + name);
-  for (const [status, tag, count] of [[403, '', 0], [200, 'v1.9.0', 6], [200, 'v1.13.0', 2]]) {
+  const checksums = downloads + 'SHA256SUMS-build.6-all.txt';
+  const file = name => ({ name, state: 'uploaded', browser_download_url: downloads + name });
+  const original = suffixes.filter(name => !name.startsWith('linux-arm64')).map(name => file('Perenos-1.12.0-' + name));
+  const readDownloads = page => page.locator('[data-download]').evaluateAll(links => links.map(link => link.href));
+  for (const path of ['README.md', 'README.en.md', 'docs/GUIDE.md', 'site/guide.html', 'site/llms.txt']) {
+    const doc = readFileSync(resolve(ROOT, path), 'utf8');
+    for (const url of [...currentLinks, checksums]) assert.ok(doc.includes(url), path + ' missing ' + url);
+  }
+  for (const [status, tag, missing] of [[403, '', ''], [200, 'v1.9.0', ''], [200, 'v1.13.0', 'linux-arm64.tar.gz']]) {
     const context = await newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     const version = tag.slice(1);
-    const assets = currentFiles.slice(0, count).map(name => {
-      const fileName = name.replace('1.12.0', version).replace('build.6-', '');
+    const assets = suffixes.filter(name => name !== missing).map(suffix => {
+      const fileName = 'Perenos-' + version + '-' + suffix;
       return { name: fileName, state: 'uploaded', browser_download_url: downloads.replace('v1.12.0', tag) + fileName };
     });
     await page.route(LATEST_RELEASE, route => route.fulfill({ status, json: { tag_name: tag, draft: false, prerelease: false, assets } }));
     const response = page.waitForResponse(LATEST_RELEASE);
     await page.goto(PAGE);
     await (await response).finished();
-    assert.deepEqual(await page.locator('[data-download]').evaluateAll(links => links.map(link => link.href)), currentLinks);
+    assert.deepEqual(await readDownloads(page), currentLinks);
     assert.ok(await page.locator('.build-note').isVisible());
     await context.close();
   }
@@ -249,24 +258,25 @@ try {
     const page = await context.newPage();
     page.setDefaultTimeout(7500);
     const errors = trackBrowserErrors(page);
-    const installer = page.locator('[data-download="installer"]');
-    const portable = page.locator('[data-download="portable"]');
-    for (const uploads of [[], windows6.map(file), [
+    for (const uploads of [[], currentFiles.map(file), [
       file('Perenos-1.12.0-build.99-setup-x64.exe'),
-      { ...file(windows6[0]), browser_download_url: 'https://example.invalid/installer.exe' },
-      { ...file(windows6[1]), state: 'starter' },
+      { ...file(currentFiles[0]), browser_download_url: 'https://example.invalid/installer.exe' },
+      { ...file(currentFiles[4]), state: 'starter' },
     ]]) {
       await page.unroute(LATEST_RELEASE);
       await page.route(LATEST_RELEASE, route => route.fulfill({ json: {
         tag_name: 'v1.12.0', draft: false, prerelease: false,
-        assets: [...original, ...uploads, file('Perenos-1.12.0-linux-x64.deb')],
+        assets: [...original, ...uploads],
       }}));
+      const response = page.waitForResponse(LATEST_RELEASE);
       await page.goto(PAGE + route);
-      await page.waitForFunction(() => document.querySelector('[data-download="linux-deb"]').href.endsWith('.deb'));
-      assert.equal(await installer.getAttribute('href'), downloads + windows6[0]);
-      assert.equal(await portable.getAttribute('href'), downloads + windows6[1]);
+      await (await response).finished();
+      assert.deepEqual(await readDownloads(page), currentLinks);
+      for (const kind of ['linux-arm64-deb', 'linux-arm64-tar']) {
+        assert.match(await page.locator('[data-download="' + kind + '"] b').textContent(), /ARM64/);
+      }
       assert.match(await page.locator('#release-label').textContent(), /1\.12\.0.*6/);
-      assert.equal(await page.locator('.build-note a').getAttribute('href'), downloads + 'SHA256SUMS-build.6.txt');
+      assert.equal(await page.locator('.build-note a').getAttribute('href'), checksums);
     }
     const suffix = lang === 'en' ? '-en' : '';
     await page.locator('.examples [data-example="sber"]').click();
@@ -295,7 +305,7 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
   }
-  console.log('PASS Windows build 6 downloads, search examples and screenshot viewer in both languages');
+  console.log('PASS all eight build 6 downloads, search examples and screenshot viewer in both languages');
 
   {
     const context = await newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
@@ -432,12 +442,10 @@ try {
           tag_name: 'v1.13.0', draft: false, prerelease: false, assets: [
             { name: 'Perenos-1.8.0-setup-x64.exe', browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.8.0-setup-x64.exe' },
             { name: 'Perenos-1.13.0-portable-x64.zip', browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.8.0/Perenos-1.13.0-portable-x64.zip' },
-            { name: 'Perenos-1.13.0-setup-x64.exe', size: 50 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-setup-x64.exe' },
-            { name: 'Perenos-1.13.0-portable-x64.zip', size: 45 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-portable-x64.zip' },
-            { name: 'Perenos-1.13.0-linux-x64.deb', size: 55 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-linux-x64.deb' },
-            { name: 'Perenos-1.13.0-linux-x64.tar.gz', size: 65 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-linux-x64.tar.gz' },
-            { name: 'Perenos-1.13.0-macos-arm64-test.dmg', size: 60 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-macos-arm64-test.dmg' },
-            { name: 'Perenos-1.13.0-macos-x64-test.dmg', size: 61 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-macos-x64-test.dmg' },
+            ...suffixes.map((suffix, index) => {
+              const name = 'Perenos-1.13.0-' + suffix;
+              return { name, size: (50 + index) * 1048576, browser_download_url: downloads.replace('v1.12.0', 'v1.13.0') + name };
+            }),
           ],
         }),
       }));
@@ -469,12 +477,9 @@ try {
       await faq.locator('summary').click();
       assert.equal(await faq.getAttribute('open'), null);
       await page.waitForFunction(() => document.querySelector('[data-download="macos-arm64"]').href.includes('/releases/download/v1.13.0/'));
-      assert.ok((await page.locator('[data-download="installer"]').getAttribute('href')).endsWith('Perenos-1.13.0-setup-x64.exe'));
-      assert.equal(await page.locator('[data-download="portable"]').getAttribute('href'), 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-portable-x64.zip');
-      assert.ok((await page.locator('[data-download="linux-deb"]').getAttribute('href')).endsWith('Perenos-1.13.0-linux-x64.deb'));
-      assert.ok((await page.locator('[data-download="linux-tar"]').getAttribute('href')).endsWith('Perenos-1.13.0-linux-x64.tar.gz'));
-      assert.ok((await page.locator('[data-download="macos-arm64"]').getAttribute('href')).endsWith('Perenos-1.13.0-macos-arm64-test.dmg'));
-      assert.ok((await page.locator('[data-download="macos-x64"]').getAttribute('href')).endsWith('Perenos-1.13.0-macos-x64-test.dmg'));
+      assert.deepEqual(await readDownloads(page),
+        suffixes.map(suffix => downloads.replace('v1.12.0', 'v1.13.0') + 'Perenos-1.13.0-' + suffix));
+      assert.ok(await page.locator('.build-note').isHidden());
       assert.equal(await page.locator('[data-download="macos-arm64"]').getAttribute('aria-disabled'), null);
       assert.match(await page.locator('[data-download="macos-arm64"] [data-status]').textContent(), /без нотаризации|not notarized/);
       assert.match(await page.locator('#release-label').textContent(), /1\.13\.0/);
@@ -677,18 +682,20 @@ try {
     assert.equal(await page.locator('#panel-now').isVisible(), true);
     assert.equal(await page.locator('#panel-restore').isVisible(), true);
     assert.equal(await page.locator('#panel-later').isVisible(), true);
-    assert.deepEqual(await page.locator('[data-download]').evaluateAll(links => links.map(link => link.href)), currentLinks);
-    assert.equal(await page.locator('[data-download="installer"]').getAttribute('href'), downloads + windows6[0]);
-    assert.equal(await page.locator('[data-download="portable"]').getAttribute('href'), downloads + windows6[1]);
+    assert.deepEqual(await readDownloads(page), currentLinks);
+    assert.equal(await page.locator('.build-note a').getAttribute('href'), checksums);
     for (const kind of ['macos-arm64', 'macos-x64']) {
       const link = page.locator(`[data-download="${kind}"]`);
-      assert.equal(await link.getAttribute('href'), downloads + 'Perenos-1.12.0-' + kind + '-test.dmg');
       assert.equal(await link.getAttribute('aria-disabled'), null);
-      assert.match(await link.locator('[data-status]').textContent(), /Тестовая DMG|Test DMG/);
+      assert.match(await link.locator('[data-status]').textContent(), /Тестовый DMG|Test DMG/);
     }
     assert.equal(await page.locator('#theme-toggle').isVisible(), false);
     assert.equal(await page.locator('.scenario-tabs').isVisible(), false);
     assert.equal(await page.locator('#support .button').isVisible(), true);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await page.goto(PAGE + 'en/');
+    assert.deepEqual(await readDownloads(page), currentLinks);
+    assert.equal(await page.locator('.build-note a').getAttribute('href'), checksums);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     report.noJs.push({ theme, allScenariosVisible: true, controlsHidden: true });
     await context.close();

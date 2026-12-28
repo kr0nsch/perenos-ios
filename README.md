@@ -22,8 +22,8 @@
   <a href="https://www.donationalerts.com/r/kr0nsch"><img src="https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-DonationAlerts-1a56ff" alt="Поддержать проект добровольным донатом"></a>
 </p>
 
-<p align="center"><img src="docs/media/demo-ru-light.gif" alt="«Перенос»: выбор и установка приложений на новый iPhone, запись окна программы" width="942"></p>
-<p align="center"><sub>Перенос приложений в деморежиме версии 1.12.0. Устройства и аккаунт вымышленные. <a href="docs/media/full-ru-light.mp4">Полное видео</a>.</sub></p>
+<p align="center"><img src="docs/media/build-6/demo-ru-light.gif" alt="«Перенос»: выбор и установка приложений на новый iPhone, запись окна программы" width="810"></p>
+<p align="center"><sub>Перенос приложений в деморежиме 1.12.0, сборка 6. Устройства и аккаунт вымышленные. <a href="docs/media/build-6/full-ru-light.mp4">Полное видео</a>.</sub></p>
 
 ## Что можно восстановить
 
@@ -38,36 +38,32 @@
 | Цена | Бесплатно, без рекламы и подписок |
 | Лицензия | [MIT](LICENSE), открытый исходный код |
 | Языки интерфейса | Русский и английский |
-| Актуальная версия | 1.12.0 от 2 декабря 2026 ([история изменений](CHANGELOG.md)) |
+| Актуальная версия | [1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) · Windows x64, [сборка 6 от 28 декабря 2026](https://github.com/kr0nsch/perenos-ios/blob/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d/CHANGELOG.md) |
 | Инструкция | [На сайте (удобно читать)](https://kr0nsch.github.io/perenos-ios/guide/) · [На GitHub (docs/GUIDE.md)](docs/GUIDE.md) |
 | Разработчик | [kr0nsch](https://github.com/kr0nsch) |
 | Сайт | [kr0nsch.github.io/perenos-ios](https://kr0nsch.github.io/perenos-ios/) |
 
 ## Как выглядит программа
 
-Так выглядит список приложений с подключённого iPhone в версии 1.12.0. Приложения отсортированы по размеру. Имя устройства скрыто.
+Windows x64, версия **1.12.0, сборка 6**. Все кадры сняты в деморежиме с вымышленными устройствами и аккаунтом. [Найти приложение в каталоге и скопировать App Store ID](https://kr0nsch.github.io/perenos-ios/#real).
 
 <p align="center">
-  <img src="docs/screenshots/real/real-apps-ru-RU-Light.png" alt="Реальные приложения iPhone (Авито, Binance, Вкусняшка, CapCut) в списке переноса «Переноса» 1.12.0, светлая тема" width="720">
-</p>
-<p align="center">
-  <img src="docs/screenshots/real/real-apps-ru-RU-Dark.png" alt="Реальные приложения iPhone (Авито, Binance, Вкусняшка, CapCut) в списке переноса «Переноса» 1.12.0, тёмная тема" width="720">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/build-6/ru-dark/apps.png">
+    <img src="docs/screenshots/build-6/ru-light/apps.png" alt="Список приложений на старом iPhone. Выбраны Авито, Альфа-Банк и ВКонтакте." width="760">
+  </picture>
 </p>
 
 <details>
-<summary><b>Главный экран и поиск приложений: VK, Instagram, ChatGPT</b></summary>
+<summary><b>Как найти приложение, если оно сменило название</b></summary>
+
+По запросу **ВК** программа находит ВКонтакте и «Вкусняшку». Нажмите **«Только этот сервис»**, чтобы скрыть другие приложения того же разработчика. Попробуйте также **Сбер** и **СБОЛ**, **Альфа-Банк** и **Альфото**, **Тинькофф** и **Т-Банк**.
 
 <p align="center">
-  <img src="docs/screenshots/real/real-start-ru-RU-Light.png" alt="Главный экран «Переноса» 1.12.0, светлая тема" width="720">
+  <img src="docs/screenshots/build-6/ru-light/search-vk-filter.png" alt="ВКонтакте и «Вкусняшка» после включения фильтра" width="720">
 </p>
 <p align="center">
-  <img src="docs/screenshots/real/real-search-vk-ru-RU-Light.png" alt="Поиск приложений VK LLC (Почта Mail, VK, VK Видео, VK Музыка) на реальном iPhone в «Переносе» 1.12.0" width="720">
-</p>
-<p align="center">
-  <img src="docs/screenshots/real/real-search-instagram-ru-RU-Light.png" alt="Поиск Instagram и Threads на реальном iPhone в «Переносе» 1.12.0" width="720">
-</p>
-<p align="center">
-  <img src="docs/screenshots/real/real-search-chatgpt-ru-RU-Light.png" alt="Поиск ChatGPT на реальном iPhone в «Переносе» 1.12.0" width="720">
+  <img src="docs/screenshots/build-6/ru-dark/search-sber.png" alt="Поиск по переизданиям СберБанк Онлайн в тёмной теме" width="720">
 </p>
 
 </details>
@@ -76,10 +72,12 @@
 
 ### 1. Установите «Перенос»
 
-В [последнем релизе](https://github.com/kr0nsch/perenos-ios/releases/latest) выберите:
+**Для Windows 10 версии 2004+ и Windows 11 (x64)** выберите сборку 6.
 
-- **`Perenos-<версия>-setup-x64.exe`** — установщик Windows 10 версии 2004+ или Windows 11, рекомендуется.
-- **`Perenos-<версия>-portable-x64.zip`** — версия без установки. Распакуйте и запустите `Perenos.exe`; настройки хранятся в папке `Data` рядом с программой.
+- [**Скачать установщик (.exe)**](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-setup-x64.exe) — рекомендуемый вариант. Закройте «Перенос» и запустите установщик поверх предыдущей версии.
+- [**Скачать версию без установки (.zip)**](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-portable-x64.zip) — распакуйте в новую папку. При обновлении скопируйте прежнюю папку `Data` рядом с `Perenos.exe`. Сохраните исходную папку, пока не проверите результат.
+
+Если у вас уже стоит 1.12.0, обновитесь вручную. В разделе **«Настройки» → «О программе»** проверьте номер сборки **6**. [Суммы SHA-256](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt) · [Исходники сборки 6](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) · [Все платформы](https://github.com/kr0nsch/perenos-ios/releases/latest)
 
 Для связи с iPhone на Windows установите [«Устройства Apple»](https://apps.microsoft.com/detail/9NP83LWLPZ9K) или iTunes.
 
@@ -106,17 +104,17 @@
 
 Для скачивания войдите в Apple Account на компьютере. При переносе опция **«Получать бесплатные приложения»** позволяет запросить у Apple новую лицензию, если бесплатное приложение доступно вашему аккаунту. В режиме восстановления новые лицензии не запрашиваются.
 
-<p align="center"><img src="docs/media/restore-ru-light.gif" alt="Восстановление покупок App Store, недоступных в РФ, в программе «Перенос»" width="942"></p>
-<p align="center"><sub>Восстановление в деморежиме 1.12.0. Устройства и аккаунт вымышленные.</sub></p>
+<p align="center"><img src="docs/media/build-6/restore-ru-light.gif" alt="Восстановление покупок App Store, недоступных в РФ, в программе «Перенос»" width="810"></p>
+<p align="center"><sub>Восстановление в деморежиме 1.12.0, сборка 6. Устройства и аккаунт вымышленные.</sub></p>
 
 ## Как восстановить VK Музыку, Авито и другие покупки App Store
 
 1. Откройте **«Восстановление»** и войдите в Apple Account покупателя на компьютере.
 2. Дождитесь проверки. В списке восстановления отображаются только приложения, недоступные в российской витрине App Store.
 3. Найдите нужное приложение по названию, ссылке App Store, числовому ID или идентификатору пакета.
-4. Выберите приложения. Для установки нажмите **«Продолжить» → «Установить»**. Чтобы сохранить файлы на компьютере, нажмите **«Сохранить IPA»**, проверьте папку и подтвердите сохранение.
+4. Выберите приложения. Для установки нажмите **«Проверить выбор» → «Установить»**. Чтобы сохранить файлы на компьютере, нажмите **«Сохранить IPA»**, проверьте папку и подтвердите сохранение.
 
-Отметка **«Из каталога»** означает кандидата, а не подтверждение владения: Apple проверит лицензию при скачивании. После смены региона история может быть неполной, а Apple может прекратить выдачу приложения или конкретной версии.
+Отметка **«Из каталога»** указывает на возможный вариант приложения. Apple проверит право на загрузку при скачивании. Если история покупок временно недоступна, можно открыть каталог и повторить запрос клавишей **F5**. После смены региона история может быть неполной, а Apple может прекратить выдачу приложения или конкретной версии.
 
 [Каталог](https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.json) содержит сведения о приложениях, а не файлы IPA. GitHub Actions проверяет российскую витрину по расписанию каждые 30 минут и при изменении исходного списка. Программа использует загруженную копию до 24 часов. Если обновить её не удалось, доступны локальные данные или встроенный снимок. Для проверки покупок и загрузки IPA нужен интернет.
 
@@ -203,8 +201,8 @@ iPhone с включённой синхронизацией по Wi-Fi обна�
 |---|---|
 | Исходный код и лицензия | [Репозиторий](https://github.com/kr0nsch/perenos-ios) и [MIT](LICENSE) |
 | Автотесты и сборка | [250+ .NET-тестов и сборки для Windows, Linux и macOS](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) · [Тесты каталога и проверка сайта](https://github.com/kr0nsch/perenos-ios/actions/workflows/pages.yml) |
-| Проверка пакетов 1.12.0 | [Контрольные суммы](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) для всех шести пакетов, Sigstore для Windows и macOS |
-| Скриншоты и видео | [Как сняты демо и кадры с подключённого iPhone](docs/MEDIA.md) |
+| Проверка пакетов 1.12.0 | [Windows x64, сборка 6](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt) · [Прежние пакеты](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS.txt) |
+| Скриншоты и видео | [Как сняты кадры и видео сборки 6](docs/MEDIA.md) |
 
 ## Приватность и доверие
 
@@ -215,11 +213,13 @@ iPhone с включённой синхронизацией по Wi-Fi обна�
 - При автообновлении «Перенос» сверяет SHA-256 пакета с `SHA256SUMS.txt` из релиза. Пакеты `.deb` и тестовые `-test.dmg` открываются для ручной установки. Автообновление можно отключить в настройках.
 - IPA может содержать почту покупателя — **не публикуйте свои IPA**.
 
-В [релизе 1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) файл `SHA256SUMS.txt` содержит контрольные суммы всех шести пакетов. Для Windows и macOS также доступны аттестации Sigstore. Пример проверки установщика Windows через GitHub CLI:
+Для Windows x64, сборка 6, скачайте [`SHA256SUMS-build.6.txt`](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt). Сравните значение `Hash` в PowerShell со строкой для вашего файла. Для портативной версии подставьте имя ZIP.
 
-```bash
-gh attestation verify Perenos-1.12.0-setup-x64.exe -R kr0nsch/perenos-ios
+```powershell
+Get-FileHash .\Perenos-1.12.0-build.6-setup-x64.exe -Algorithm SHA256
 ```
+
+Сборка 6 собрана локально без Authenticode и аттестации Sigstore. Если сумма отличается, не запускайте файл. [`SHA256SUMS.txt`](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS.txt) по-прежнему содержит суммы прежних пакетов Windows, Linux и macOS. Аттестации Sigstore доступны для прежних Windows-файлов и DMG.
 
 Sigstore подтверждает происхождение файла, но не заменяет подпись издателя Windows Authenticode или Apple Developer ID и нотаризацию. Подробнее: [SECURITY.md](SECURITY.md).
 
@@ -228,6 +228,8 @@ Sigstore подтверждает происхождение файла, но н
 <summary><b>Для разработчиков: сборка, тесты и архитектура</b></summary>
 
 ### Сборка из исходников
+
+**Для Windows 1.12.0, сборка 6** используйте [коммит `5f7c3e1`](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) и [инструкции для этой сборки](https://github.com/kr0nsch/perenos-ios/blob/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d/CONTRIBUTING.md). Нужен **Go 1.26.12**. Тег `v1.12.0` указывает на первоначальный выпуск. Команды ниже относятся к `main`.
 
 Откройте корень репозитория. Для всех платформ нужны Git, **.NET 10 SDK** и **Go 1.26.5**. Скрипты проверяют точную версию Go. Для Windows нужен PowerShell 7, для установщика ещё и Inno Setup 6.
 

@@ -52,7 +52,7 @@ def render_articles(output: Path, base: str) -> None:
             page = output / root / slug
             page.mkdir(parents=True, exist_ok=True)
             canonical = f"{base}{root}{slug}/"
-            image = base + "assets/social.png"
+            image = base + ("assets/social-en.png" if en else "assets/social.png")
             article = {
                 "@context": "https://schema.org", "@type": "TechArticle", "@id": canonical + "#article",
                 "url": canonical, "headline": heading, "description": description, "inLanguage": lang,

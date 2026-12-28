@@ -58,71 +58,53 @@ def build(output: Path) -> None:
     shutil.copy2(SITE / "index.html", output / "index.html")
     shutil.copy2(SITE / "en.html", output / "en" / "index.html")
     shutil.copy2(SITE / "guide.html", output / "guide" / "index.html")
-    for name in ("styles.css", "app.js"):
+    for name in ("styles.css", "app.js", "catalog-search.js"):
         shutil.copy2(SITE / name, output / name)
     assets = output / "assets"
     assets.mkdir()
-    for name in ("apps", "restore", "saved"):
-        for language, suffix in (("ru-RU", ""), ("en-US", "-en")):
-            for theme in ("light", "dark"):
-                source = ROOT / "docs" / "screenshots" / "avalonia" / f"{name}-{language}-{theme.capitalize()}.png"
-                if not source.is_file():
-                    raise FileNotFoundError(f"Missing current Avalonia screenshot: {source}")
-                shutil.copy2(source, assets / f"{name}{suffix}-{theme}.png")
-    for language, suffix in (("ru-RU", ""), ("en-US", "-en")):
+    # Build 6 screenshots come from the isolated Avalonia demo, including the guide.
+    screenshots = ROOT / "docs" / "screenshots" / "build-6"
+    for language, suffix in (("ru", ""), ("en", "-en")):
         for theme in ("light", "dark"):
-            source = ROOT / "docs" / "screenshots" / "real" / f"real-apps-{language}-{theme.capitalize()}.png"
-            if not source.is_file():
-                raise FileNotFoundError(f"Missing real-device screenshot: {source}")
-            shutil.copy2(source, assets / f"real-apps{suffix}-{theme}.png")
-    for theme in ("light", "dark"):
-        for src_dir, src_prefix, dst_prefix in (
-            (ROOT / "docs" / "screenshots" / "real", "real-start-ru-RU", "real-start"),
-            (ROOT / "docs" / "screenshots" / "avalonia", "settings-ru-RU", "settings"),
-            (ROOT / "docs" / "screenshots" / "avalonia", "library-ru-RU", "library"),
-        ):
-            source = src_dir / f"{src_prefix}-{theme.capitalize()}.png"
-            if not source.is_file():
-                raise FileNotFoundError(f"Missing screenshot: {source}")
-            shutil.copy2(source, assets / f"{dst_prefix}-{theme}.png")
+            source = screenshots / f"{language}-{theme}"
+            for name in (
+                "apps", "restore", "saved", "start", "library", "apps-size", "preflight", "install-done",
+                "search-vk", "search-vk-filter", "search-sber", "search-alfa", "search-tbank",
+            ):
+                shutil.copy2(source / f"{name}.png", assets / f"{name}{suffix}-{theme}.png")
     guide_assets = assets / "guide"
     guide_assets.mkdir()
-    for real_name in ("real-search-vk", "real-search-instagram", "real-search-chatgpt"):
-        source = ROOT / "docs" / "screenshots" / "real" / f"{real_name}-ru-RU-Light.png"
-        if not source.is_file():
-            raise FileNotFoundError(f"Missing real search screenshot: {source}")
-        shutil.copy2(source, guide_assets / f"{real_name}.png")
-    for step_name in (
-        "1-connect", "3-target", "4-sign-in", "5-ready", "6-installing", "7-done",
-        "restore-1-apps", "restore-3-selected", "restore-4-install", "restore-5-done",
-        "save-1-apps", "save-2-ready", "save-3-done",
-    ):
-        for theme in ("light", "dark"):
-            source = ROOT / "docs" / "screenshots" / f"ru-{theme}" / f"{step_name}.png"
-            if not source.is_file():
-                raise FileNotFoundError(f"Missing guide step screenshot: {source}")
-            shutil.copy2(source, guide_assets / f"{step_name}-{theme}.png")
+    for theme in ("light", "dark"):
+        source = screenshots / f"ru-{theme}"
+        shutil.copy2(source / "settings.png", assets / f"settings-{theme}.png")
+        for name in (
+            "devices", "target", "sign-in", "install-progress-06", "restore-all", "restore-choice",
+            "restore-install", "restore-done", "save-apps", "save-ready", "save-done",
+        ):
+            shutil.copy2(source / f"{name}.png", guide_assets / f"{name}-{theme}.png")
+    media = ROOT / "docs" / "media" / "build-6"
     for flow in ("demo", "restore", "save"):
         for theme in ("light", "dark"):
             for language, suffix in (("ru-RU", ""), ("en-US", "-en")):
-                source = ROOT / "docs" / "media" / f"{flow}-{language.split('-')[0]}-{theme}.gif"
+                source = media / f"{flow}-{language.split('-')[0]}-{theme}.gif"
                 if not source.is_file():
                     raise FileNotFoundError(f"Missing current demo animation: {source}")
                 theme_suffix = "-" + theme if theme == "dark" else ""
                 shutil.copy2(source, assets / f"{flow}{suffix}{theme_suffix}.gif")
     for language, suffix in (("ru-RU", ""), ("en-US", "-en")):
-        source = ROOT / "docs" / "media" / f"full-{language.split('-')[0]}-light.mp4"
+        source = media / f"full-{language.split('-')[0]}-light.mp4"
         if not source.is_file():
             raise FileNotFoundError(f"Missing current demo video: {source}")
         shutil.copy2(source, assets / f"full{suffix}.mp4")
     fonts = assets / "fonts"
     fonts.mkdir()
-    for source in sorted((SITE / "fonts").iterdir()):
-        if source.is_file():
-            shutil.copy2(source, fonts / source.name)
+    for name in ("inter-latin.woff2", "inter-cyrillic.woff2", "Inter-OFL.txt"):
+        shutil.copy2(SITE / "fonts" / name, fonts / name)
     shutil.copy2(ROOT / "assets" / "logo.png", assets / "logo.png")
+    shutil.copy2(SITE / "flow.svg", assets / "flow.svg")
     shutil.copy2(SITE / "social-card.svg", assets / "social-card.svg")
     shutil.copy2(SITE / "social-card.png", assets / "social.png")
+    shutil.copy2(SITE / "social-card-en.png", assets / "social-en.png")
     (output / ".nojekyll").write_text("", encoding="utf-8")
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {CANONICAL}sitemap.xml\n", encoding="utf-8")
     shutil.copy2(SITE / "llms.txt", output / "llms.txt")

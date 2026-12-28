@@ -171,15 +171,15 @@
 
       <h3>На Linux (Ubuntu, Debian, Fedora, Arch и др.)</h3>
       <ol class="guide-steps">
-        <li><b>Ubuntu, Debian и Linux Mint:</b> скачайте пакет <code>.deb</code>. Откройте терминал в папке с файлом. Для версии 1.12.0 выполните <code>sudo apt install ./Perenos-1.12.0-linux-x64.deb usbmuxd</code>. Для другой версии подставьте имя скачанного файла. Служба <code>usbmuxd</code> нужна для связи с iPhone по USB, поэтому она указана в команде отдельно.</li>
-        <li><b>Другие дистрибутивы:</b> установите <code>usbmuxd</code>, распакуйте архив <code>.tar.gz</code> и запустите <code>./Perenos</code> из папки <code>Perenos</code>. Чтобы добавить ярлык в меню, выполните там же <code>./install-desktop-entry.sh</code>.</li>
+        <li><b>Ubuntu, Debian и Linux Mint:</b> скачайте <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-linux-x64.deb">пакет .deb для x64</a>. Откройте терминал в папке с файлом. Для версии 1.12.0 выполните <code>sudo apt install ./Perenos-1.12.0-linux-x64.deb usbmuxd</code>. Для другой версии подставьте имя скачанного файла. Служба <code>usbmuxd</code> нужна для связи с iPhone по USB, поэтому она указана в команде отдельно.</li>
+        <li><b>Другие дистрибутивы:</b> установите <code>usbmuxd</code>, распакуйте <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-linux-x64.tar.gz">архив .tar.gz для x64</a> и запустите <code>./Perenos</code> из папки <code>Perenos</code>. Чтобы добавить ярлык в меню, выполните там же <code>./install-desktop-entry.sh</code>.</li>
       </ol>
       <div class="guide-callout-box">
         <b>Совет для Ubuntu GNOME:</b> если система автоматически смонтировала iPhone как фотокамеру и программа его не видит, нажмите «Извлечь» рядом с iPhone в боковой панели «Файлы» и переподключите кабель.
       </div>
 
       <div class="guide-callout-box guide-callout-warn">
-        <b>На Mac (macOS 15+):</b> доступны тестовые образы <code>macos-arm64-test.dmg</code> (Apple Silicon) и <code>macos-x64-test.dmg</code> (Intel). Они пока с ad-hoc подписью без нотаризации Apple — Gatekeeper может предупредить о неизвестном разработчике, а при подключении iPhone нужно разрешить доступ в <b>Finder</b>.
+        <b>На Mac (macOS 15+):</b> доступны тестовые образы <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-macos-arm64-test.dmg">для Apple Silicon</a> и <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-macos-x64-test.dmg">для Intel</a>. Они пока с ad-hoc подписью без нотаризации Apple — Gatekeeper может предупредить о неизвестном разработчике, а при подключении iPhone нужно разрешить доступ в <b>Finder</b>.
       </div>
     </section>
 
@@ -393,7 +393,7 @@
         <div class="guide-card">
           <h3>Установить сохранённые на новый iPhone</h3>
           <ol class="guide-steps">
-            <li>Откройте <b>«Библиотека на компьютере» → «Установить сохранённые на iPhone»</b>.</li>
+            <li>Откройте <b>«Библиотека на компьютере» → «Установить из библиотеки на iPhone»</b>.</li>
             <li>Подключите новый iPhone. Программа проверит совместимость каждого файла с версией iOS.</li>
             <li>Отметьте приложения и нажмите <b>«Проверить выбор» → «Установить»</b>. На компьютере повторный вход не нужен. При запуске и обновлении приложения iPhone может запросить Apple Account покупателя.</li>
           </ol>
@@ -425,7 +425,7 @@
       </div>
 
       <div class="guide-callout-box guide-callout-warn">
-        <b>Никогда не выкладывайте свои <code>.ipa</code> в интернет!</b> Внутри оригинального файла App Store может быть записана почта вашего Apple Account. Если загрузка оборвалась, войдите на компьютере с тем же Apple Account и нажмите в библиотеке <b>«Продолжить прерванные загрузки»</b>.
+        <b>Никогда не выкладывайте свои <code>.ipa</code> в интернет!</b> Внутри оригинального файла App Store может быть записана почта вашего Apple Account. Если загрузка оборвалась, войдите на компьютере с тем же Apple Account и нажмите в библиотеке <b>«Продолжить загрузки»</b>.
       </div>
     </section>
 

@@ -320,13 +320,16 @@
       if (!response.ok) return;
       const release = await response.json();
       if (release.draft || release.prerelease || !/^v\d+\.\d+\.\d+$/.test(release.tag_name) || !Array.isArray(release.assets)) return;
-      // The original files stay available for rollback. Only the reviewed Windows
-      // rebuild is promoted, even when the API lists older or experimental files first.
-      const showBuild6 = release.tag_name === 'v1.12.0';
-      const windows = showBuild6 ? 'build.6-' : '';
+      const releaseLabel = document.querySelector('#release-label');
+      const current = releaseLabel?.dataset.version?.split('.').map(Number);
+      const candidate = release.tag_name.slice(1).split('.').map(Number);
+      if (!current || current.length !== 3 || !candidate.every(Number.isSafeInteger)) return;
+      const change = candidate.findIndex((part, i) => part !== current[i]);
+      // Keep the reviewed same-version build, even with stale or incomplete API data.
+      if (change < 0 || candidate[change] < current[change]) return;
       const suffixes = {
-        installer: [windows + 'setup-x64.exe'],
-        portable: [windows + 'portable-x64.zip'],
+        installer: ['setup-x64.exe'],
+        portable: ['portable-x64.zip'],
         'linux-deb': ['linux-x64.deb'],
         'linux-tar': ['linux-x64.tar.gz'],
         'macos-arm64': ['macos-arm64.dmg', 'macos-arm64-test.dmg'],
@@ -338,9 +341,12 @@
         .filter(item => typeof item?.name === 'string' && (!item.state || item.state === 'uploaded')
           && item.browser_download_url === base + item.name)
         .map(item => [item.name, item]));
-      for (const [kind, names] of Object.entries(suffixes)) {
-        const asset = names.map(name => assets.get(`Perenos-${version}-${name}`)).find(Boolean);
-        if (!asset) continue;
+      const packages = Object.entries(suffixes).map(([kind, names]) => [
+        kind, names.map(name => assets.get(`Perenos-${version}-${name}`)).find(Boolean),
+      ]);
+      // A release can be published before its uploads finish. Switch all six links together.
+      if (packages.some(([, asset]) => !asset)) return;
+      for (const [kind, asset] of packages) {
         const link = document.querySelector(`[data-download="${kind}"]`);
         if (!link) continue;
         link.href = asset.browser_download_url;
@@ -357,14 +363,11 @@
             : `macOS 15+, DMG${sizeText}`;
         }
       }
-      const releaseLabel = document.querySelector('#release-label');
       const buildNote = document.querySelector('.build-note');
-      if (buildNote) buildNote.hidden = !showBuild6;
-      if (releaseLabel && !showBuild6) {
-        releaseLabel.textContent = english
-          ? `Version ${version}, Windows, Linux and macOS`
-          : `Версия ${version}, Windows, Linux и macOS`;
-      }
+      if (buildNote) buildNote.hidden = true;
+      releaseLabel.textContent = english
+        ? `Version ${version}, Windows, Linux and macOS`
+        : `Версия ${version}, Windows, Linux и macOS`;
     } catch { /* Static links and explicit Mac test labels remain available. */ }
     finally { clearTimeout(timeout); }
   }

@@ -120,7 +120,7 @@ The [catalog](https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.
 
 ## IPA library: save apps and install them later
 
-Choose **Library → Add apps from an iPhone** to save apps on your computer. Later, choose **Install saved apps on an iPhone**. In Settings, you can choose a folder and add your own `.ipa` files from trusted sources **with a valid license and signature**.
+Choose **Library on this PC → Add apps from an iPhone** to save apps on your computer. Later, choose **Install from your library on iPhone**. In Settings, you can choose a folder and add your own `.ipa` files from trusted sources **with a valid license and signature**.
 
 Perenos reads package metadata, shows version and size, and checks iOS compatibility. Installing a saved IPA does not require signing in again on the computer, but **iOS may still request the purchaser's Apple Account on first launch or update**.
 
@@ -155,7 +155,7 @@ No. Perenos works with a regular iPhone over USB; it does not hack iOS or bypass
 
 ### Can I download an IPA and install it later?
 
-Yes. Library mode saves original IPAs to your computer with metadata, version and iOS compatibility checks. Later, choose **Install saved apps on an iPhone**. No second sign-in on the computer is required.
+Yes. Library mode saves original IPAs to your computer with metadata, version and iOS compatibility checks. Later, choose **Install from your library on iPhone**. No second sign-in on the computer is required.
 
 ### Is Perenos free?
 
@@ -171,7 +171,7 @@ Choose **Version** on the app row to see up to 30 builds, newest first. The list
 
 ### What if a download is interrupted or the computer restarts?
 
-Open the library and choose "Resume interrupted downloads". A download with a recorded build ID continues from the saved data. A latest-version request without a build ID starts again because Apple may have changed the build.
+Open the library and choose **Resume downloads**. A download with a recorded build ID continues from the saved data. A latest-version request without a build ID starts again because Apple may have changed the build.
 
 ### Does Perenos work over Wi-Fi without a cable?
 

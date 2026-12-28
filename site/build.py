@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -58,8 +59,10 @@ def build(output: Path) -> None:
     shutil.copy2(SITE / "index.html", output / "index.html")
     shutil.copy2(SITE / "en.html", output / "en" / "index.html")
     shutil.copy2(SITE / "guide.html", output / "guide" / "index.html")
+    versions = {}
     for name in ("styles.css", "app.js", "catalog-search.js"):
         shutil.copy2(SITE / name, output / name)
+        versions[name] = hashlib.sha256((output / name).read_bytes()).hexdigest()[:12]
     assets = output / "assets"
     assets.mkdir()
     # Build 6 screenshots come from the isolated Avalonia demo, including the guide.
@@ -119,6 +122,10 @@ def build(output: Path) -> None:
     for relative in pages:
         url = CANONICAL + relative.as_posix().removesuffix("index.html")
         content = (output / relative).read_text(encoding="utf-8")
+        # A returning visitor may still have the previous layout's CSS or scripts cached.
+        for name, version in versions.items():
+            content = content.replace(f'{name}"', f'{name}?v={version}"')
+        (output / relative).write_text(content, encoding="utf-8", newline="\n")
         if content.count('rel="canonical"') != 1 or f'rel="canonical" href="{url}"' not in content:
             raise ValueError(f"Incorrect canonical URL in {relative}: expected {url}")
         ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url

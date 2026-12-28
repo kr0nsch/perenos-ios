@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to build, e.g. 1.12.0"
+        description: "Version to build, e.g. 1.12.1"
         required: true
         type: string
       artifacts_only:

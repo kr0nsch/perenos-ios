@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $validator = Join-Path $PSScriptRoot '../build/Test-Release.ps1'
 $root = [IO.Directory]::CreateTempSubdirectory('PerenosReleaseTests-').FullName
-$version = '1.12.0'
+$version = '1.12.1'
 $parts = @('Perenos.exe', 'Perenos.dll', 'Perenos.Core.dll', 'Perenos.Presentation.dll',
     'Perenos.runtimeconfig.json', 'Perenos.deps.json', 'portable.txt', 'tools/ipatool.exe',
     'ru/Perenos.Presentation.resources.dll', 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt',

@@ -13,7 +13,7 @@ body:
     id: version
     attributes:
       label: Perenos version / Версия «Переноса»
-      placeholder: "1.12.0"
+      placeholder: "1.12.1"
     validations:
       required: true
   - type: dropdown

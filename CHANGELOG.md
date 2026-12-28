@@ -6,6 +6,30 @@ All notable changes to Perenos are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-28
+
+### Что изменилось
+
+- Поиск по названию сервиса находит известные переиздания. Например, по «Сбер» можно найти «СБОЛ», а по «ВК» — «Вкусняшку». Фильтр «Только этот сервис» помогает убрать лишние совпадения. Доступность приложения для вашего аккаунта определяет Apple.
+- Перед установкой можно проверить приложения и выбранные версии. Вернуться к пройденному шагу можно по его названию. После сбоя можно повторить установку только для оставшихся приложений.
+- Если Apple временно не выдаёт историю покупок, можно продолжить поиск в каталоге и повторить запрос клавишей F5. При повторном открытии списка версий в течение пяти минут загрузка продолжается с прежнего места.
+- Обновлены окна и навигация с клавиатуры. Исправлено закрытие окна при Ctrl+F. В настройках можно уменьшить движение.
+- Данные входа в Apple Account передаются встроенной утилите через стандартный ввод. Перед установкой программа сверяет сведения о пакете, а при обновлении переносной версии сохраняет возможность отката.
+- Для Linux доступны пакеты x64 и ARM64. У всех восьми пакетов Windows, Linux и macOS есть общий список SHA-256 и аттестации происхождения GitHub Actions.
+
+### What changed
+
+- Search by service name to find known reissues. “Сбер” can match “СБОЛ”, and “ВК” can match “Вкусняшка”. Filter by service to narrow results. Apple determines what your account can download.
+- Review apps and versions before installation, revisit completed steps and retry just the apps that did not install.
+- Browse the catalog when Apple temporarily declines a purchase history request. Press F5 to retry. Reopen the same version list within five minutes to resume loading.
+- Updated dialogs, keyboard navigation and reduced motion settings. Fixed a crash when using Ctrl+F.
+- Apple Account credentials now reach the bundled tool through standard input. Perenos checks package details before installation and supports rollback for portable upgrades.
+- Linux packages support x64 and ARM64. All eight Windows, Linux and macOS packages share one SHA-256 manifest and have GitHub Actions build attestations.
+
+[1.12.1]: https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.1
+
+## История промежуточных сборок / Previous development builds
+
 ### 1.12.0 · сборка 6 / build 6
 
 - Если Apple временно не выдаёт историю покупок, восстановление показывает доступный каталог и помечает покупки прочерком. Кнопка обновления и F5 повторяют проверку.

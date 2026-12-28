@@ -35,7 +35,7 @@ The release workflow passes the tag version explicitly.
 - **Windows:** use Inno Setup 6 for the installer or pass `-SkipInstaller` for the portable ZIP only.
 - **Linux:** install Python 3, a C compiler, `curl`, `tar`, `gzip`, `sha256sum` and `dpkg-deb`.
   The packaging script builds both archives and Debian packages. USB access requires `usbmuxd`.
-  Linux support was added after the `v1.12.0` tag. Use `main` to build it.
+  Use the `v1.12.1` tag to reproduce the current Linux packages.
 - **macOS:** install Xcode Command Line Tools and PowerShell 7. On Intel use `osx-x64`.
   Linux and macOS builds of ipatool use native CGO. Build on the target OS.
 
@@ -96,28 +96,24 @@ Website-only changes do not need a new app release.
 
 ## Releasing
 
-### Rebuild 1.12.0 without publishing
+### Test a candidate without publishing
 
-The public version stays at `1.12.0`. Use `PerenosBuild` in `Directory.Build.props`
-for the build number. On GitHub Actions, dispatch the release workflow on the
-candidate commit's branch with `version=1.12.0` and `artifacts_only=true` (default).
-Keep the published tag, packages and checksum file intact.
-GitHub tracks each file's [download count](https://docs.github.com/en/rest/releases/assets)
-separately. For manual distribution, include the build number in the filenames and
-generate a matching checksum file with a unique name. Avoid [replacing assets](https://cli.github.com/manual/gh_release_upload)
-with `--clobber`, which deletes the existing files first. Build in a clean checkout
-because packaging recreates the release directory. Verify the packages in PowerShell.
+Use `PerenosBuild` in `Directory.Build.props` for internal revisions. To test the
+release pipeline, dispatch the release workflow on the candidate branch with
+`version=1.12.1` and `artifacts_only=true` (default). Use a clean checkout since
+packaging recreates the release directory. Verify the complete set in PowerShell.
 
 ```powershell
-./build/Test-Release.ps1 -Directory artifacts/release -Version 1.12.0
+./build/Test-Release.ps1 -Directory artifacts/release -Version 1.12.1 -Complete
 ./tests/Test-ReleaseValidation.ps1
 go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 -mode=binary ./artifacts/tools/win-x64/ipatool.exe
 ```
 
-The original updater compares three version components. Installing another 1.12.0 build over the
-original release requires a manual update. Check sign-in, session persistence, USB,
-library preservation and rollback on real hardware before distributing this build.
-See the [audit and platform checklist](docs/AUDIT-1.12.0.md).
+The updater uses three version components and expects standard package names
+and a single `SHA256SUMS.txt`. Publish a new version when distributing changes.
+Keep the previous tag and files intact to preserve [download counts](https://docs.github.com/en/rest/releases/assets).
+Check sign-in, session persistence, USB access, library preservation and rollback
+on real hardware. See the [platform checklist](docs/AUDIT-1.12.0.md).
 
 ### New release versions
 

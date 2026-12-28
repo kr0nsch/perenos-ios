@@ -1,9 +1,9 @@
 <Project>
   <PropertyGroup>
     <!-- CI overrides this from the release tag: dotnet publish -p:Version=1.2.3 -->
-    <Version>1.12.0</Version>
+    <Version>1.12.1</Version>
     <!-- A rebuild keeps the release tag and the three-part public version. -->
-    <PerenosBuild Condition="'$(Version)' == '1.12.0'">6</PerenosBuild>
+    <PerenosBuild Condition="'$(Version)' == '1.12.1'">1</PerenosBuild>
     <PerenosBuild Condition="'$(PerenosBuild)' == ''">0</PerenosBuild>
     <FileVersion>$(Version).$(PerenosBuild)</FileVersion>
     <InformationalVersion>$(Version)+build.$(PerenosBuild)</InformationalVersion>

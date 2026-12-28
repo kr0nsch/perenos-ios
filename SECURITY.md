@@ -45,24 +45,20 @@ reproduce it. You should get a reply within a week.
 - The bundled ipatool binary is built from an upstream snapshot pinned by full commit and
   SHA-256 (`build/ipatool.json`) with a fixed Go toolchain. Local patches listed in the same
   manifest are checksum-verified and applied before building. macOS and Linux require native CGO.
-- [Release 1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) includes a manual update for Windows, Linux and macOS.
-  [SHA256SUMS-build.6-all.txt](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6-all.txt)
-  covers all eight build 6 packages from [commit `5f7c3e1`](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d).
-  The four Linux packages and two macOS test DMGs have Sigstore attestations from
-  [GitHub Actions](https://github.com/kr0nsch/perenos-ios/actions/runs/52261002364). Verify a downloaded package with
-  `gh attestation verify Perenos-1.12.0-build.6-linux-x64.deb -R kr0nsch/perenos-ios`,
-  substituting its filename. The two Windows build 6 packages were built locally without
-  Authenticode or a Sigstore attestation. [SHA256SUMS-build.6.txt](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt)
-  remains available for those two files.
-- [SHA256SUMS.txt](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS.txt)
-  covers the six original 1.12.0 packages. The original Windows and macOS files have
-  Sigstore attestations. The tag and automatic source archives refer to that original release.
+- [Release 1.12.1](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.1) contains eight packages built from
+  [the same tag](https://github.com/kr0nsch/perenos-ios/tree/v1.12.1) on GitHub Actions. Check their SHA-256 hashes in
+  [SHA256SUMS.txt](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/SHA256SUMS.txt).
+  All eight packages have Sigstore build attestations. To verify provenance, run
+  `gh attestation verify Perenos-1.12.1-linux-x64.deb -R kr0nsch/perenos-ios`
+  with the name of the file you downloaded.
+- For the original 1.12.0 release, use its own
+  [checksums](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS.txt).
 - The built-in updater uses HTTPS and checks packages against the release's
   `SHA256SUMS.txt`. A mismatch aborts the update. These checks cover integrity and
   rely on the same release account for both files. They cannot establish an independent
   publisher identity. Automatic installation waits for an idle start screen and can be
-  disabled in Settings. It looks for a newer public version, so switching from the
-  original release to another 1.12.0 build is manual.
+  disabled in Settings. The updater compares the three parts of the public
+  version number and recognizes 1.12.1 as newer than every 1.12.0 build.
 - Windows Authenticode signing turns on when `WINDOWS_SIGNING_CERT` (base64 .pfx) and
   `WINDOWS_SIGNING_CERT_PASSWORD` are configured. Provenance is not an Authenticode
   publisher signature.

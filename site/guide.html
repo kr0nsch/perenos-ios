@@ -88,12 +88,12 @@
   <main id="main" tabindex="-1" class="guide-page">
     <section class="guide-hero container" aria-labelledby="guide-title">
       <div class="guide-hero-copy">
-        <p class="guide-eyebrow">Инструкция · 1.12.0, сборка 6</p>
+        <p class="guide-eyebrow">Инструкция · 1.12.1</p>
         <nav class="crumbs" aria-label="Навигация по сайту"><a href="../">Перенос</a> / Инструкция</nav>
         <h1 id="guide-title">Как перенести приложения на&nbsp;новый iPhone</h1>
         <p class="hero-description">Если старый iPhone под рукой, начните с <a href="#transfer">переноса по USB</a>. Если его уже нет, проверьте <a href="../restore/">покупки App Store</a>. Если вы сохранили файлы на компьютере, откройте <a href="../ipa/">инструкцию по установке IPA</a>.</p>
         <details class="guide-note"><summary>Какие данные показаны на скриншотах?</summary>
-          Все кадры сняты в «Переносе» 1.12.0, сборка 6. Устройства и аккаунт вымышленные. Нажмите снимок, чтобы рассмотреть детали.
+          На снимках показан деморежим «Переноса». Устройства и аккаунт вымышленные. Нажмите снимок, чтобы рассмотреть детали.
         </details>
         <nav class="guide-toc" aria-label="Быстрый переход по инструкции">
           <a href="#basics">1. Возможности и ограничения</a>
@@ -149,7 +149,7 @@
 
     <section class="guide-section container" id="install" aria-labelledby="install-title">
       <h2 id="install-title">3. Установка программы на компьютер</h2>
-      <p>В этом разделе собраны пакеты <b>1.12.0, сборка 6</b> для всех платформ. Если у вас уже стоит 1.12.0, закройте «Перенос» и обновите его вручную. После запуска откройте «Настройки» → «О программе» и проверьте номер сборки.</p>
+        <p>Выберите пакет <b>1.12.1</b> для своего компьютера. При ручном обновлении закройте «Перенос» перед установкой. После запуска откройте «Настройки» → «О программе» и проверьте версию.</p>
 
       <h3>На Windows (основной способ)</h3>
       <ol class="guide-steps">
@@ -161,27 +161,27 @@
           <b>Скачайте «Перенос».</b>
           Для Windows x64 доступны два варианта.
           <ul>
-            <li><a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-setup-x64.exe"><b>Установщик Windows (.exe)</b></a> добавит программу в меню «Пуск». Его можно запустить поверх предыдущей сборки.</li>
-            <li><a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-portable-x64.zip"><b>Версия без установки (.zip)</b></a> запускается из новой папки через <code>Perenos.exe</code>. При обновлении скопируйте прежнюю папку <code>Data</code> рядом с приложением. Сохраните исходную папку, пока не проверите результат.</li>
+            <li><a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/Perenos-1.12.1-setup-x64.exe"><b>Установщик Windows (.exe)</b></a> добавит программу в меню «Пуск». Его можно запустить поверх предыдущей сборки.</li>
+            <li><a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/Perenos-1.12.1-portable-x64.zip"><b>Версия без установки (.zip)</b></a> запускается из новой папки через <code>Perenos.exe</code>. При обновлении скопируйте прежнюю папку <code>Data</code> рядом с приложением. Сохраните исходную папку, пока не проверите результат.</li>
           </ul>
         </li>
         <li>
-          <b>Если появилось предупреждение SmartScreen, проверьте файл перед запуском.</b> Скачайте <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6-all.txt">контрольные суммы сборки 6</a>. В папке загрузки откройте PowerShell и выполните <code>Get-FileHash .\Perenos-1.12.0-build.6-setup-x64.exe -Algorithm SHA256</code>. Для ZIP укажите его имя. Сравните результат со строкой именно для вашего файла. Если источник вызывает сомнения или суммы не совпали, не запускайте программу.
+          <b>Если появилось предупреждение SmartScreen, проверьте файл перед запуском.</b> Скачайте <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/SHA256SUMS.txt">контрольные суммы версии 1.12.1</a>. В папке загрузки откройте PowerShell и выполните <code>Get-FileHash .\Perenos-1.12.1-setup-x64.exe -Algorithm SHA256</code>. Для ZIP укажите его имя. Сравните результат со строкой именно для вашего файла. Если источник вызывает сомнения или суммы не совпали, не запускайте программу.
         </li>
       </ol>
 
       <h3>На Linux</h3>
       <p>Выполните <code>uname -m</code> в терминале. Если видите <code>x86_64</code>, выберите x64. Для <code>aarch64</code> или <code>arm64</code> выберите ARM64. Для подключения iPhone по USB нужна служба <code>usbmuxd</code>.</p>
       <ul class="guide-steps">
-        <li><b>Ubuntu, Debian и Linux Mint.</b> Скачайте пакет <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-x64.deb">.deb для x64</a> или <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-arm64.deb">.deb для ARM64</a>. В папке загрузки выполните <code>sudo apt install ./Perenos-1.12.0-build.6-linux-x64.deb usbmuxd</code>. Для ARM64 замените <code>x64</code> в имени файла на <code>arm64</code>. Ярлык появится в меню приложений.</li>
-        <li><b>Версия без установки, в том числе для Fedora и Arch.</b> Установите <code>usbmuxd</code> и распакуйте архив <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-x64.tar.gz">.tar.gz для x64</a> или <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-arm64.tar.gz">.tar.gz для ARM64</a> в новую папку. При обновлении скопируйте прежнюю папку <code>Data</code> рядом с исполняемым файлом. В папке <code>Perenos</code> запустите <code>./Perenos</code>. Добавить ярлык в меню можно командой <code>./install-desktop-entry.sh</code>.</li>
+        <li><b>Ubuntu, Debian и Linux Mint.</b> Скачайте пакет <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/Perenos-1.12.1-linux-x64.deb">.deb для x64</a> или <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/Perenos-1.12.1-linux-arm64.deb">.deb для ARM64</a>. В папке загрузки выполните <code>sudo apt install ./Perenos-1.12.1-linux-x64.deb usbmuxd</code>. Для ARM64 замените <code>x64</code> в имени файла на <code>arm64</code>. Ярлык появится в меню приложений.</li>
+        <li><b>Версия без установки, в том числе для Fedora и Arch.</b> Установите <code>usbmuxd</code> и распакуйте архив <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/Perenos-1.12.1-linux-x64.tar.gz">.tar.gz для x64</a> или <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/Perenos-1.12.1-linux-arm64.tar.gz">.tar.gz для ARM64</a> в новую папку. При обновлении скопируйте прежнюю папку <code>Data</code> рядом с исполняемым файлом. В папке <code>Perenos</code> запустите <code>./Perenos</code>. Добавить ярлык в меню можно командой <code>./install-desktop-entry.sh</code>.</li>
       </ul>
       <div class="guide-callout-box">
         <b>Совет для Ubuntu GNOME:</b> если система автоматически смонтировала iPhone как фотокамеру и программа его не видит, нажмите «Извлечь» рядом с iPhone в боковой панели «Файлы» и переподключите кабель.
       </div>
 
       <h3>На Mac с macOS 15 и новее</h3>
-      <p>В меню Apple откройте «Об этом Mac». Для чипа Apple выберите <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-macos-arm64-test.dmg">DMG для Apple Silicon</a>, для процессора Intel — <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-macos-x64-test.dmg">DMG для Intel</a>. Откройте образ и перетащите «Перенос» в «Программы». При подключении iPhone разрешите доступ в Finder.</p>
+      <p>В меню Apple откройте «Об этом Mac». Для чипа Apple выберите <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/Perenos-1.12.1-macos-arm64-test.dmg">DMG для Apple Silicon</a>, для процессора Intel — <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/Perenos-1.12.1-macos-x64-test.dmg">DMG для Intel</a>. Откройте образ и перетащите «Перенос» в «Программы». При подключении iPhone разрешите доступ в Finder.</p>
       <div class="guide-callout-box guide-callout-warn">
         <b>Оба образа тестовые.</b> У них подпись ad-hoc без Developer ID и нотаризации Apple. Gatekeeper может предупредить о неизвестном разработчике. Работа с реальным iPhone на Mac пока не подтверждена.
       </div>
@@ -193,9 +193,9 @@
       <figure class="feature-visual guide-figure">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="../assets/start-dark.png">
-          <img class="theme-image" data-asset="start" src="../assets/start-light.png" width="1800" height="1560" loading="lazy" alt="Главный экран «Переноса» версии 1.12.0 — выбор задачи">
+          <img class="theme-image" data-asset="start" src="../assets/start-light.png" width="1800" height="1560" loading="lazy" alt="Главный экран «Переноса» — выбор задачи">
         </picture>
-        <figcaption class="feature-caption">Главный экран «Переноса» 1.12.0 · три сценария, вход в Apple Account и кнопка настроек справа сверху</figcaption>
+        <figcaption class="feature-caption">Главный экран «Переноса» · три сценария, вход в Apple Account и кнопка настроек справа сверху</figcaption>
       </figure>
       <div class="guide-table-wrap">
         <table class="guide-table">
@@ -479,9 +479,9 @@
         <figure class="feature-visual guide-settings-fig">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="../assets/settings-dark.png">
-            <img class="theme-image" data-asset="settings" src="../assets/settings-light.png" width="1200" height="1280" loading="lazy" alt="Окно настроек «Переноса» версии 1.12.0">
+            <img class="theme-image" data-asset="settings" src="../assets/settings-light.png" width="1200" height="1280" loading="lazy" alt="Окно настроек «Переноса»">
           </picture>
-          <figcaption class="feature-caption">Основные настройки «Переноса» 1.12.0, сборка 6</figcaption>
+          <figcaption class="feature-caption">Основные настройки «Переноса»</figcaption>
         </figure>
         <ul class="guide-list">
           <li>Во вкладке <b>«Основные»</b> выберите язык и тему. Чтобы убрать анимацию переходов и пульсацию при поиске iPhone, включите <b>«Уменьшить движение»</b>.</li>
@@ -540,10 +540,10 @@
           <a href="https://github.com/kr0nsch/perenos-ios/blob/main/SECURITY.md">Подробно о безопасности <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <ul class="privacy-facts">
-          <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Пароль не сохраняется</h3><p>В сборке 6 на всех платформах пароль и код подтверждения передаются в <code>ipatool</code> через стандартный ввод. В исходной 1.12.0 эти данные могут быть видны в аргументах процесса. Используйте компьютер, которому доверяете.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Пароль не сохраняется</h3><p>В версии 1.12.1 на всех платформах пароль и код подтверждения передаются в <code>ipatool</code> через стандартный ввод. В исходной 1.12.0 эти данные могут быть видны в аргументах процесса. Используйте компьютер, которому доверяете.</p></div></li>
           <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Защита сессии</h3><p>Для защиты ключа сессии используются Windows DPAPI, связка ключей macOS или Secret Service в Linux. Если Secret Service недоступен, ключ сохраняется в файле с правами <code>0600</code>.</p></div></li>
           <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>Открытый код MIT</h3><p>Весь код «Переноса» и сборка <code>ipatool</code> открыты на GitHub.</p></div></li>
-          <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>Проверка загрузки</h3><p>Сверьте свой файл со <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6-all.txt">списком SHA-256 для сборки 6</a>. Пакеты Linux и macOS имеют аттестации Sigstore. Файлы Windows собраны без подписи издателя и аттестации. Файл <code>SHA256SUMS.txt</code> относится к прежним пакетам.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>Проверка загрузки</h3><p>Сверьте свой файл со <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.1/SHA256SUMS.txt">списком SHA-256 для 1.12.1</a>. Для каждого из восьми пакетов есть <a href="https://github.com/kr0nsch/perenos-ios/blob/v1.12.1/SECURITY.md">аттестация Sigstore от GitHub Actions</a>.</p></div></li>
         </ul>
       </div>
     </section>

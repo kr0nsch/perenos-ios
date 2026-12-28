@@ -385,7 +385,7 @@ html:has(.catalog-view[open]) { overflow:hidden; }
 .platform-icon svg { width:31px; height:31px; stroke-width:1.5; display:block; }
 .download-card b, .download-card small { display:block; }
 .download-card b { font-size: 18px; letter-spacing: -.025em; font-weight:615; line-height:1.24; }
-.download-card small { font-size:13px; line-height:1.45; margin-top:4px; color:var(--subtle); }
+.download-card small { font-size:13px; line-height:1.45; margin-top:4px; color:var(--subtle); text-wrap:balance; }
 .download-arrow { margin-left:auto; color:var(--accent); width:21px; height:21px; }
 .download-note { font-size:14px; line-height: 1.6; margin-top: 13px; }
 .download-footer { border-top:1px solid var(--line); padding-top: 20px; margin-top: 23px; justify-content: space-between; font-weight: 510; }
@@ -612,6 +612,10 @@ html:has(.viewer[open]) { overflow:hidden; }
   .workflow-row { padding:16px; gap:10px; }
   .workflow-row > svg:last-child { display:none; }
   .examples button { padding-inline:11px; }
+  .download-heading h2 { font-size:clamp(27px,8.4vw,30px); }
+  .download-section { padding-inline:12px; }
+  .download-card { padding-inline:12px; gap:9px; }
+  .download-card b { font-size:15px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior:smooth; }

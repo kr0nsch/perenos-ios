@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/logo.png" width="72" alt="Логотип «Переноса»"></p>
 <h1 align="center">Перенос: восстановление приложений, которых больше нет в App Store</h1>
 <p align="center">Если приложение исчезло из российского App Store, «Перенос» может установить его на iPhone без старого телефона. Нужно, чтобы вы раньше скачивали его с того же Apple Account и Apple всё ещё разрешала загрузку этому аккаунту. Программа также переносит приложения между iPhone и сохраняет IPA.</p>
-<p align="center"><b>Windows и Linux (x64) · macOS 15+ (тестовые сборки)</b><br>Бесплатно, без джейлбрейка. Исходный код открыт.</p>
+<p align="center"><b>Windows x64 · Linux x64 и ARM64 · macOS 15+ (тестовые сборки)</b><br>Бесплатно, без джейлбрейка. Исходный код открыт.</p>
 
 <p align="center">
   <a href="https://github.com/kr0nsch/perenos-ios/releases/latest"><b>Скачать «Перенос»</b></a> ·
@@ -34,11 +34,11 @@
 | Параметр | Значение |
 |---|---|
 | Назначение | Восстановление ранее загруженных приложений, которых больше нет в российском App Store; перенос приложений между iPhone; библиотека IPA |
-| Платформы | Windows 10 (2004+) и Windows 11 (x64); Linux (x64, `.deb` и `.tar.gz`); тестовые сборки macOS 15+ для Apple Silicon и Intel |
+| Платформы | Windows 10 (2004+) и Windows 11 (x64) · Linux x64 и ARM64 (`.deb` и `.tar.gz`) · тестовые сборки macOS 15+ для Apple Silicon и Intel |
 | Цена | Бесплатно, без рекламы и подписок |
 | Лицензия | [MIT](LICENSE), открытый исходный код |
 | Языки интерфейса | Русский и английский |
-| Актуальная версия | [1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) · Windows x64, [сборка 6 от 28 декабря 2026](https://github.com/kr0nsch/perenos-ios/blob/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d/CHANGELOG.md) |
+| Актуальная версия | [1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) · [сборка 6 от 28 декабря 2026](https://github.com/kr0nsch/perenos-ios/blob/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d/CHANGELOG.md) |
 | Инструкция | [На сайте (удобно читать)](https://kr0nsch.github.io/perenos-ios/guide/) · [На GitHub (docs/GUIDE.md)](docs/GUIDE.md) |
 | Разработчик | [kr0nsch](https://github.com/kr0nsch) |
 | Сайт | [kr0nsch.github.io/perenos-ios](https://kr0nsch.github.io/perenos-ios/) |
@@ -72,23 +72,21 @@ Windows x64, версия **1.12.0, сборка 6**. Все кадры снят
 
 ### 1. Установите «Перенос»
 
-**Для Windows 10 версии 2004+ и Windows 11 (x64)** выберите сборку 6.
+**Уже установлена 1.12.0?** Обновитесь вручную. Закройте «Перенос», установите пакет для своего компьютера и проверьте номер сборки **6** в разделе **«Настройки» → «О программе»**.
 
-- [**Скачать установщик (.exe)**](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-setup-x64.exe) — рекомендуемый вариант. Закройте «Перенос» и запустите установщик поверх предыдущей версии.
-- [**Скачать версию без установки (.zip)**](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-portable-x64.zip) — распакуйте в новую папку. При обновлении скопируйте прежнюю папку `Data` рядом с `Perenos.exe`. Сохраните исходную папку, пока не проверите результат.
+| Компьютер | Скачать сборку 6 |
+| --- | --- |
+| Windows 10 (2004+) и 11 · x64 | [**Установщик (.exe)**](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-setup-x64.exe) · [Без установки (.zip)](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-portable-x64.zip) |
+| Linux · x64 | [Ubuntu / Debian / Mint (.deb)](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-x64.deb) · [Архив (.tar.gz)](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-x64.tar.gz) |
+| Linux · ARM64 | [Ubuntu / Debian / Mint (.deb)](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-arm64.deb) · [Архив (.tar.gz)](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-linux-arm64.tar.gz) |
+| macOS 15+ · тестовые сборки | [Apple Silicon (.dmg)](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-macos-arm64-test.dmg) · [Intel (.dmg)](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-macos-x64-test.dmg) |
 
-Если у вас уже стоит 1.12.0, обновитесь вручную. В разделе **«Настройки» → «О программе»** проверьте номер сборки **6**. [Суммы SHA-256](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt) · [Исходники сборки 6](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) · [Все платформы](https://github.com/kr0nsch/perenos-ios/releases/latest)
+[SHA-256 всех восьми пакетов](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6-all.txt) · [Исходники сборки 6](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) · [Все файлы релиза](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0)
 
-Для связи с iPhone на Windows установите [«Устройства Apple»](https://apps.microsoft.com/detail/9NP83LWLPZ9K) или iTunes.
-
-**На Linux (x64):** проверено на Ubuntu с реальным iPhone по USB. В релизе выберите:
-
-- **Ubuntu, Debian и Linux Mint:** скачайте пакет `.deb`. Откройте терминал в папке с файлом и выполните `sudo apt install ./Perenos-1.12.0-linux-x64.deb usbmuxd` (пример для 1.12.0). Для подключения iPhone по USB нужен `usbmuxd`, поэтому он указан в команде явно.
-- **Другие дистрибутивы:** установите `usbmuxd`, распакуйте архив `.tar.gz` и запустите `./Perenos` из распакованной папки `Perenos`.
-
-**На Mac с macOS 15 и новее** выберите `Perenos-<версия>-macos-arm64-test.dmg` для Apple Silicon или `Perenos-<версия>-macos-x64-test.dmg` для Intel.
-
-**Обе сборки тестовые.** У них локальная подпись (ad hoc), без Developer ID и нотаризации Apple. Gatekeeper может предупредить о неизвестном разработчике. Первый запуск на физическом Mac и работа с реальным iPhone пока не подтверждены. [Сборка из исходников](#сборка-из-исходников).
+- **Windows.** Запустите установщик поверх предыдущей версии. Для подключения iPhone установите [«Устройства Apple»](https://apps.microsoft.com/detail/9NP83LWLPZ9K) или iTunes.
+- **Linux.** Выполните `uname -m`. Для `x86_64` выберите x64, для `aarch64` — ARM64. Для подключения iPhone нужна служба `usbmuxd`. В Ubuntu, Debian или Mint откройте терминал в папке загрузки и выполните `sudo apt install ./Perenos-1.12.0-build.6-linux-x64.deb usbmuxd`. Для ARM64 замените `x64` в имени файла на `arm64`.
+- **ZIP для Windows и tar.gz для Linux.** Распакуйте архив в новую папку. При обновлении скопируйте прежнюю папку `Data` рядом с `Perenos.exe` или `./Perenos`. Сохраните исходную папку, пока не проверите результат.
+- **macOS.** Откройте DMG и перетащите «Перенос» в «Программы». Оба образа тестовые, с подписью ad-hoc без Developer ID и нотаризации Apple. Gatekeeper может предупредить о неизвестном разработчике. Первый запуск на физическом Mac и работа с iPhone на macOS пока не подтверждены. [Сборка из исходников](#сборка-из-исходников).
 
 ### 2. Подключите iPhone
 
@@ -201,7 +199,7 @@ iPhone с включённой синхронизацией по Wi-Fi обна�
 |---|---|
 | Исходный код и лицензия | [Репозиторий](https://github.com/kr0nsch/perenos-ios) и [MIT](LICENSE) |
 | Автотесты и сборка | [250+ .NET-тестов и сборки для Windows, Linux и macOS](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) · [Тесты каталога и проверка сайта](https://github.com/kr0nsch/perenos-ios/actions/workflows/pages.yml) |
-| Проверка пакетов 1.12.0 | [Windows x64, сборка 6](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt) · [Прежние пакеты](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS.txt) |
+| Проверка пакетов 1.12.0 | [Все платформы, сборка 6](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6-all.txt) · [Прежние пакеты](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS.txt) |
 | Скриншоты и видео | [Как сняты кадры и видео сборки 6](docs/MEDIA.md) |
 
 ## Приватность и доверие
@@ -213,15 +211,15 @@ iPhone с включённой синхронизацией по Wi-Fi обна�
 - При автообновлении «Перенос» сверяет SHA-256 пакета с `SHA256SUMS.txt` из релиза. Пакеты `.deb` и тестовые `-test.dmg` открываются для ручной установки. Автообновление можно отключить в настройках.
 - IPA может содержать почту покупателя — **не публикуйте свои IPA**.
 
-Для Windows x64, сборка 6, скачайте [`SHA256SUMS-build.6.txt`](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt). Сравните значение `Hash` в PowerShell со строкой для вашего файла. Для портативной версии подставьте имя ZIP.
+Для сборки 6 скачайте [`SHA256SUMS-build.6-all.txt`](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6-all.txt). Откройте терминал в папке загрузки, подставьте имя своего файла и сравните результат со строкой для него. Если суммы различаются, не запускайте файл.
 
-```powershell
-Get-FileHash .\Perenos-1.12.0-build.6-setup-x64.exe -Algorithm SHA256
-```
+| Система | Пример проверки SHA-256 |
+| --- | --- |
+| Windows, PowerShell | `Get-FileHash .\Perenos-1.12.0-build.6-setup-x64.exe -Algorithm SHA256` |
+| Linux | `sha256sum Perenos-1.12.0-build.6-linux-x64.deb` |
+| macOS | `shasum -a 256 Perenos-1.12.0-build.6-macos-arm64-test.dmg` |
 
-Сборка 6 собрана локально без Authenticode и аттестации Sigstore. Если сумма отличается, не запускайте файл. [`SHA256SUMS.txt`](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS.txt) по-прежнему содержит суммы прежних пакетов Windows, Linux и macOS. Аттестации Sigstore доступны для прежних Windows-файлов и DMG.
-
-Sigstore подтверждает происхождение файла, но не заменяет подпись издателя Windows Authenticode или Apple Developer ID и нотаризацию. Подробнее: [SECURITY.md](SECURITY.md).
+[GitHub Actions](https://github.com/kr0nsch/perenos-ios/actions/runs/52261002364) выпустил аттестации Sigstore для четырёх пакетов Linux и двух тестовых DMG. Они подтверждают происхождение сборки. Файлы Windows собраны локально без Authenticode и аттестаций Sigstore. [Как проверить происхождение файла и найти суммы предыдущих пакетов](SECURITY.md).
 
 <a id="сборка-из-исходников"></a>
 <details>
@@ -229,7 +227,7 @@ Sigstore подтверждает происхождение файла, но н
 
 ### Сборка из исходников
 
-**Для Windows 1.12.0, сборка 6** используйте [коммит `5f7c3e1`](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) и [инструкции для этой сборки](https://github.com/kr0nsch/perenos-ios/blob/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d/CONTRIBUTING.md). Нужен **Go 1.26.12**. Тег `v1.12.0` указывает на первоначальный выпуск. Команды ниже относятся к `main`.
+**Для сборки 6 версии 1.12.0 на всех платформах** используйте [коммит `5f7c3e1`](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) и [инструкции для этой сборки](https://github.com/kr0nsch/perenos-ios/blob/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d/CONTRIBUTING.md). Нужен **Go 1.26.12**. Тег `v1.12.0` указывает на первоначальный выпуск. Команды ниже относятся к `main`.
 
 Откройте корень репозитория. Для всех платформ нужны Git, **.NET 10 SDK** и **Go 1.26.5**. Скрипты проверяют точную версию Go. Для Windows нужен PowerShell 7, для установщика ещё и Inno Setup 6.
 
@@ -240,7 +238,7 @@ cd perenos-ios
 dotnet run --project src/Perenos -- --demo
 ```
 
-Linux добавлен после тега `v1.12.0`. Собирайте из `main`. Для Linux x64 нужны Python 3, `gcc`, `curl`, `tar`, `gzip`, `sha256sum` и `dpkg-deb`, для подключения iPhone нужен `usbmuxd`:
+Поддержка Linux появилась после тега `v1.12.0`. Для Linux x64 и ARM64 нужны Python 3, `gcc`, `curl`, `tar`, `gzip`, `sha256sum` и `dpkg-deb`. Для подключения iPhone установите `usbmuxd`. Для ARM64 замените `linux-x64` на `linux-arm64`.
 
 ```bash
 bash build/get-ipatool.sh linux-x64

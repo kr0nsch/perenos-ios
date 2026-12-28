@@ -332,6 +332,8 @@
         portable: ['portable-x64.zip'],
         'linux-deb': ['linux-x64.deb'],
         'linux-tar': ['linux-x64.tar.gz'],
+        'linux-arm64-deb': ['linux-arm64.deb'],
+        'linux-arm64-tar': ['linux-arm64.tar.gz'],
         'macos-arm64': ['macos-arm64.dmg', 'macos-arm64-test.dmg'],
         'macos-x64': ['macos-x64.dmg', 'macos-x64-test.dmg'],
       };
@@ -344,7 +346,7 @@
       const packages = Object.entries(suffixes).map(([kind, names]) => [
         kind, names.map(name => assets.get(`Perenos-${version}-${name}`)).find(Boolean),
       ]);
-      // A release can be published before its uploads finish. Switch all six links together.
+      // A release can be published before its uploads finish. Switch all platform links together.
       if (packages.some(([, asset]) => !asset)) return;
       for (const [kind, asset] of packages) {
         const link = document.querySelector(`[data-download="${kind}"]`);
@@ -359,7 +361,7 @@
             ? `, ${new Intl.NumberFormat(english ? 'en-US' : 'ru-RU').format(megabytes)}\u00A0${english ? 'MB' : 'МБ'}`
             : '';
           link.querySelector('[data-status]').textContent = testPackage
-            ? (english ? `macOS 15+ · Test DMG, not notarized${sizeText}` : `macOS 15+ · Тестовая DMG, без нотаризации${sizeText}`)
+            ? (english ? `macOS 15+ · Test DMG, not notarized${sizeText}` : `macOS 15+ · Тестовый DMG, без нотаризации${sizeText}`)
             : `macOS 15+, DMG${sizeText}`;
         }
       }

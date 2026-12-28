@@ -52,7 +52,7 @@ def render_articles(output: Path, base: str) -> None:
             page = output / root / slug
             page.mkdir(parents=True, exist_ok=True)
             canonical = f"{base}{root}{slug}/"
-            image = base + "assets/social.png"
+            image = base + ("assets/social-en.png" if en else "assets/social.png")
             article = {
                 "@context": "https://schema.org", "@type": "TechArticle", "@id": canonical + "#article",
                 "url": canonical, "headline": heading, "description": description, "inLanguage": lang,
@@ -75,6 +75,10 @@ def render_articles(output: Path, base: str) -> None:
                 other_lang="ru" if en else "en", other_label="RU" if en else "EN",
                 skip="Skip to content" if en else "К содержимому", nav="Breadcrumbs" if en else "Путь по сайту",
                 theme="Switch theme" if en else "Сменить тему", download="Download" if en else "Скачать",
+                primary_nav="Main navigation" if en else "Основная навигация",
+                open_menu="Open menu" if en else "Открыть меню",
+                overview="Features" if en else "Возможности", search="App search" if en else "Поиск",
+                short_guide="Guide (RU)" if en else "Инструкция", questions="FAQ" if en else "Вопросы",
                 guide="Illustrated guide (RU)" if en else "Инструкция со скриншотами",
                 source="Source on GitHub" if en else "Исходный код на GitHub",
                 release="Latest release" if en else "Последняя версия",

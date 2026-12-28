@@ -21,8 +21,8 @@
   <a href="https://www.donationalerts.com/r/kr0nsch"><img src="https://img.shields.io/badge/Support-DonationAlerts-1a56ff" alt="Support the project with a voluntary donation"></a>
 </p>
 
-<p align="center"><img src="docs/media/demo-en-light.gif" alt="Perenos: selecting and installing apps on a new iPhone, real app window recording" width="942"></p>
-<p align="center"><sub>Perenos 1.12.0 in demo mode with fictional devices and account. <a href="docs/media/full-en-light.mp4">Watch the full video</a>.</sub></p>
+<p align="center"><img src="docs/media/build-6/demo-en-light.gif" alt="Perenos: selecting and installing apps on a new iPhone, real app window recording" width="810"></p>
+<p align="center"><sub>Perenos 1.12.0 build 6 in demo mode with fictional devices and account. <a href="docs/media/build-6/full-en-light.mp4">Watch the full video</a>.</sub></p>
 
 ## Which apps can I restore?
 
@@ -37,29 +37,45 @@ A service may release several apps under different App Store IDs. Owning an olde
 | Price | Free, no ads or subscriptions |
 | License | [MIT](LICENSE), open source |
 | Interface languages | Russian and English |
-| Current version | 1.12.0 (2 December 2026) — [changelog](CHANGELOG.md) |
+| Current version | [1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) · Windows x64, [build 6 from 28 December 2026](https://github.com/kr0nsch/perenos-ios/blob/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d/CHANGELOG.md) |
 | Developer | [kr0nsch](https://github.com/kr0nsch) |
 | Website | [kr0nsch.github.io/perenos-ios](https://kr0nsch.github.io/perenos-ios/en/) |
 
 ## Screenshots
 
-The 1.12.0 interface with a real iPhone: actual apps, icons, sizes and version picker button from the connected device. The device name is hidden; apps and data were not modified.
+Windows x64, version **1.12.0, build 6**. The app ran in demo mode with fictional devices and an example account. [Search the catalog and copy an App Store ID](https://kr0nsch.github.io/perenos-ios/en/#real).
 
 <p align="center">
-  <img src="docs/screenshots/real/real-apps-en-US-Light.png" alt="Real iPhone apps in the Perenos transfer list, light theme" width="720">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/build-6/en-dark/apps.png">
+    <img src="docs/screenshots/build-6/en-light/apps.png" alt="Apps on the old iPhone with Avito, Alfa-Bank and VK selected." width="760">
+  </picture>
+</p>
+
+<details>
+<summary><b>How to find an app that changed its name</b></summary>
+
+Search for **VK** to find VK and «Вкусняшка». Choose **Only this service** to hide other apps from the same developer. Try **Sber** or **SBOL**, **Alfa-Bank** or **Альфото**, and **Tinkoff** or **T-Bank**.
+
+<p align="center">
+  <img src="docs/screenshots/build-6/en-light/search-vk-filter.png" alt="VK and its reissue with the service filter enabled" width="720">
 </p>
 <p align="center">
-  <img src="docs/screenshots/real/real-apps-en-US-Dark.png" alt="Real iPhone apps in the Perenos transfer list, dark theme" width="720">
+  <img src="docs/screenshots/build-6/en-dark/search-sber.png" alt="Sberbank Online reissues in dark mode" width="720">
 </p>
+
+</details>
 
 ## Download and get started
 
 ### 1. Install Perenos
 
-Choose a package from the [latest release](https://github.com/kr0nsch/perenos-ios/releases/latest):
+**For Windows 10 version 2004+ and Windows 11 (x64)** choose build 6.
 
-- **`Perenos-<version>-setup-x64.exe`** — the recommended installer for Windows 10 version 2004+ or Windows 11.
-- **`Perenos-<version>-portable-x64.zip`** — no installation required. Extract it and run `Perenos.exe`; settings stay in `Data` beside the app.
+- [**Download the installer (.exe)**](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-setup-x64.exe) — recommended. Close Perenos and run the installer over the previous version.
+- [**Download the portable version (.zip)**](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-portable-x64.zip) — extract to a new folder. When upgrading, copy your previous `Data` folder next to `Perenos.exe`. Keep your original folder until you verify the upgrade.
+
+If you already use 1.12.0, update manually and check for **build 6** in **Settings → About**. [SHA-256 checksums](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt) · [Build 6 source](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) · [All platforms](https://github.com/kr0nsch/perenos-ios/releases/latest)
 
 To connect an iPhone on Windows, install [Apple Devices](https://apps.microsoft.com/detail/9NP83LWLPZ9K) or iTunes.
 
@@ -86,19 +102,17 @@ Connect the phone over USB, unlock it and tap **Trust**. You can connect the old
 
 Sign in to your Apple Account on the computer to download apps. During a transfer, **Get free apps you don't own yet** can request a license for a free app that Apple still offers to your account. Restore mode never requests new licenses.
 
-<p align="center"><img src="docs/media/restore-en-light.gif" alt="Restoring App Store purchases unavailable in Russia with Perenos" width="942"></p>
-<p align="center"><sub>Restore in demo mode (1.12.0). The devices and account are fictional.</sub></p>
+<p align="center"><img src="docs/media/build-6/restore-en-light.gif" alt="Restoring App Store purchases unavailable in Russia with Perenos" width="810"></p>
+<p align="center"><sub>Restore in demo mode (1.12.0 build 6). The devices and account are fictional.</sub></p>
 
 ## Restore VK Music, Avito and other App Store purchases
 
 1. Open **Restore apps** and sign in to the purchaser's Apple Account on the computer.
 2. Wait for the check to finish. The restore list shows only apps unavailable in the Russian App Store.
 3. Find the app by name, App Store link, numeric ID or bundle identifier.
-4. Select the apps. Choose **Continue → Install** to install them on the iPhone. To keep the files on your computer, choose **Save IPA**, check the folder and confirm.
+4. Select the apps. Choose **Review selection → Install** to install them on the iPhone. To keep the files on your computer, choose **Save IPA**, check the folder and confirm.
 
-In build 6, if Apple declines the purchase history request, you can still search the catalog. A dash under **Purchases** means the count is unknown. Press **F5** or use Refresh to try again.
-
-A **catalog** badge marks a possible match. Apple checks your license when downloading. History may be incomplete after a region change, and Apple may stop serving an app or a specific version.
+A **catalog** badge marks a candidate. Apple checks eligibility at download time. If the purchase history is temporarily unavailable, a dash under **Purchases** means the count is unknown. Search the catalog or press **F5** to retry. History may be incomplete after a region change, and Apple may stop serving an app or a specific version.
 
 The [catalog](https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.json) contains app metadata, not IPAs. GitHub Actions checks the Russian storefront every 30 minutes and when the source list changes. Perenos caches the catalog for up to 24 hours between checks. If a refresh fails, it uses cached or bundled data. Checking purchases and downloading IPAs still require internet access.
 
@@ -106,7 +120,7 @@ The [catalog](https://kr0nsch.github.io/perenos-ios/catalog/russian-app-catalog.
 
 ## IPA library: save apps and install them later
 
-Choose **Library → Add apps from an iPhone** to save apps on your computer. Later, choose **Install saved apps on an iPhone**. In Settings, you can choose a folder and add your own `.ipa` files from trusted sources **with a valid license and signature**.
+Choose **Library on this PC → Add apps from an iPhone** to save apps on your computer. Later, choose **Install from your library on iPhone**. In Settings, you can choose a folder and add your own `.ipa` files from trusted sources **with a valid license and signature**.
 
 Perenos reads package metadata, shows version and size, and checks iOS compatibility. Installing a saved IPA does not require signing in again on the computer, but **iOS may still request the purchaser's Apple Account on first launch or update**.
 
@@ -141,7 +155,7 @@ No. Perenos works with a regular iPhone over USB; it does not hack iOS or bypass
 
 ### Can I download an IPA and install it later?
 
-Yes. Library mode saves original IPAs to your computer with metadata, version and iOS compatibility checks. Later, choose **Install saved apps on an iPhone**. No second sign-in on the computer is required.
+Yes. Library mode saves original IPAs to your computer with metadata, version and iOS compatibility checks. Later, choose **Install from your library on iPhone**. No second sign-in on the computer is required.
 
 ### Is Perenos free?
 
@@ -157,7 +171,7 @@ Choose **Version** on the app row to see up to 30 builds, newest first. The list
 
 ### What if a download is interrupted or the computer restarts?
 
-Open the library and choose "Resume interrupted downloads". A download with a recorded build ID continues from the saved data. A latest-version request without a build ID starts again because Apple may have changed the build.
+Open the library and choose **Resume downloads**. A download with a recorded build ID continues from the saved data. A latest-version request without a build ID starts again because Apple may have changed the build.
 
 ### Does Perenos work over Wi-Fi without a cable?
 
@@ -185,8 +199,8 @@ Perenos can install an older version, but it can't make the service support it a
 |---|---|
 | Source code and license | [Repository](https://github.com/kr0nsch/perenos-ios) and [MIT](LICENSE) |
 | Tests and builds | [250+ .NET tests and builds for Windows, Linux and macOS](https://github.com/kr0nsch/perenos-ios/actions/workflows/ci.yml) · [Catalog tests and website checks](https://github.com/kr0nsch/perenos-ios/actions/workflows/pages.yml) |
-| Package verification for 1.12.0 | [Checksums](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) for all six packages, Sigstore attestations for Windows and macOS |
-| Screenshots and videos | [How demo and real-device screenshots were captured](docs/MEDIA.md) |
+| Package verification for 1.12.0 | [Windows x64 build 6](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt) · [Earlier packages](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS.txt) |
+| Screenshots and videos | [How the build 6 screenshots and videos were made](docs/MEDIA.md) |
 
 ## Privacy and trust
 
@@ -197,11 +211,13 @@ Perenos can install an older version, but it can't make the service support it a
 - The updater checks the package against the release’s `SHA256SUMS.txt`. It opens `.deb` packages and `-test.dmg` test builds for manual installation. You can turn off automatic updates in Settings.
 - IPAs can contain the purchaser's email — **do not publish your IPAs**.
 
-In [release 1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0), `SHA256SUMS.txt` lists checksums for all six packages. Windows and macOS packages also have Sigstore attestations. To verify the Windows installer with the GitHub CLI, run:
+For Windows x64 build 6, download [`SHA256SUMS-build.6.txt`](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt). Compare the PowerShell `Hash` value with the entry for your file. Use the ZIP filename for the portable version.
 
-```bash
-gh attestation verify Perenos-1.12.0-setup-x64.exe -R kr0nsch/perenos-ios
+```powershell
+Get-FileHash .\Perenos-1.12.0-build.6-setup-x64.exe -Algorithm SHA256
 ```
+
+Build 6 was built locally without Authenticode or a Sigstore attestation. Do not run a file if its checksum differs. [`SHA256SUMS.txt`](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS.txt) covers the earlier Windows packages, Linux and macOS. Sigstore attestations cover the earlier Windows files and macOS DMGs.
 
 Sigstore proves build provenance, not a Windows Authenticode or Apple Developer ID publisher signature, and not Apple notarization. See [SECURITY.md](SECURITY.md).
 
@@ -211,18 +227,18 @@ Sigstore proves build provenance, not a Windows Authenticode or Apple Developer 
 
 ### Build from source
 
-This branch prepares **1.12.0, build 6** (Windows file version `1.12.0.6`). See the [interface and UX test guide in Russian](docs/DESIGN.md). The [published v1.12.0 packages](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) are earlier builds. The first update within the same release requires manual installation. See the [audit and release checklist in Russian](docs/AUDIT-1.12.0.md).
+**For Windows 1.12.0 build 6**, use [commit `5f7c3e1`](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) and its [build instructions](https://github.com/kr0nsch/perenos-ios/blob/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d/CONTRIBUTING.md). The Windows file version is `1.12.0.6`. Tag `v1.12.0` points to the original release. See the [interface and UX test guide (Russian)](docs/DESIGN.md).
 
 Run the commands from the repository root. All platforms require Git, the **.NET 10 SDK** and **Go 1.26.12**. The build scripts check the exact Go version. Windows also needs PowerShell 7, and Inno Setup 6 for the installer.
 
 ```powershell
-git clone https://github.com/kr0nsch/perenos-ios.git
+git clone --branch release/1.12.0-build.6 https://github.com/kr0nsch/perenos-ios.git
 cd perenos-ios
 ./build/Get-Ipatool.ps1
 dotnet run --project src/Perenos -- --demo
 ```
 
-Linux support was added after the `v1.12.0` tag. Build from `main`. On Linux x64, install Python 3, `gcc`, `curl`, `tar`, `gzip`, `sha256sum` and `dpkg-deb`. Install `usbmuxd` for iPhone USB access.
+Linux support was added after the `v1.12.0` tag. On Linux x64, install Python 3, `gcc`, `curl`, `tar`, `gzip`, `sha256sum` and `dpkg-deb`. Install `usbmuxd` for iPhone USB access.
 
 ```bash
 bash build/get-ipatool.sh linux-x64

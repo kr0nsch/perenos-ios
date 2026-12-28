@@ -29,7 +29,9 @@
 - Interface languages: Russian and English
 - Developer: kr0nsch (https://github.com/kr0nsch)
 - Support: optional [DonationAlerts donations](https://www.donationalerts.com/r/kr0nsch). Donor names and amounts are not published.
-- Verification: CI runs .NET and catalog tests. Release 1.12.0 includes SHA256SUMS.txt for all six packages and Sigstore attestations for Windows and macOS.
+- [Windows x64 build 6](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d) is a manual update within 1.12.0. Use the [installer](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-setup-x64.exe) or the [portable ZIP](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-portable-x64.zip).
+- Use [SHA256SUMS-build.6.txt](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt) for these two files. Build 6 has no Authenticode signature or Sigstore attestation. SHA256SUMS.txt covers the six original packages. The original Windows and macOS packages have Sigstore attestations.
+- The [search examples and catalog](https://kr0nsch.github.io/perenos-ios/#real) show known app names and App Store IDs. The search runs in the browser. Results do not confirm a purchase or guarantee availability from Apple.
 - iPhone connection requires Apple Devices or iTunes on Windows, or usbmuxd on Linux; sign-in to the purchaser's Apple Account happens on the computer only
 
 ## Limits

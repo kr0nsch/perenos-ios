@@ -45,9 +45,15 @@ reproduce it. You should get a reply within a week.
 - The bundled ipatool binary is built from an upstream snapshot pinned by full commit and
   SHA-256 (`build/ipatool.json`) with a fixed Go toolchain. Local patches listed in the same
   manifest are checksum-verified and applied before building. macOS and Linux require native CGO.
-- [Release 1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) lists SHA-256 checksums for all six packages.
-  Sigstore attestations cover the Windows and macOS packages in this release, not the Linux packages.
-  Example for the Windows installer: `gh attestation verify Perenos-1.12.0-setup-x64.exe -R kr0nsch/perenos-ios`.
+- [Release 1.12.0](https://github.com/kr0nsch/perenos-ios/releases/tag/v1.12.0) has two checksum lists.
+  [SHA256SUMS-build.6.txt](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt)
+  covers the Windows x64 build 6 installer and portable ZIP. These files were built locally
+  from [this commit](https://github.com/kr0nsch/perenos-ios/tree/5f7c3e195e9a5f36b3f4ee002e08834cedd31b6d)
+  without Authenticode or a Sigstore attestation. Install build 6 manually if you already use 1.12.0.
+  [SHA256SUMS.txt](https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS.txt)
+  covers the six original packages. Sigstore attestations are available for the original
+  Windows and macOS packages. To verify the original Windows installer, run
+  `gh attestation verify Perenos-1.12.0-setup-x64.exe -R kr0nsch/perenos-ios`.
 - The built-in updater uses HTTPS and checks packages against the release's
   `SHA256SUMS.txt`. A mismatch aborts the update. These checks cover integrity and
   rely on the same release account for both files. They cannot establish an independent

@@ -63,7 +63,15 @@ async function checkMetadata(page, canonical, type) {
   assert.equal(await content('meta[property="og:url"]'), canonical);
   assert.equal(await content('meta[name="twitter:card"]'), 'summary_large_image');
   const image = await content('meta[property="og:image"]');
-  assert.equal(image, 'https://kr0nsch.github.io/perenos-ios/assets/social.png');
+  const suffix = (await page.locator('html').getAttribute('lang')) === 'en' ? '-en' : '';
+  assert.equal(image, 'https://kr0nsch.github.io/perenos-ios/assets/social' + suffix + '.png');
+  const cover = await page.evaluate(async url => {
+    const img = new Image();
+    img.src = new URL(url).pathname;
+    await img.decode();
+    return [img.naturalWidth, img.naturalHeight];
+  }, image);
+  assert.deepEqual(cover, [1200, 630]);
   assert.equal(await content('meta[name="twitter:image"]'), image);
   for (const field of ['title', 'description', 'image:alt']) {
     const value = await content(`meta[property="og:${field}"]`);
@@ -72,6 +80,10 @@ async function checkMetadata(page, canonical, type) {
   }
   assert.equal(await page.title(), await content('meta[property="og:title"]'));
   assert.equal(await content('meta[name="description"]'), await content('meta[property="og:description"]'));
+  for (const selector of ['link[rel="stylesheet"]', 'script[src*="app.js"]']) {
+    const path = await page.locator(selector).evaluate(node => node.href || node.src);
+    assert.match(path, /\?v=[0-9a-f]{12}$/);
+  }
   const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
   assert.equal(schemas.find(schema => schema['@type'] === type)?.url, canonical);
   return schemas;
@@ -167,6 +179,14 @@ try {
       const response = await page.goto(PAGE + route);
       assert.equal(response.status(), 200);
       const schemas = await checkMetadata(page, canonical, 'TechArticle');
+      if (width < 700) {
+        const open = page.locator('.mobile-menu summary');
+        await open.click();
+        assert.ok(await page.locator('.mobile-menu a[href="../#real"]').isVisible());
+        await open.click();
+      } else {
+        assert.ok(await page.locator('.navigation > nav a[href="../#real"]').isVisible());
+      }
       assert.equal(schemas.find(x => x['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, canonical);
       assert.equal(await page.locator('h1').count(), 1);
       const alternate = 'https://kr0nsch.github.io/perenos-ios/' + (route.startsWith('en/') ? route.slice(3) : 'en/' + route);
@@ -175,6 +195,13 @@ try {
       if (route.endsWith('restore/')) {
         assert.equal(await page.locator('h2#reissues').isVisible(), true);
         assert.equal(await page.locator('article a[href^="https://support.apple.com/"][href$="/102417"]').isVisible(), true);
+      }
+      if (route.endsWith('ipa/')) {
+        const labels = route.startsWith('en/')
+          ? ['Library on this PC', 'Install from your library on iPhone', 'Resume downloads', 'Review selection']
+          : ['Библиотека на компьютере', 'Установить из библиотеки на iPhone', 'Продолжить загрузки', 'Проверить выбор'];
+        const instructions = await page.locator('article').textContent();
+        for (const label of labels) assert.ok(instructions.includes(label), route + ' missing ' + label);
       }
       assert.ok(await page.locator('article img').evaluate(img => img.naturalWidth > 0));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
@@ -190,6 +217,210 @@ try {
   assert.ok(links.includes('](https://kr0nsch.github.io/perenos-ios/restore/#reissues)'));
   console.log('PASS static articles, snippets, canonical links and public source guide');
 
+  // Preserve the two same-version Windows links when GitHub is slow or still
+  // returns the original packages. The original IDs and counters belong to those files.
+  const downloads = 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/';
+  const windows6 = ['Perenos-1.12.0-build.6-setup-x64.exe', 'Perenos-1.12.0-build.6-portable-x64.zip'];
+  const file = name => ({ name, state: 'uploaded', browser_download_url: downloads + name });
+  const original = [file('Perenos-1.12.0-setup-x64.exe'), file('Perenos-1.12.0-portable-x64.zip')];
+  const currentFiles = [...windows6, 'Perenos-1.12.0-linux-x64.deb', 'Perenos-1.12.0-linux-x64.tar.gz',
+    'Perenos-1.12.0-macos-arm64-test.dmg', 'Perenos-1.12.0-macos-x64-test.dmg'];
+  const currentLinks = currentFiles.map(name => downloads + name);
+  for (const [status, tag, count] of [[403, '', 0], [200, 'v1.9.0', 6], [200, 'v1.13.0', 2]]) {
+    const context = await newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    const version = tag.slice(1);
+    const assets = currentFiles.slice(0, count).map(name => {
+      const fileName = name.replace('1.12.0', version).replace('build.6-', '');
+      return { name: fileName, state: 'uploaded', browser_download_url: downloads.replace('v1.12.0', tag) + fileName };
+    });
+    await page.route(LATEST_RELEASE, route => route.fulfill({ status, json: { tag_name: tag, draft: false, prerelease: false, assets } }));
+    const response = page.waitForResponse(LATEST_RELEASE);
+    await page.goto(PAGE);
+    await (await response).finished();
+    assert.deepEqual(await page.locator('[data-download]').evaluateAll(links => links.map(link => link.href)), currentLinks);
+    assert.ok(await page.locator('.build-note').isVisible());
+    await context.close();
+  }
+  console.log('PASS direct downloads survive HTTP 403, older versions and partial releases');
+
+  for (const [route, lang] of [['', 'ru'], ['en/', 'en']]) {
+    const context = await newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.setDefaultTimeout(7500);
+    const errors = trackBrowserErrors(page);
+    const installer = page.locator('[data-download="installer"]');
+    const portable = page.locator('[data-download="portable"]');
+    for (const uploads of [[], windows6.map(file), [
+      file('Perenos-1.12.0-build.99-setup-x64.exe'),
+      { ...file(windows6[0]), browser_download_url: 'https://example.invalid/installer.exe' },
+      { ...file(windows6[1]), state: 'starter' },
+    ]]) {
+      await page.unroute(LATEST_RELEASE);
+      await page.route(LATEST_RELEASE, route => route.fulfill({ json: {
+        tag_name: 'v1.12.0', draft: false, prerelease: false,
+        assets: [...original, ...uploads, file('Perenos-1.12.0-linux-x64.deb')],
+      }}));
+      await page.goto(PAGE + route);
+      await page.waitForFunction(() => document.querySelector('[data-download="linux-deb"]').href.endsWith('.deb'));
+      assert.equal(await installer.getAttribute('href'), downloads + windows6[0]);
+      assert.equal(await portable.getAttribute('href'), downloads + windows6[1]);
+      assert.match(await page.locator('#release-label').textContent(), /1\.12\.0.*6/);
+      assert.equal(await page.locator('.build-note a').getAttribute('href'), downloads + 'SHA256SUMS-build.6.txt');
+    }
+    const suffix = lang === 'en' ? '-en' : '';
+    await page.locator('.examples [data-example="sber"]').click();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('[data-example="alfa"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.example-result:visible').count(), 1);
+    const example = page.locator('#result-alfa');
+    await example.locator('img').evaluate(i => i.decode());
+    assert.ok((await example.locator('img').getAttribute('src')).endsWith('search-alfa' + suffix + '-light.png'));
+    await example.locator('.open-picture').click();
+    const viewer = page.locator('dialog.viewer');
+    assert.equal(await viewer.isVisible(), true);
+    assert.ok((await viewer.locator('img').getAttribute('src')).endsWith('search-alfa' + suffix + '-light.png'));
+    await viewer.locator('.viewer-scale').click();
+    assert.equal(await page.locator('.viewer-canvas.zoom').count(), 1);
+    await viewer.locator('.viewer-scale').click();
+    await page.keyboard.press('ArrowRight');
+    assert.ok(!(await viewer.locator('img').getAttribute('src')).includes('search-alfa'));
+    await page.keyboard.press('Escape');
+    assert.equal(await viewer.isVisible(), false);
+    assert.equal(await example.locator('.open-picture').evaluate(el => el === document.activeElement), true);
+    await page.locator('#theme-toggle').click();
+    await example.locator('img').evaluate(i => i.decode());
+    assert.ok((await example.locator('img').getAttribute('src')).endsWith('search-alfa' + suffix + '-dark.png'));
+    assert.equal(await page.locator('#demo-image').evaluate(i => i.naturalWidth), 1800);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+  console.log('PASS Windows build 6 downloads, search examples and screenshot viewer in both languages');
+
+  {
+    const context = await newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.setDefaultTimeout(7500);
+    const errors = trackBrowserErrors(page);
+    const client = await context.newCDPSession(page);
+    const swipe = async () => {
+      const area = await page.locator('.viewer-canvas').boundingBox();
+      const y = Math.round(area.y + area.height / 2);
+      for (const [type, x] of [['touchStart', 300], ['touchMove', 235], ['touchMove', 150], ['touchMove', 80], ['touchEnd', 0]]) {
+        await client.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y }] : [] });
+      }
+    };
+    await page.goto(PAGE);
+    await page.locator('#result-vk .open-picture').tap();
+    const photo = page.locator('dialog.viewer img');
+    await photo.evaluate(image => image.decode());
+    assert.match(await photo.getAttribute('src'), /search-vk-/);
+    await swipe();
+    assert.match(await photo.getAttribute('src'), /search-sber-/);
+    assert.ok(await page.locator('.viewer-count').isVisible());
+    await photo.evaluate(image => image.decode());
+    await page.locator('.viewer-scale').tap();
+    await page.locator('.viewer-canvas.zoom').waitFor();
+    const left = await page.locator('.viewer-canvas').evaluate(el => el.scrollLeft);
+    await swipe();
+    assert.match(await photo.getAttribute('src'), /search-sber-/);
+    await page.waitForFunction(x => document.querySelector('.viewer-canvas').scrollLeft > x, left);
+    await page.locator('.viewer-scale').click();
+    await page.keyboard.press('Home');
+    assert.match(await photo.getAttribute('src'), /apps-/);
+    await page.locator('.viewer-close').click();
+    assert.equal(await page.locator('dialog.viewer').isVisible(), false);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+  console.log('PASS touch gallery, panning while zoomed and keyboard navigation');
+
+  for (const [route, width] of [['', 320], ['en/', 1280]]) {
+    const context = await newContext({ viewport: { width, height: 760 }, reducedMotion: 'reduce' });
+    await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async value => { window.lastCopied = value; } },
+    }));
+    const page = await context.newPage();
+    page.setDefaultTimeout(7500);
+    const errors = trackBrowserErrors(page);
+    const requested = [];
+    page.on('request', request => {
+      if (['fetch', 'xhr'].includes(request.resourceType()) && request.url() !== LATEST_RELEASE) requested.push(request.url());
+    });
+    await page.goto(PAGE + route);
+    const open = page.locator('.catalog-open');
+    const input = page.locator('#catalog-query');
+    const results = page.locator('.catalog-list li');
+    const names = page.locator('.catalog-list li b');
+    assert.deepEqual(requested, []);
+    await open.click();
+    await results.first().waitFor();
+    assert.ok(await input.evaluate(el => el === document.activeElement));
+    for (const [query, expected] of [
+      ['ВК', ['ВКонтакте', 'Вкусняшка']], ['Вконтаке', ['ВКонтакте', 'Вкусняшка']],
+      ['vk', ['ВКонтакте', 'Вкусняшка']], ['Вкусняшка', ['Вкусняшка', 'ВКонтакте']],
+      ['Сбер', ['СберБанк Онлайн', 'СБОЛ']], ['Сбербанк', ['СберБанк Онлайн', 'СБОЛ']],
+      ['СБОЛ', ['СБОЛ', 'СберБанк Онлайн']], ['sbol', ['СберБанк Онлайн', 'СБОЛ']],
+      ['Альфа - банк', ['Альфа-Банк', 'Cashliner']], ['Cashliner', ['Cashliner', 'Альфа-Банк']],
+      ['T-банк', ['Т-Банк', '8PRO']], ['тинькофф', ['Т-Банк', '8PRO']],
+    ]) {
+      await input.fill(query);
+      const labels = await names.allTextContents();
+      for (const value of expected) assert.ok(labels.includes(value), query + ' must show ' + value);
+      if (labels.includes(query)) assert.equal(labels[0], query);
+      const ids = await page.locator('.catalog-list li div span span').allTextContents();
+      assert.equal(ids.length, labels.length);
+      assert.equal(new Set(ids).size, ids.length);
+    }
+    for (const query of ['6812868768', 'id6812868768', 'https://apps.apple.com/ru/app/id6812868768?l=en', 'https://apps.apple.com/id6812868768']) {
+      await input.fill(query);
+      assert.deepEqual(await names.allTextContents(), ['Вкусняшка']);
+    }
+    await results.first().locator('button').click();
+    assert.equal(await page.evaluate(() => window.lastCopied), '6812868768');
+    assert.match(await page.locator('.catalog-meta').textContent(), /6812868768/);
+    await input.fill('НетТакогоНазвания0000');
+    assert.equal(await results.count(), 0);
+    assert.ok(await page.locator('.catalog-meta').textContent());
+    await input.fill('онлайн');
+    assert.equal(await results.count(), 25);
+    await page.locator('.catalog-more').click();
+    assert.ok(await results.count() > 25);
+    assert.ok(await page.locator('#catalog-view').evaluate(el => el.scrollWidth <= el.clientWidth));
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#catalog-view').isVisible(), false);
+    assert.ok(await open.evaluate(el => el === document.activeElement));
+    await open.click();
+    await results.first().waitFor();
+    await page.locator('.catalog-close').click();
+    assert.deepEqual(requested, [PAGE + 'catalog/russian-app-catalog.json']);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+  {
+    const context = await newContext({ viewport: { width: 390, height: 760 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.setDefaultTimeout(7500);
+    let attempts = 0;
+    await page.route('**/catalog/russian-app-catalog.json', route => route.fulfill({
+      json: ++attempts === 1 ? { schemaVersion: 0 } : { schemaVersion: 1, apps: [
+        { appId: 1234567, name: '<img src=x>', family: 'ВКонтакте' },
+        { appId: 1234567, name: 'duplicate', family: 'ВКонтакте' },
+        { appId: -1, name: 'invalid', family: 'ВКонтакте' },
+      ] },
+    }));
+    await page.goto(PAGE);
+    await page.locator('.catalog-open').click();
+    await page.locator('.catalog-retry').click();
+    await page.locator('.catalog-list li').first().waitFor();
+    assert.deepEqual(await page.locator('.catalog-list li b').allTextContents(), ['<img src=x>']);
+    assert.equal(await page.locator('.catalog-list img').count(), 0);
+    assert.equal(attempts, 2);
+    await context.close();
+  }
+  console.log('PASS local catalog lookup, reissues, Apple links, copy, pagination, keyboard, retry and untrusted text');
+
+
   for (const [width, height] of [[320, 740], [375, 812], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
     for (const theme of ['light', 'dark']) {
       const context = await newContext({ viewport: { width, height }, colorScheme: theme });
@@ -198,15 +429,15 @@ try {
       const errors = trackBrowserErrors(page);
       await page.route(LATEST_RELEASE, route => route.fulfill({
         status: 200, contentType: 'application/json', body: JSON.stringify({
-          tag_name: 'v1.9.0', draft: false, prerelease: false, assets: [
-            { name: 'Perenos-1.8.0-setup-x64.exe', browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.8.0-setup-x64.exe' },
-            { name: 'Perenos-1.9.0-portable-x64.zip', browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.8.0/Perenos-1.9.0-portable-x64.zip' },
-            { name: 'Perenos-1.9.0-setup-x64.exe', size: 50 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-setup-x64.exe' },
-            { name: 'Perenos-1.9.0-portable-x64.zip', size: 45 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-portable-x64.zip' },
-            { name: 'Perenos-1.9.0-linux-x64.deb', size: 55 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-linux-x64.deb' },
-            { name: 'Perenos-1.9.0-linux-x64.tar.gz', size: 65 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-linux-x64.tar.gz' },
-            { name: 'Perenos-1.9.0-macos-arm64-test.dmg', size: 60 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-macos-arm64-test.dmg' },
-            { name: 'Perenos-1.9.0-macos-x64-test.dmg', size: 61 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-macos-x64-test.dmg' },
+          tag_name: 'v1.13.0', draft: false, prerelease: false, assets: [
+            { name: 'Perenos-1.8.0-setup-x64.exe', browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.8.0-setup-x64.exe' },
+            { name: 'Perenos-1.13.0-portable-x64.zip', browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.8.0/Perenos-1.13.0-portable-x64.zip' },
+            { name: 'Perenos-1.13.0-setup-x64.exe', size: 50 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-setup-x64.exe' },
+            { name: 'Perenos-1.13.0-portable-x64.zip', size: 45 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-portable-x64.zip' },
+            { name: 'Perenos-1.13.0-linux-x64.deb', size: 55 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-linux-x64.deb' },
+            { name: 'Perenos-1.13.0-linux-x64.tar.gz', size: 65 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-linux-x64.tar.gz' },
+            { name: 'Perenos-1.13.0-macos-arm64-test.dmg', size: 60 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-macos-arm64-test.dmg' },
+            { name: 'Perenos-1.13.0-macos-x64-test.dmg', size: 61 * 1048576, browser_download_url: 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-macos-x64-test.dmg' },
           ],
         }),
       }));
@@ -237,16 +468,16 @@ try {
       assert.equal(await faq.getAttribute('open'), '');
       await faq.locator('summary').click();
       assert.equal(await faq.getAttribute('open'), null);
-      await page.waitForFunction(() => document.querySelector('[data-download="macos-arm64"]').href.includes('/releases/download/'));
-      assert.ok((await page.locator('[data-download="installer"]').getAttribute('href')).endsWith('Perenos-1.9.0-setup-x64.exe'));
-      assert.equal(await page.locator('[data-download="portable"]').getAttribute('href'), 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.9.0/Perenos-1.9.0-portable-x64.zip');
-      assert.ok((await page.locator('[data-download="linux-deb"]').getAttribute('href')).endsWith('Perenos-1.9.0-linux-x64.deb'));
-      assert.ok((await page.locator('[data-download="linux-tar"]').getAttribute('href')).endsWith('Perenos-1.9.0-linux-x64.tar.gz'));
-      assert.ok((await page.locator('[data-download="macos-arm64"]').getAttribute('href')).endsWith('Perenos-1.9.0-macos-arm64-test.dmg'));
-      assert.ok((await page.locator('[data-download="macos-x64"]').getAttribute('href')).endsWith('Perenos-1.9.0-macos-x64-test.dmg'));
+      await page.waitForFunction(() => document.querySelector('[data-download="macos-arm64"]').href.includes('/releases/download/v1.13.0/'));
+      assert.ok((await page.locator('[data-download="installer"]').getAttribute('href')).endsWith('Perenos-1.13.0-setup-x64.exe'));
+      assert.equal(await page.locator('[data-download="portable"]').getAttribute('href'), 'https://github.com/kr0nsch/perenos-ios/releases/download/v1.13.0/Perenos-1.13.0-portable-x64.zip');
+      assert.ok((await page.locator('[data-download="linux-deb"]').getAttribute('href')).endsWith('Perenos-1.13.0-linux-x64.deb'));
+      assert.ok((await page.locator('[data-download="linux-tar"]').getAttribute('href')).endsWith('Perenos-1.13.0-linux-x64.tar.gz'));
+      assert.ok((await page.locator('[data-download="macos-arm64"]').getAttribute('href')).endsWith('Perenos-1.13.0-macos-arm64-test.dmg'));
+      assert.ok((await page.locator('[data-download="macos-x64"]').getAttribute('href')).endsWith('Perenos-1.13.0-macos-x64-test.dmg'));
       assert.equal(await page.locator('[data-download="macos-arm64"]').getAttribute('aria-disabled'), null);
       assert.match(await page.locator('[data-download="macos-arm64"] [data-status]').textContent(), /без нотаризации|not notarized/);
-      assert.match(await page.locator('#release-label').textContent(), /1\.9\.0/);
+      assert.match(await page.locator('#release-label').textContent(), /1\.13\.0/);
       assert.ok((await page.locator('#support .button').getAttribute('href')).startsWith('https://www.donationalerts.com/r/'));
       assert.match(await page.locator('#support-title').textContent(), /Поддержать/);
       assert.ok((await page.locator('.hero-support a').getAttribute('href')).startsWith('https://www.donationalerts.com/r/'));
@@ -304,6 +535,10 @@ try {
     }
     const software = schemas.find(schema => schema['@type'] === 'SoftwareApplication');
     assert.equal(software.softwareVersion, VERSION);
+    const shot = 'assets/apps' + (expectedLang === 'en' ? '-en' : '') + '-light.png';
+    assert.equal(software.screenshot, 'https://kr0nsch.github.io/perenos-ios/' + shot);
+    assert.equal((await fetch(PAGE + shot, { method: 'HEAD' })).status, 200);
+    assert.equal(software.image, await page.locator('meta[property="og:image"]').getAttribute('content'));
     assert.equal(software.offers.price, '0');
     assert.equal(software.sameAs, 'https://github.com/kr0nsch/perenos-ios');
     assert.equal(await page.locator('.trust-strip a[href="' + software.sameAs + '"]').isVisible(), true);
@@ -380,7 +615,8 @@ try {
       && document.querySelector('#demo-animation')?.currentSrc.endsWith(name)
       && !document.querySelector('#demo-animation').hidden, gif.replace('.gif', '-dark.gif'));
     const browserColor = await page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]').getAttribute('content');
-    assert.equal(browserColor, '#0b0b0c');
+    assert.equal(browserColor, '#0c0c0e');
+    assert.equal(browserColor, await page.locator('body').evaluate(body => getComputedStyle(body).getPropertyValue('--canvas').trim()));
     await page.locator('#tab-now').press('ArrowRight');
     await page.waitForFunction(name => document.querySelector('#demo-animation')?.currentSrc.endsWith(name)
       && !document.querySelector('#demo-animation').hidden, english ? '/restore-en-dark.gif' : '/restore-dark.gif');
@@ -441,9 +677,12 @@ try {
     assert.equal(await page.locator('#panel-now').isVisible(), true);
     assert.equal(await page.locator('#panel-restore').isVisible(), true);
     assert.equal(await page.locator('#panel-later').isVisible(), true);
+    assert.deepEqual(await page.locator('[data-download]').evaluateAll(links => links.map(link => link.href)), currentLinks);
+    assert.equal(await page.locator('[data-download="installer"]').getAttribute('href'), downloads + windows6[0]);
+    assert.equal(await page.locator('[data-download="portable"]').getAttribute('href'), downloads + windows6[1]);
     for (const kind of ['macos-arm64', 'macos-x64']) {
       const link = page.locator(`[data-download="${kind}"]`);
-      assert.ok((await link.getAttribute('href')).endsWith('/releases/latest'));
+      assert.equal(await link.getAttribute('href'), downloads + 'Perenos-1.12.0-' + kind + '-test.dmg');
       assert.equal(await link.getAttribute('aria-disabled'), null);
       assert.match(await link.locator('[data-status]').textContent(), /Тестовая DMG|Test DMG/);
     }

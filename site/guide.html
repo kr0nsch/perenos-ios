@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="asset-prefix" content="../">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f1ea">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0e">
   <title>Как перенести приложения с iPhone на iPhone через компьютер</title>
   <meta name="description" content="Инструкция со скриншотами: как подключить старый и новый iPhone по USB, выбрать приложения и установить их через «Перенос». Что делать, если компьютер не видит iPhone.">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -31,8 +31,8 @@
   <meta name="twitter:image:alt" content="Перенос — выбор приложений для установки на новый iPhone">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Как перенести приложения с iPhone на iPhone через компьютер","description":"Инструкция со скриншотами: как подключить старый и новый iPhone по USB, выбрать приложения и установить их через «Перенос». Что делать, если компьютер не видит iPhone.","url":"https://kr0nsch.github.io/perenos-ios/guide/","image":"https://kr0nsch.github.io/perenos-ios/assets/social.png","inLanguage":"ru-RU","isAccessibleForFree":true,"about":{"@id":"https://kr0nsch.github.io/perenos-ios/#app","@type":"SoftwareApplication","name":"Перенос","url":"https://kr0nsch.github.io/perenos-ios/"},"@id":"https://kr0nsch.github.io/perenos-ios/guide/#article","isPartOf":{"@id":"https://kr0nsch.github.io/perenos-ios/#website"},"author":{"@type":"Person","name":"kr0nsch","url":"https://github.com/kr0nsch"}}</script>
   <link rel="icon" type="image/png" href="../assets/logo.png">
-  <link rel="preload" href="../assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="preload" href="../assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     try {
       const savedTheme = localStorage.getItem('perenos-site-theme');
@@ -49,13 +49,13 @@
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
     <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
-    <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
   </defs></svg>
   <a class="skip-link" href="#main">Перейти к инструкции</a>
 
   <header class="site-header">
     <div class="container navigation">
-      <a class="brand" href="../" aria-label="Перенос — на главную"><img src="../assets/logo.png" width="34" height="34" alt=""><span translate="no">перенос</span></a>
+      <a class="brand" href="../" aria-label="Перенос — на главную"><img src="../assets/logo.png" width="34" height="34" alt=""><span translate="no">Перенос</span></a>
       <nav aria-label="Разделы инструкции">
         <a href="#install">Установка</a>
         <a href="#transfer">Новый iPhone</a>
@@ -79,7 +79,7 @@
       </details>
       <div class="navigation-actions">
         <a class="language" href="../">Главная</a>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Включить тёмную тему" hidden><span aria-hidden="true">◐</span></button>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Включить тёмную тему" hidden><svg aria-hidden="true" viewBox="0 0 24 24" class="icon-moon"><path d="M20.5 14.2a8.6 8.6 0 0 1-10.7-10.7 8.8 8.8 0 1 0 10.7 10.7Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" class="icon-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg></button>
         <a class="button button-small" href="../#download">Скачать <svg aria-hidden="true"><use href="#down"/></svg></a>
       </div>
     </div>
@@ -88,12 +88,12 @@
   <main id="main" tabindex="-1" class="guide-page">
     <section class="guide-hero container" aria-labelledby="guide-title">
       <div class="guide-hero-copy">
-        <p class="guide-eyebrow">Пошаговое руководство · Версия 1.12.0</p>
+        <p class="guide-eyebrow">Инструкция · 1.12.0, сборка 6</p>
         <nav class="crumbs" aria-label="Навигация по сайту"><a href="../">Перенос</a> / Инструкция</nav>
         <h1 id="guide-title">Как перенести приложения на&nbsp;новый iPhone</h1>
         <p class="hero-description">Если старый iPhone под рукой, начните с <a href="#transfer">переноса по USB</a>. Если его уже нет, проверьте <a href="../restore/">покупки App Store</a>. Если вы сохранили файлы на компьютере, откройте <a href="../ipa/">инструкцию по установке IPA</a>.</p>
         <details class="guide-note"><summary>Какие данные показаны на скриншотах?</summary>
-          Список приложений и результаты поиска сняты с подключённого iPhone. Имя устройства скрыто. Для экранов входа и установки использован деморежим.
+          Все кадры сняты в «Переносе» 1.12.0, сборка 6. Устройства и аккаунт вымышленные. Нажмите снимок, чтобы рассмотреть детали.
         </details>
         <nav class="guide-toc" aria-label="Быстрый переход по инструкции">
           <a href="#basics">1. Возможности и ограничения</a>
@@ -158,28 +158,28 @@
         </li>
         <li>
           <b>Скачайте «Перенос».</b>
-          Откройте <a href="../#download">раздел загрузки</a> (или <a href="https://github.com/kr0nsch/perenos-ios/releases/latest">последний релиз на GitHub</a>) и выберите:
+          Для Windows x64 выберите сборку 6. Если у вас уже стоит 1.12.0, закройте программу и обновите её вручную.
           <ul>
-            <li><b>Windows · установщик (<code>Perenos-…-setup-x64.exe</code>)</b> добавит программу в меню «Пуск». Автообновление включено по умолчанию.</li>
-            <li><b>Windows · portable (<code>Perenos-…-portable-x64.zip</code>)</b> работает без установки. Распакуйте архив и запустите <code>Perenos.exe</code>. Настройки хранятся рядом, в папке <code>Data</code>.</li>
+            <li><a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-setup-x64.exe"><b>Установщик Windows (.exe)</b></a> добавит программу в меню «Пуск». Его можно запустить поверх предыдущей сборки.</li>
+            <li><a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-build.6-portable-x64.zip"><b>Версия без установки (.zip)</b></a> запускается из новой папки через <code>Perenos.exe</code>. При обновлении скопируйте прежнюю папку <code>Data</code> рядом с приложением. Сохраните исходную папку, пока не проверите результат.</li>
           </ul>
         </li>
         <li>
-          <b>Если появилось предупреждение SmartScreen, не запускайте файл до проверки.</b> Скачайте <code>SHA256SUMS.txt</code> из <a href="https://github.com/kr0nsch/perenos-ios/releases">того же релиза на GitHub</a>. В папке загрузки откройте PowerShell и выполните <code>Get-FileHash .\Perenos-1.12.0-setup-x64.exe -Algorithm SHA256</code>, подставив имя своего файла. Сравните результат со строкой для этого файла. Если источник вызывает сомнения или суммы не совпали, не запускайте программу.
+          <b>Если появилось предупреждение SmartScreen, проверьте файл перед запуском.</b> Скачайте <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt">контрольные суммы сборки 6</a>. В папке загрузки откройте PowerShell и выполните <code>Get-FileHash .\Perenos-1.12.0-build.6-setup-x64.exe -Algorithm SHA256</code>. Для ZIP укажите его имя. Сравните результат со строкой именно для вашего файла. Если источник вызывает сомнения или суммы не совпали, не запускайте программу.
         </li>
       </ol>
 
       <h3>На Linux (Ubuntu, Debian, Fedora, Arch и др.)</h3>
       <ol class="guide-steps">
-        <li><b>Ubuntu, Debian и Linux Mint:</b> скачайте пакет <code>.deb</code>. Откройте терминал в папке с файлом. Для версии 1.12.0 выполните <code>sudo apt install ./Perenos-1.12.0-linux-x64.deb usbmuxd</code>. Для другой версии подставьте имя скачанного файла. Служба <code>usbmuxd</code> нужна для связи с iPhone по USB, поэтому она указана в команде отдельно.</li>
-        <li><b>Другие дистрибутивы:</b> установите <code>usbmuxd</code>, распакуйте архив <code>.tar.gz</code> и запустите <code>./Perenos</code> из папки <code>Perenos</code>. Чтобы добавить ярлык в меню, выполните там же <code>./install-desktop-entry.sh</code>.</li>
+        <li><b>Ubuntu, Debian и Linux Mint:</b> скачайте <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-linux-x64.deb">пакет .deb для x64</a>. Откройте терминал в папке с файлом. Для версии 1.12.0 выполните <code>sudo apt install ./Perenos-1.12.0-linux-x64.deb usbmuxd</code>. Для другой версии подставьте имя скачанного файла. Служба <code>usbmuxd</code> нужна для связи с iPhone по USB, поэтому она указана в команде отдельно.</li>
+        <li><b>Другие дистрибутивы:</b> установите <code>usbmuxd</code>, распакуйте <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-linux-x64.tar.gz">архив .tar.gz для x64</a> и запустите <code>./Perenos</code> из папки <code>Perenos</code>. Чтобы добавить ярлык в меню, выполните там же <code>./install-desktop-entry.sh</code>.</li>
       </ol>
       <div class="guide-callout-box">
         <b>Совет для Ubuntu GNOME:</b> если система автоматически смонтировала iPhone как фотокамеру и программа его не видит, нажмите «Извлечь» рядом с iPhone в боковой панели «Файлы» и переподключите кабель.
       </div>
 
       <div class="guide-callout-box guide-callout-warn">
-        <b>На Mac (macOS 15+):</b> доступны тестовые образы <code>macos-arm64-test.dmg</code> (Apple Silicon) и <code>macos-x64-test.dmg</code> (Intel). Они пока с ad-hoc подписью без нотаризации Apple — Gatekeeper может предупредить о неизвестном разработчике, а при подключении iPhone нужно разрешить доступ в <b>Finder</b>.
+        <b>На Mac (macOS 15+):</b> доступны тестовые образы <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-macos-arm64-test.dmg">для Apple Silicon</a> и <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/Perenos-1.12.0-macos-x64-test.dmg">для Intel</a>. Они пока с ad-hoc подписью без нотаризации Apple — Gatekeeper может предупредить о неизвестном разработчике, а при подключении iPhone нужно разрешить доступ в <b>Finder</b>.
       </div>
     </section>
 
@@ -188,8 +188,8 @@
       <p>На главном экране выберите одну из трёх задач.</p>
       <figure class="feature-visual guide-figure">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="../assets/real-start-dark.png">
-          <img class="theme-image" data-asset="real-start" src="../assets/real-start-light.png" width="940" height="780" loading="lazy" alt="Главный экран «Переноса» версии 1.12.0 — выбор задачи">
+          <source media="(prefers-color-scheme: dark)" srcset="../assets/start-dark.png">
+          <img class="theme-image" data-asset="start" src="../assets/start-light.png" width="1800" height="1560" loading="lazy" alt="Главный экран «Переноса» версии 1.12.0 — выбор задачи">
         </picture>
         <figcaption class="feature-caption">Главный экран «Переноса» 1.12.0 · три сценария, вход в Apple Account и кнопка настроек справа сверху</figcaption>
       </figure>
@@ -210,8 +210,8 @@
       <h2 id="connect-title">5. Как правильно подключить iPhone к компьютеру</h2>
       <figure class="feature-visual guide-figure">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/1-connect-dark.png">
-          <img class="theme-image" data-asset="guide/1-connect" src="../assets/guide/1-connect-light.png" width="942" height="782" loading="lazy" alt="Шаг 1 — подключение iPhone и выбор устройства">
+          <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/devices-dark.png">
+          <img class="theme-image" data-asset="guide/devices" src="../assets/guide/devices-light.png" width="1800" height="1560" loading="lazy" alt="Шаг 1 — подключение iPhone и выбор устройства">
         </picture>
         <figcaption class="feature-caption">Шаг 1 · подключённый iPhone появляется автоматически вместе с моделью, версией iOS и свободной памятью</figcaption>
       </figure>
@@ -219,7 +219,7 @@
         <li><b>Разблокируйте iPhone</b> — откройте экран «Домой».</li>
         <li>Подключите кабель к компьютеру и iPhone.</li>
         <li>На экране телефона появится запрос <b>«Доверять этому компьютеру?»</b> — нажмите <b>«Доверять»</b> и введите код-пароль телефона.</li>
-        <li>Когда телефон появится в списке, выберите его и нажмите <b>«Продолжить»</b>.</li>
+        <li>Выберите нужный iPhone. В режиме переноса нажмите <b>«К приложениям»</b>. Для восстановления может потребоваться вход в Apple Account на компьютере.</li>
       </ol>
       <div class="guide-callout-box">
         <b>Подключение по Wi-Fi:</b> если на этом компьютере уже настроена синхронизация по Wi-Fi, телефон может появиться в списке и без кабеля. Для первого подключения используйте USB. Если телефон не появился, см. <a href="#troubleshooting">раздел 11</a>.
@@ -230,42 +230,43 @@
       <h2 id="transfer-title">6. Перенос на новый iPhone</h2>
 
       <h3>Шаг 1. Подключите старый iPhone</h3>
-      <p>На главном экране нажмите <b>«Перенести на новый iPhone»</b>, подключите старый iPhone, подтвердите «Доверять» и нажмите <b>«Продолжить»</b>.</p>
+      <p>На главном экране нажмите <b>«Перенести на новый iPhone»</b>. Подключите старый iPhone, подтвердите доверие, выберите устройство и нажмите <b>«К приложениям»</b>.</p>
 
       <h3>Шаг 2. Отметьте нужные приложения</h3>
       <p>В списке видны названия, версии и размеры приложений со старого iPhone.</p>
       <figure class="feature-visual guide-figure">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="../assets/real-apps-dark.png">
-          <img class="theme-image" data-asset="real-apps" src="../assets/real-apps-light.png" width="940" height="731" loading="lazy" alt="Шаг 2 — выбор реальных приложений на подключённом iPhone: Авито, Binance, Вкусняшка, CapCut">
+          <source media="(prefers-color-scheme: dark)" srcset="../assets/apps-dark.png">
+          <img class="theme-image" data-asset="apps" src="../assets/apps-light.png" width="1800" height="1560" loading="lazy" alt="Шаг 2. Выбор приложений на старом iPhone в деморежиме">
         </picture>
-        <figcaption class="feature-caption">Выбраны Авито (1 ГБ), Binance (849 МБ) и Вкусняшка (821 МБ)</figcaption>
+        <figcaption class="feature-caption">Выбраны Авито, Альфа-Банк и ВКонтакте</figcaption>
       </figure>
       <ul class="guide-list">
         <li>Поставьте <b>галочки</b> слева от программ, которые хотите перенести.</li>
-        <li>Внизу сразу видно количество выбранных приложений и общий объём (<code>Выбрано 3 приложения · 2,7 ГБ</code>).</li>
-        <li>Если приложений много, используйте строку <b>«Поиск»</b> сверху (подробнее в <a href="#tips">разделе 9</a>).</li>
-        <li>Нажмите <b>«Продолжить»</b>.</li>
+        <li>Внизу видно число выбранных приложений и их общий объём. В этом примере выбрано 3 приложения на 589 МБ.</li>
+        <li>Чтобы найти приложение, нажмите <kbd>Ctrl</kbd> + <kbd>F</kbd>. <a href="#tips">Как искать по другим названиям</a>.</li>
+        <li>Нажмите <b>«Выбрать iPhone»</b>.</li>
       </ul>
 
       <h3>Шаг 3. Подключите новый iPhone</h3>
       <figure class="feature-visual guide-figure">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/3-target-dark.png">
-          <img class="theme-image" data-asset="guide/3-target" src="../assets/guide/3-target-light.png" width="942" height="782" loading="lazy" alt="Шаг 3 — выбор нового iPhone, куда устанавливать приложения">
+          <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/target-dark.png">
+          <img class="theme-image" data-asset="guide/target" src="../assets/guide/target-light.png" width="1800" height="1560" loading="lazy" alt="Шаг 3 — выбор нового iPhone, куда устанавливать приложения">
         </picture>
-        <figcaption class="feature-caption">Шаг 3 · старый телефон помечен как «Источник», выберите новый iPhone</figcaption>
+        <figcaption class="feature-caption">Выберите новый iPhone. Программа не позволит установить приложения на тот же телефон, который вы указали как источник.</figcaption>
       </figure>
       <ul class="guide-list">
         <li><b>Два кабеля:</b> просто подключите новый iPhone рядом со старым и выберите новый.</li>
         <li><b>Один кабель:</b> отключите старый iPhone и подключите новый тем же кабелем. Список выбранных приложений сохранится.</li>
+        <li>Нажмите <b>«Войти в Apple Account»</b>. Если вход уже выполнен, нажмите <b>«Проверить выбор»</b>.</li>
       </ul>
 
       <h3>Шаг 4. Войдите в Apple Account на компьютере</h3>
       <figure class="feature-visual guide-figure">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/4-sign-in-dark.png">
-          <img class="theme-image" data-asset="guide/4-sign-in" src="../assets/guide/4-sign-in-light.png" width="942" height="782" loading="lazy" alt="Шаг 4 — вход в Apple Account на компьютере">
+          <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/sign-in-dark.png">
+          <img class="theme-image" data-asset="guide/sign-in" src="../assets/guide/sign-in-light.png" width="1800" height="1560" loading="lazy" alt="Шаг 4 — вход в Apple Account на компьютере">
         </picture>
         <figcaption class="feature-caption">Шаг 4 · вход в Apple Account покупателя только на компьютере</figcaption>
       </figure>
@@ -278,10 +279,11 @@
       </div>
 
       <h3>Шаг 5. Проверьте сводку и нажмите «Установить»</h3>
+      <p>Нажмите на число в строке <b>«Приложения»</b>, чтобы сверить названия и версии. Изменить список можно до начала установки. Для этого нажмите <b>«Приложения»</b> в строке шагов сверху.</p>
       <figure class="feature-visual guide-figure">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/5-ready-dark.png">
-          <img class="theme-image" data-asset="guide/5-ready" src="../assets/guide/5-ready-light.png" width="942" height="782" loading="lazy" alt="Шаг 5 — сводка и параметры перед установкой">
+          <source media="(prefers-color-scheme: dark)" srcset="../assets/preflight-dark.png">
+          <img class="theme-image" data-asset="preflight" src="../assets/preflight-light.png" width="1800" height="1560" loading="lazy" alt="Шаг 5 — сводка и параметры перед установкой">
         </picture>
         <figcaption class="feature-caption">Шаг 5 · всё готово к установке</figcaption>
       </figure>
@@ -295,17 +297,17 @@
       <div class="guide-two-up">
         <figure class="feature-visual">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/6-installing-dark.png">
-            <img class="theme-image" data-asset="guide/6-installing" src="../assets/guide/6-installing-light.png" width="942" height="782" loading="lazy" alt="Идёт загрузка и установка приложений на iPhone">
+            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/install-progress-06-dark.png">
+            <img class="theme-image" data-asset="guide/install-progress-06" src="../assets/guide/install-progress-06-light.png" width="1800" height="1560" loading="lazy" alt="Идёт загрузка и установка приложений на iPhone">
           </picture>
           <figcaption class="feature-caption">Во время установки не отключайте кабель и держите iPhone разблокированным</figcaption>
         </figure>
         <figure class="feature-visual">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/7-done-dark.png">
-            <img class="theme-image" data-asset="guide/7-done" src="../assets/guide/7-done-light.png" width="942" height="782" loading="lazy" alt="Установка завершена — приложения на iPhone">
+            <source media="(prefers-color-scheme: dark)" srcset="../assets/install-done-dark.png">
+            <img class="theme-image" data-asset="install-done" src="../assets/install-done-light.png" width="1800" height="1560" loading="lazy" alt="Установка завершена — приложения на iPhone">
           </picture>
-          <figcaption class="feature-caption">Повторить можно только те установки, которые завершились с ошибкой</figcaption>
+          <figcaption class="feature-caption">При ошибке откройте «Не завершены», устраните причину и нажмите «Повторить». Успешные установки сохранятся.</figcaption>
         </figure>
       </div>
     </section>
@@ -319,50 +321,50 @@
       </div>
 
       <ol class="guide-steps">
-        <li>На главном экране выберите <b>«Восстановить приложения на этом iPhone»</b>, подключите iPhone и нажмите <b>«Продолжить»</b>.</li>
+        <li>На главном экране выберите <b>«Восстановить приложения на этом iPhone»</b> и подключите iPhone. Нажмите <b>«Войти в Apple Account»</b> или <b>«К приложениям»</b>, если вход уже выполнен.</li>
         <li>На компьютере войдите в Apple Account, с которым вы скачивали приложение. Откроется список <b>«Недоступны в российском App Store»</b> — в нём есть и покупки, и предложения из каталога:</li>
       </ol>
 
       <div class="guide-two-up">
         <figure class="feature-visual">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/restore-1-apps-dark.png">
-            <img class="theme-image" data-asset="guide/restore-1-apps" src="../assets/guide/restore-1-apps-light.png" width="942" height="782" loading="lazy" alt="Восстановление — список приложений, недоступных в российском App Store">
+            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/restore-all-dark.png">
+            <img class="theme-image" data-asset="guide/restore-all" src="../assets/guide/restore-all-light.png" width="1800" height="1560" loading="lazy" alt="Восстановление — список приложений, недоступных в российском App Store">
           </picture>
           <figcaption class="feature-caption">Покупки Apple Account и приложения из каталога</figcaption>
         </figure>
         <figure class="feature-visual">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/restore-3-selected-dark.png">
-            <img class="theme-image" data-asset="guide/restore-3-selected" src="../assets/guide/restore-3-selected-light.png" width="942" height="782" loading="lazy" alt="Восстановление — поиск и выбор приложения Авито">
+            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/restore-choice-dark.png">
+            <img class="theme-image" data-asset="guide/restore-choice" src="../assets/guide/restore-choice-light.png" width="1800" height="1560" loading="lazy" alt="Восстановление. Выбраны СберБанк Онлайн, ВКонтакте и Авито">
           </picture>
-          <figcaption class="feature-caption">Можно сразу установить на iPhone («Продолжить») или нажать «Сохранить IPA» и подтвердить сохранение на экране сводки</figcaption>
+          <figcaption class="feature-caption">В разделе «Выбрано» видны все отметки. Нажмите «Проверить выбор» перед установкой или «Сохранить IPA» для загрузки на компьютер.</figcaption>
         </figure>
       </div>
 
       <ul class="guide-list">
         <li><b>Искать можно</b> по названию (<code>Авито</code>, <code>СберБанк</code>, <code>VK Музыка</code>), по прямой ссылке App Store, по числовому ID (<code>417281773</code>) или по идентификатору пакета (bundle ID).</li>
-        <li><b>«Нет на этом iPhone — установить из покупок»</b> — программа нашла запись в истории покупок, но Apple ещё должна разрешить загрузку.</li>
-        <li><b>«Обновить до последней версии, доступной у Apple»</b> — приложение уже на телефоне. Доступную версию определит Apple.</li>
+        <li>В разделе <b>«Покупки»</b> показаны приложения из истории аккаунта. Если Apple временно не возвращает историю, вместо числа появится прочерк. Откройте каталог или повторите запрос клавишей <kbd>F5</kbd>.</li>
+        <li>Метка <b>«На iPhone»</b> показывает, что приложение уже есть на устройстве. Доступную для скачивания версию определяет Apple.</li>
         <li><b>«Сгружено — установить заново»</b> — iOS убрала установочный пакет. Его можно загрузить заново, если Apple разрешит.</li>
-        <li><b>«Из каталога — лицензия проверяется при установке»</b> не означает, что приложение есть в покупках. Право на загрузку проверит Apple.</li>
+        <li>Метка <b>«Из каталога»</b> означает, что право на загрузку ещё предстоит проверить. Для каждого переиздания нужен доступ к его собственному идентификатору App Store.</li>
         <li><b>«Нужна iOS N или новее»</b> — установленная версия iOS ниже требуемой (попробуйте выбрать более раннюю сборку кнопкой <b>«Версия»</b>).</li>
       </ul>
 
       <div class="guide-two-up">
         <figure class="feature-visual">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/restore-4-install-dark.png">
-            <img class="theme-image" data-asset="guide/restore-4-install" src="../assets/guide/restore-4-install-light.png" width="942" height="782" loading="lazy" alt="Подтверждение перед установкой восстановленных приложений">
+            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/restore-install-dark.png">
+            <img class="theme-image" data-asset="guide/restore-install" src="../assets/guide/restore-install-light.png" width="1800" height="1560" loading="lazy" alt="Подтверждение перед установкой восстановленных приложений">
           </picture>
           <figcaption class="feature-caption">Проверьте устройство и аккаунт, затем нажмите «Установить»</figcaption>
         </figure>
         <figure class="feature-visual">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/restore-5-done-dark.png">
-            <img class="theme-image" data-asset="guide/restore-5-done" src="../assets/guide/restore-5-done-light.png" width="942" height="782" loading="lazy" alt="Восстановление завершено">
+            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/restore-done-dark.png">
+            <img class="theme-image" data-asset="guide/restore-done" src="../assets/guide/restore-done-light.png" width="1800" height="1560" loading="lazy" alt="Восстановление завершено">
           </picture>
-          <figcaption class="feature-caption">Приложение установлено на iPhone</figcaption>
+          <figcaption class="feature-caption">Итог установки в деморежиме</figcaption>
         </figure>
       </div>
     </section>
@@ -374,7 +376,7 @@
       <figure class="feature-visual guide-figure">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="../assets/library-dark.png">
-          <img class="theme-image" data-asset="library" src="../assets/library-light.png" width="956" height="789" loading="lazy" alt="Экран «Библиотека приложений» в «Переносе»">
+          <img class="theme-image" data-asset="library" src="../assets/library-light.png" width="1800" height="1560" loading="lazy" alt="Экран «Библиотека приложений» в «Переносе»">
         </picture>
         <figcaption class="feature-caption">Библиотека: сохранить приложения с iPhone на компьютер или установить сохранённые позже</figcaption>
       </figure>
@@ -384,16 +386,16 @@
           <h3>Сохранить с iPhone на компьютер</h3>
           <ol class="guide-steps">
             <li>Откройте <b>«Библиотека на компьютере» → «Добавить приложения с iPhone»</b>.</li>
-            <li>Подключите iPhone, отметьте нужные программы (уже сохранённые помечены как «Уже сохранено») и нажмите <b>«Продолжить» → «Сохранить»</b>.</li>
+            <li>Подключите iPhone и нажмите <b>«К приложениям»</b>. Отметьте нужные программы и при необходимости войдите на компьютере. На экране проверки выберите <b>«Сохранить»</b>.</li>
             <li>Во время скачивания старый iPhone уже можно отключить — файлы качаются с серверов Apple.</li>
           </ol>
         </div>
         <div class="guide-card">
           <h3>Установить сохранённые на новый iPhone</h3>
           <ol class="guide-steps">
-            <li>Откройте <b>«Библиотека на компьютере» → «Установить сохранённые на iPhone»</b>.</li>
+            <li>Откройте <b>«Библиотека на компьютере» → «Установить из библиотеки на iPhone»</b>.</li>
             <li>Подключите новый iPhone. Программа проверит совместимость каждого файла с версией iOS.</li>
-            <li>Отметьте нужные и нажмите <b>«Установить»</b>. На компьютере повторный вход не нужен. При запуске и обновлении приложения iPhone может запросить Apple Account покупателя.</li>
+            <li>Отметьте приложения и нажмите <b>«Проверить выбор» → «Установить»</b>. На компьютере повторный вход не нужен. При запуске и обновлении приложения iPhone может запросить Apple Account покупателя.</li>
           </ol>
         </div>
       </div>
@@ -401,48 +403,48 @@
       <div class="guide-three-up">
         <figure class="feature-visual">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/save-1-apps-dark.png">
-            <img class="theme-image" data-asset="guide/save-1-apps" src="../assets/guide/save-1-apps-light.png" width="942" height="782" loading="lazy" alt="Выбор приложений для сохранения в библиотеку">
+            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/save-apps-dark.png">
+            <img class="theme-image" data-asset="guide/save-apps" src="../assets/guide/save-apps-light.png" width="1800" height="1560" loading="lazy" alt="Выбор приложений для сохранения в библиотеку">
           </picture>
           <figcaption class="feature-caption">1. Выбор приложений для сохранения</figcaption>
         </figure>
         <figure class="feature-visual">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/save-2-ready-dark.png">
-            <img class="theme-image" data-asset="guide/save-2-ready" src="../assets/guide/save-2-ready-light.png" width="942" height="782" loading="lazy" alt="Подтверждение перед сохранением IPA">
+            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/save-ready-dark.png">
+            <img class="theme-image" data-asset="guide/save-ready" src="../assets/guide/save-ready-light.png" width="1800" height="1560" loading="lazy" alt="Подтверждение перед сохранением IPA">
           </picture>
           <figcaption class="feature-caption">2. Проверка папки и старт загрузки</figcaption>
         </figure>
         <figure class="feature-visual">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/save-3-done-dark.png">
-            <img class="theme-image" data-asset="guide/save-3-done" src="../assets/guide/save-3-done-light.png" width="942" height="782" loading="lazy" alt="Приложения сохранены на компьютере">
+            <source media="(prefers-color-scheme: dark)" srcset="../assets/guide/save-done-dark.png">
+            <img class="theme-image" data-asset="guide/save-done" src="../assets/guide/save-done-light.png" width="1800" height="1560" loading="lazy" alt="Приложения сохранены на компьютере">
           </picture>
-          <figcaption class="feature-caption">3. Памятка, когда появится новый iPhone</figcaption>
+          <figcaption class="feature-caption">3. Приложения сохранены в библиотеке на компьютере</figcaption>
         </figure>
       </div>
 
       <div class="guide-callout-box guide-callout-warn">
-        <b>Никогда не выкладывайте свои <code>.ipa</code> в интернет!</b> Внутри оригинального файла App Store может быть записана почта вашего Apple Account. Если загрузка оборвалась — в библиотеке появится кнопка <b>«Продолжить прерванные загрузки»</b>.
+        <b>Никогда не выкладывайте свои <code>.ipa</code> в интернет!</b> Внутри оригинального файла App Store может быть записана почта вашего Apple Account. Если загрузка оборвалась, войдите на компьютере с тем же Apple Account и нажмите в библиотеке <b>«Продолжить загрузки»</b>.
       </div>
     </section>
 
     <section class="guide-section container" id="tips" aria-labelledby="tips-title">
-      <h2 id="tips-title">9. Полезные возможности: поиск, сортировка, старые версии и горячие клавиши</h2>
-      <p>Искать можно по названию приложения и по имени разработчика. Например, запрос <code>VK LLC</code> покажет сразу несколько приложений.</p>
+      <h2 id="tips-title">9. Поиск, сортировка и выбор версии</h2>
+      <p>Введите название, имя разработчика, ID или ссылку App Store. Для известных сервисов «Перенос» подбирает переиздания по каталогу. Поиск по <b>«Сбер»</b> и <b>«СБОЛ»</b> покажет связанные приложения. Сначала идут точные совпадения.</p>
 
       <div class="guide-three-up">
         <figure class="feature-visual">
-          <img src="../assets/guide/real-search-vk.png" width="940" height="731" loading="lazy" alt="Поиск по разработчику VK LLC: Почта Mail, VK, VK Видео, VK Музыка">
-          <figcaption class="feature-caption">Запрос <code>VK LLC</code> сразу собирает Почту Mail, VK, VK Видео и VK Музыку</figcaption>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/search-vk-filter-dark.png"><img class="theme-image" data-asset="search-vk-filter" src="../assets/search-vk-filter-light.png" width="1800" height="1560" loading="lazy" alt="По запросу «ВК» фильтр «Только этот сервис» оставил ВКонтакте и «Вкусняшку»."></picture>
+          <figcaption class="feature-caption">По запросу «ВК» фильтр «Только этот сервис» оставил ВКонтакте и «Вкусняшку».</figcaption>
         </figure>
         <figure class="feature-visual">
-          <img src="../assets/guide/real-search-instagram.png" width="940" height="731" loading="lazy" alt="Поиск Instagram на реальном iPhone: Instagram и Threads">
-          <figcaption class="feature-caption">По слову <code>Instagram</code> находятся Instagram и Threads; «Выбрать видимые» отметит только их</figcaption>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/search-sber-dark.png"><img class="theme-image" data-asset="search-sber" src="../assets/search-sber-light.png" width="1800" height="1560" loading="lazy" alt="Под названием «Сбер» собраны СберБанк Онлайн и его переиздания."></picture>
+          <figcaption class="feature-caption">Под названием «Сбер» собраны СберБанк Онлайн и его переиздания.</figcaption>
         </figure>
         <figure class="feature-visual">
-          <img src="../assets/guide/real-search-chatgpt.png" width="940" height="731" loading="lazy" alt="Поиск ChatGPT на реальном iPhone">
-          <figcaption class="feature-caption">Быстрый поиск ChatGPT с размером пакета и выбором версии</figcaption>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/search-alfa-dark.png"><img class="theme-image" data-asset="search-alfa" src="../assets/search-alfa-light.png" width="1800" height="1560" loading="lazy" alt="Поиск «Альфа-Банк» также находит приложения с другими названиями."></picture>
+          <figcaption class="feature-caption">Поиск «Альфа-Банк» также находит приложения с другими названиями.</figcaption>
         </figure>
       </div>
 
@@ -450,7 +452,7 @@
         <div class="guide-card">
           <h3>Сортировка и выбор старой версии</h3>
           <ul class="guide-list">
-            <li><b>«По имени» / «Сначала большие»:</b> кнопка слева под строкой поиска — удобно оценить, какие приложения займут больше всего памяти (как Авито 1 ГБ и Binance 849 МБ на скриншоте шага 2).</li>
+            <li>Откройте меню сортировки рядом с поиском и выберите <b>«По размеру»</b>, чтобы оценить, сколько места займут приложения. Верните <b>«По имени»</b> для алфавитного порядка.</li>
             <li><b>Кнопка «Версия» в каждой строке:</b> показывает список доступных у Apple сборок с их версиями и требованиями к iOS, если они известны.</li>
           </ul>
         </div>
@@ -459,8 +461,9 @@
           <ul class="guide-list">
             <li><code>Ctrl + F</code> — быстро перейти в строку поиска.</li>
             <li><code>F5</code> — обновить (пересканировать) список приложений.</li>
-            <li><code>Enter</code> — перейти к следующему шагу.</li>
-            <li><b>Двойной клик по строке</b> — сразу перейти к установке только этого одного приложения.</li>
+            <li><kbd>Esc</kbd> очищает строку поиска. Стрелки вверх и вниз перемещают фокус к результатам, <kbd>Пробел</kbd> меняет отметку.</li>
+            <li><kbd>Alt</kbd> + <kbd>←</kbd> вернёт на предыдущий шаг. <kbd>Ctrl</kbd> + <kbd>,</kbd> откроет настройки.</li>
+            <li>Двойной щелчок открывает следующий шаг, если нет других отмеченных приложений. При выборе нескольких приложений нажмите кнопку внизу окна.</li>
           </ul>
         </div>
       </div>
@@ -472,13 +475,13 @@
         <figure class="feature-visual guide-settings-fig">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="../assets/settings-dark.png">
-            <img class="theme-image" data-asset="settings" src="../assets/settings-light.png" width="602" height="762" loading="lazy" alt="Окно настроек «Переноса» версии 1.12.0">
+            <img class="theme-image" data-asset="settings" src="../assets/settings-light.png" width="1200" height="1280" loading="lazy" alt="Окно настроек «Переноса» версии 1.12.0">
           </picture>
-          <figcaption class="feature-caption">Настройки «Переноса» 1.12.0</figcaption>
+          <figcaption class="feature-caption">Основные настройки «Переноса» 1.12.0, сборка 6</figcaption>
         </figure>
         <ul class="guide-list">
-          <li><b>Язык и Оформление:</b> переключение между русским/английским и светлой/тёмной темой применяется сразу, без перезапуска.</li>
-          <li><b>Папка загрузок:</b> где лежат ваши <code>.ipa</code> — можно открыть в Проводнике (<b>«Открыть»</b>) или перенести на другой диск (<b>«Изменить…»</b>).</li>
+          <li>Во вкладке <b>«Основные»</b> выберите язык и тему. Чтобы убрать анимацию переходов и пульсацию при поиске iPhone, включите <b>«Уменьшить движение»</b>.</li>
+          <li>В разделе <b>«Загрузки»</b> можно открыть текущую папку или выбрать другую. Уже сохранённые файлы автоматически не перемещаются.</li>
           <li><b>Автообновление:</b> включено по умолчанию. «Перенос» проверяет релизы на GitHub и сверяет SHA-256 пакета. Для <code>.deb</code> и тестовых <code>-test.dmg</code> нужно завершить установку вручную. Можно отключить автообновление или нажать <b>«Проверить обновления»</b>.</li>
           <li><b>Несколько Apple Account:</b> если приложения покупались на разные аккаунты (например, ваш и семейный), можно переключаться между сохранёнными сессиями без повторного ввода пароля.</li>
           <li><b>Журналы диагностики:</b> пригодятся, если нужно <a href="https://github.com/kr0nsch/perenos-ios/issues/new?template=bug_report.yml">сообщить об ошибке на GitHub</a>. Приложите только фрагмент с ошибкой. Уберите почту, коды и идентификаторы устройств.</li>
@@ -515,7 +518,7 @@
         </details>
         <details>
           <summary>«Недостаточно места на iPhone» или «Требуется более новая версия iOS»<span aria-hidden="true">+</span></summary>
-          <p>При нехватке места отсортируйте список «Сначала большие» и снимите лишние галочки либо освободите память на телефоне. Если iOS старая — обновите телефон либо нажмите <b>«Версия»</b> в строке приложения и выберите более раннюю совместимую сборку.</p>
+          <p>При нехватке места отсортируйте список «По размеру» и снимите лишние галочки либо освободите память на телефоне. Если iOS старая — обновите телефон либо нажмите <b>«Версия»</b> в строке приложения и выберите более раннюю совместимую сборку.</p>
         </details>
         <details>
           <summary>Где мои переписки, фото и вход в аккаунты внутри приложений?<span aria-hidden="true">+</span></summary>
@@ -533,10 +536,10 @@
           <a href="https://github.com/kr0nsch/perenos-ios/blob/main/SECURITY.md">Подробно о безопасности <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <ul class="privacy-facts">
-          <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Пароль не сохраняется</h3><p>В исходном выпуске 1.12.0 пароль может быть временно виден в аргументах <code>ipatool</code>. В сборке 1 пароль и код передаются через стандартный ввод. Используйте доверенный компьютер.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Пароль не сохраняется</h3><p>В сборке 6 для Windows пароль и код подтверждения передаются в <code>ipatool</code> через стандартный ввод. В исходной 1.12.0 эти данные могут быть видны в аргументах процесса. Используйте компьютер, которому доверяете.</p></div></li>
           <li><svg aria-hidden="true"><use href="#lock"/></svg><div><h3>Защита сессии</h3><p>Для защиты ключа сессии используются Windows DPAPI, связка ключей macOS или Secret Service в Linux. Если Secret Service недоступен, ключ сохраняется в файле с правами <code>0600</code>.</p></div></li>
           <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>Открытый код MIT</h3><p>Весь код «Переноса» и сборка <code>ipatool</code> открыты на GitHub.</p></div></li>
-          <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>SHA-256 и Sigstore</h3><p>В релизе 1.12.0 контрольные суммы есть для всех пакетов, а аттестации Sigstore доступны для Windows и macOS.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#check"/></svg><div><h3>Проверка загрузки</h3><p>Для сборки 6 опубликованы <a href="https://github.com/kr0nsch/perenos-ios/releases/download/v1.12.0/SHA256SUMS-build.6.txt">отдельные суммы SHA-256</a>. У неё нет подписи издателя и аттестации Sigstore. Файл <code>SHA256SUMS.txt</code> относится к прежним пакетам.</p></div></li>
         </ul>
       </div>
     </section>
@@ -559,7 +562,7 @@
 
   <footer class="container site-footer">
     <div class="footer-top">
-      <a class="brand" href="../"><img src="../assets/logo.png" width="30" height="30" alt=""><span translate="no">перенос</span></a>
+      <a class="brand" href="../"><img src="../assets/logo.png" width="30" height="30" alt=""><span translate="no">Перенос</span></a>
       <div>
         <a href="../">Главная</a>
         <a href="../#download">Скачать</a>

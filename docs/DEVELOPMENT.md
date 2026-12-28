@@ -21,10 +21,15 @@ users retain their sessions. Never move a custom download folder during migratio
   tests. CI prepares a temporary keychain and skips the two `MacKeychainFact` tests
   that write to it. Run the original `v1.12.0` tests in a separate macOS user account.
 
-## Same-version build checks
+## Release checks
 
-Build 6 preserves the public `1.12.0` version. See the [UI guide](DESIGN.md) for the design system and keyboard checks, the [audit](AUDIT-1.12.0.md) for
-compatibility risks and the [packaging commands](../CONTRIBUTING.md#rebuild-1120-without-publishing).
+Perenos 1.12.1 uses the app code from 1.12.0 build 6. The updater compares
+three version components, so every 1.12.0 build can detect 1.12.1. Use the
+[UI guide](DESIGN.md) for design and keyboard checks, the
+[compatibility audit](AUDIT-1.12.0.md) for migration risks and the
+[packaging commands](../CONTRIBUTING.md#test-a-candidate-without-publishing)
+to test a candidate before tagging it.
+
 Set `PERENOS_UI_CAPTURES` to an empty output directory to render the restore tests
 with Skia. Unset it for regular headless runs. Only demo fixtures belong in captures.
 

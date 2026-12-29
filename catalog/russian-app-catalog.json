@@ -15393,11 +15393,32 @@
       "appStoreCategory": "Utilities",
       "sizeBytes": 102392832,
       "metadataChecked": "2026-12-28"
+    },
+    {
+      "appId": 6845487893,
+      "bundleId": "com.bostonstratford.homechores",
+      "name": "Т-Инвестиции (HomeChoresLog)",
+      "family": "Т-Инвестиции",
+      "alias": "HomeChoresLog",
+      "category": "Инвестиции",
+      "ecosystem": "t-bank",
+      "origin": "russian",
+      "developer": "BOSTON STRATFORD",
+      "storefronts": {
+        "ru": true
+      },
+      "version": "1.2.1",
+      "minimumOSVersion": "16.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/homechoreslog/id6845487893",
+      "appStoreName": "HomeChoresLog",
+      "appStoreCategory": "Lifestyle",
+      "sizeBytes": 265516032,
+      "metadataChecked": "2026-12-29"
     }
   ],
   "summary": {
-    "candidates": 899,
-    "currentlyListedInRussia": 263,
+    "candidates": 900,
+    "currentlyListedInRussia": 264,
     "notListedInRussia": 636
   },
   "license": "GPL-3.0"

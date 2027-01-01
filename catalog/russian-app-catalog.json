@@ -15414,12 +15414,52 @@
       "appStoreCategory": "Lifestyle",
       "sizeBytes": 265516032,
       "metadataChecked": "2026-12-29"
+    },
+    {
+      "appId": 1137877142,
+      "bundleId": null,
+      "name": "Реалист Банк",
+      "family": "Реалист Банк",
+      "alias": null,
+      "category": "Банки",
+      "ecosystem": "other",
+      "origin": "russian",
+      "developer": "АО \"БайкалИнвестБанк\"",
+      "storefronts": {
+        "ru": false
+      },
+      "version": null,
+      "minimumOSVersion": "16.0",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1137877142",
+      "appStoreName": "РЕАЛИСТ БАНК",
+      "appStoreCategory": "Finance",
+      "metadataChecked": "2027-01-01"
+    },
+    {
+      "appId": 1454762508,
+      "bundleId": null,
+      "name": "Реалист Банк Бизнес (РБ Бизнес)",
+      "family": "Реалист Банк Бизнес",
+      "alias": "РБ Бизнес",
+      "category": "Для бизнеса",
+      "ecosystem": "other",
+      "origin": "russian",
+      "developer": "АО \"БайкалИнвестБанк\"",
+      "storefronts": {
+        "ru": false
+      },
+      "version": null,
+      "minimumOSVersion": null,
+      "appStoreUrl": "https://apps.apple.com/ru/app/id1454762508",
+      "appStoreName": "РБ Бизнес",
+      "appStoreCategory": "Finance",
+      "metadataChecked": "2027-01-01"
     }
   ],
   "summary": {
-    "candidates": 900,
+    "candidates": 902,
     "currentlyListedInRussia": 264,
-    "notListedInRussia": 636
+    "notListedInRussia": 638
   },
   "license": "GPL-3.0"
 }

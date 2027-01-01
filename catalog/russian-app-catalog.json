@@ -15454,12 +15454,30 @@
       "appStoreName": "РБ Бизнес",
       "appStoreCategory": "Finance",
       "metadataChecked": "2027-01-01"
+    },
+    {
+      "appId": 6760387989,
+      "bundleId": null,
+      "name": "Privata VPN",
+      "family": "Privata VPN",
+      "alias": null,
+      "category": "VPN и приватность",
+      "developer": "Privata Solutions L.L.C.",
+      "storefronts": {
+        "ru": false
+      },
+      "version": "1.2.13",
+      "minimumOSVersion": "15.1",
+      "appStoreUrl": "https://apps.apple.com/ru/app/id6760387989",
+      "appStoreName": "Privata VPN",
+      "appStoreCategory": "Utilities",
+      "metadataChecked": "2027-01-01"
     }
   ],
   "summary": {
-    "candidates": 902,
+    "candidates": 903,
     "currentlyListedInRussia": 264,
-    "notListedInRussia": 638
+    "notListedInRussia": 639
   },
   "license": "GPL-3.0"
 }
